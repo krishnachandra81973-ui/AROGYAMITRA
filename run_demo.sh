@@ -1,20 +1,21 @@
 #!/bin/bash
 # ==============================================================================
-# DoseMitra AI (डोज़मित्र) - Production Platform Launcher
+# ArogyaMitra AI (आरोग्यमित्र) - Local Development Server Launcher
 # ==============================================================================
 
-set -e
+set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT_DIR"
 
 echo "===================================================================="
-echo " 🩺 Starting DoseMitra AI Full-Stack Platform"
+echo " Starting ArogyaMitra AI (आरोग्यमित्र) Local Server"
 echo " Project Directory: $PROJECT_DIR"
-echo " Initializing CDSCO & PMBJP Jan Aushadhi Catalog..."
+echo " Initializing reference SQLite catalog..."
 python3 -c "import database; database.init_db()"
-echo " Database verified!"
+echo " Database initialized."
+echo " Tip: Set GEMINI_API_KEY in .env for live OCR/chat."
+echo " Tip: Set ALLOW_LOCAL_DEMO=1 to enable local pharmacist demo endpoints."
 echo "===================================================================="
 
-# Start server
 exec python3 main.py

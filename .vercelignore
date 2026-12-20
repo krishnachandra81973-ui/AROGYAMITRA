@@ -1,0 +1,31 @@
+# Backend Python source & artifacts (never deploy to Vercel static/node runtime)
+*.py
+*.pyc
+*.pyo
+__pycache__/
+venv/
+.venv/
+env/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Shell scripts & local tooling
+*.sh
+.vscode/
+.idea/
+.vercel/
+.git/
+
+# Secrets & local environment files
+.env
+.env.*
+!.env.example
+
+# User uploads & generated documents
+uploads/
+*.pdf
+
+# Note: Keep medicines_data.json deployed because api/chat.js and api/scan.js require it.

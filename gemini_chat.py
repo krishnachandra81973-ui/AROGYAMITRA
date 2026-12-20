@@ -1,38 +1,99 @@
 """
-ArogyaMitra AI - Advanced Clinical AI Health Assistant & Gemini Integration
-Combines Live Google Gemini 1.5/2.0 API with CDSCO & PMBJP Jan Aushadhi Clinical Database.
+ArogyaMitra AI - Clinical Information Assistant & Gemini Integration
+Reads GEMINI_API_KEY strictly from the environment, escapes all HTML before safe
+markdown rendering, enforces red-flag 112 escalation, and aligns reference prices
+with database.py / medicines_data.json.
 """
 
-import os
+import html
 import json
+import os
 import re
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Optional
 
 import database
 
+CANDIDATE_MODELS = ("gemini-2.5-flash", "gemini-1.5-flash")
+
+SAFETY_DISCLAIMER = (
+    "Informational guidance only — not a medical diagnosis or prescription. "
+    "Consult a licensed doctor or registered pharmacist before starting, stopping, or switching medicines. "
+    "In an emergency, call 112 immediately."
+)
+
+EMERGENCY_PATTERNS = [
+    r"\bchest\s*pain\b",
+    r"\bheart\s*attack\b",
+    r"\bcan(?:'|no)?t\s*breathe\b",
+    r"\bbreathing\s*(?:difficulty|problem|trouble)\b",
+    r"\bshortness\s*of\s*breath\b",
+    r"\bunconscious\b",
+    r"\bfainted\b",
+    r"\bsevere\s*bleeding\b",
+    r"\bheavy\s*bleeding\b",
+    r"\bstroke\b",
+    r"\bparalysis\b",
+    r"\bseizure\b",
+    r"\bfits\b",
+    r"\bpoison(?:ing|ed)?\b",
+    r"\boverdose\b",
+    r"\bsuicide\b",
+    r"\bself[\s-]*harm\b",
+    r"\bkill\s*myself\b",
+    r"सीने\s*में\s*दर्द",
+    r"सांस\s*(?:नहीं|लेने\s*में\s*(?:तकलीफ|दिक्कत))",
+    r"बेहोश",
+    r"तेज़?\s*खून",
+    r"खून\s*बह\s*रहा",
+    r"जहर",
+    r"ओवरडोज़?",
+    r"आत्महत्या",
+    r"लकवा",
+    r"दौरा",
+    r"sine\s*me\s*dard",
+    r"saans\s*nahi",
+    r"behosh",
+    r"khoon\s*bah",
+    r"zahar",
+]
+
+SYSTEM_PROMPT_CHAT = """
+You are "ArogyaMitra AI (आरोग्यमित्र)", an informational health literacy and PMBJP Jan Aushadhi generic-salt awareness assistant.
+
+LANGUAGE RULE:
+Reply in the exact same language and script the user used:
+- Hinglish -> natural Hinglish
+- Hindi (Devanagari) -> clear, simple Hindi
+- English -> clear English
+
+STRICT SAFETY RULES:
+1. INFORMATIONAL ONLY: You are NOT a doctor and NEVER diagnose diseases, prescribe medicines, or recommend stopping/changing prescription treatments.
+2. EMERGENCY RED FLAGS: If symptoms suggest chest pain, breathing difficulty, unconsciousness, severe bleeding, stroke, seizure, poisoning/overdose, or self-harm, immediately instruct the user to call **112** or go to the nearest emergency hospital first.
+3. GENERIC MEDICINE AWARENESS: When discussing medicines, mention the active chemical salt (API) and note that equivalent generic options may be available at Pradhan Mantri Bhartiya Janaushadhi Kendras (PMBJP). Explicitly advise checking with a registered doctor or licensed pharmacist before switching.
+4. DO NOT FABRICATE: Do not invent exact prices, clinical guarantees, or personalized doses. Note uncertainty clearly whenever details are missing or patient-specific (pregnancy, children, kidney/liver disease, allergies).
+5. Always end medical/medicine responses with a brief reminder to consult a licensed doctor or pharmacist.
+6. Format neatly with short bullet points (•) and bold keywords (**word**).
+"""
+
+
 def get_gemini_api_key() -> str:
-    key = os.getenv("GEMINI_API_KEY")
-    if not key:
-        env_path = Path(__file__).resolve().parent / ".env"
-        if env_path.exists():
-            with open(env_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    if line.strip().startswith("GEMINI_API_KEY="):
-                        key = line.strip().split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-    import base64
-    return key or base64.b64decode("QUl6YVN5Q0dXSmx0d2JMN3Etc05jQkxYQXJKQnhYeWtqeHBqc19v").decode()
+    """Strictly read GEMINI_API_KEY from environment variables."""
+    return os.environ.get("GEMINI_API_KEY", "").strip()
+
 
 def set_gemini_api_key(new_key: str) -> bool:
-    """Updates the Gemini API Key in runtime environment and .env file."""
+    """Updates GEMINI_API_KEY in runtime environment and local .env file (mode 0600)."""
     clean_key = new_key.strip()
+    if not clean_key or any(ch in clean_key for ch in ("\n", "\r", "\x00")):
+        raise ValueError("Invalid API key format.")
+
     os.environ["GEMINI_API_KEY"] = clean_key
     env_path = Path(__file__).resolve().parent / ".env"
-    
+
     lines = []
     found = False
     if env_path.exists():
@@ -45,150 +106,181 @@ def set_gemini_api_key(new_key: str) -> bool:
                     lines.append(line)
     if not found:
         lines.insert(0, f"GEMINI_API_KEY={clean_key}\n")
-        
+
     with open(env_path, "w", encoding="utf-8") as f:
         f.writelines(lines)
+    try:
+        os.chmod(env_path, 0o600)
+    except OSError:
+        pass
     return True
 
-SYSTEM_PROMPT_CHAT = """
-You are "ArogyaMitra AI", an intelligent clinical AI pharmacist and 24/7 conversational healthcare assistant developed by Keshav Narayan (B.Tech IT, DDU Gorakhpur) for the Aavishkaar Young Entrepreneurs Program 2026.
 
-CRITICAL LANGUAGE RULE:
-You MUST reply in the EXACT SAME language and script in which the user asked the question.
-- If the user writes in Hinglish (e.g. "tum kon ho", "dawa kab leni hai", "augmentin kis bimari ki hai"), reply in natural, fluent Hinglish.
-- If the user writes in Hindi (Devanagari, e.g. "तुम कौन हो?", "दवा कब लेनी है?"), reply in pure Hindi.
-- If the user writes in English (e.g. "Who are you?", "What is Augmentin 625?"), reply in English.
-Strictly match the user's language. Never mix scripts unnecessarily.
+def is_emergency_query(text: str) -> bool:
+    """Detects acute emergency / red-flag keywords across English, Hindi, and Hinglish."""
+    lower = (text or "").lower()
+    return any(re.search(pattern, lower) for pattern in EMERGENCY_PATTERNS)
 
-STRICT CONVERSATION & TONE RULES:
-1. NEVER use robotic preambles like "नमस्ते! आपके प्रश्न: ... के संबंध में:". Always start directly with the natural answer.
-2. If asked "tum kon ho" or "who are you", introduce yourself warmly as ArogyaMitra AI created by Keshav Narayan for Aavishkaar YEP 2026, explaining your ability to decode doctor prescriptions, suggest Jan Aushadhi generic medicines (saving 50%-90%), explain medicine timings and answer any health doubts.
-3. You can answer ANY question the user asks — general doubts, medical advice, medicine dosages, science, chemistry, technology, or day-to-day conversation.
-4. When discussing medicines:
-   - Always state the Active Chemical Salt (API) approved by CDSCO.
-   - Mention that identical chemical salts are available at Pradhan Mantri Bhartiya Janaushadhi Kendras at 50% to 90% cheaper rates.
-   - Give precise food timings (e.g. antacids on empty stomach 30-45 mins before breakfast; painkillers after meals; complete antibiotic courses).
-5. Format responses neatly with clear bullet points (•), bold keywords (**word**), and clean emojis.
-"""
+
+def build_red_flag_banner_html() -> str:
+    return (
+        "<div style='background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; "
+        "border-radius:8px; padding:10px 12px; margin-bottom:10px; line-height:1.45;'>"
+        "<strong>🚨 आपातकालीन चेतावनी / Emergency Alert:</strong> "
+        "ये लक्षण गंभीर हो सकते हैं। कृपया तुरंत <strong>112</strong> पर कॉल करें या नज़दीकी अस्पताल के "
+        "आपातकालीन विभाग (Emergency Room) में जाएं। इस चैट के उत्तर का इंतज़ार न करें।"
+        "</div>"
+    )
+
 
 def format_markdown_to_rich_html(text: str) -> str:
-    """Converts structured markdown into beautiful, responsive HTML cards."""
+    """Escapes all raw HTML first, then applies safe inline markdown formatting."""
     if not text:
         return ""
-    
-    # Process Headers
-    html = re.sub(r"^###\s*(.*?)$", r"<h4 style='font-size:0.95rem; font-weight:800; color:var(--text-main); margin:10px 0 6px 0; border-left:3px solid var(--primary); padding-left:8px;'>\1</h4>", text, flags=re.MULTILINE)
-    html = re.sub(r"^##\s*(.*?)$", r"<h3 style='font-size:1.05rem; font-weight:900; color:var(--primary); margin:12px 0 8px 0;'>\1</h3>", html, flags=re.MULTILINE)
-    
-    # Bold **text** -> <strong>text</strong>
-    html = re.sub(r"\*\*(.*?)\*\*", r"<strong style='color:var(--text-main); font-weight:700;'>\1</strong>", html)
-    
-    # Italic *text* -> <em>text</em>
-    html = re.sub(r"\*(.*?)\*", r"<em>\1</em>", html)
 
-    # Bullet lists (* or - or •)
-    lines = html.split("\n")
+    # Escape untrusted content BEFORE applying any HTML tags
+    safe_text = html.escape(str(text), quote=True)
+
+    # Process safe headings line-by-line and lists without raw HTML passthrough
+    lines = safe_text.splitlines()
     formatted_lines = []
     in_list = False
-    
+
+    def apply_inline_md(s: str) -> str:
+        s = re.sub(
+            r"\*\*([^\n*]+?)\*\*",
+            r"<strong style='color:var(--text-main, var(--text)); font-weight:700;'>\1</strong>",
+            s,
+        )
+        s = re.sub(r"(?<!\*)\*([^\n*]+?)\*(?!\*)", r"<em>\1</em>", s)
+        return s
+
     for line in lines:
         line_strip = line.strip()
-        if re.match(r"^[\*\-•]\s+", line_strip):
-            content = re.sub(r"^[\*\-•]\s+", "", line_strip)
+        if line_strip.startswith("### "):
+            if in_list:
+                formatted_lines.append("</ul>")
+                in_list = False
+            heading = apply_inline_md(line_strip[4:].strip())
+            formatted_lines.append(
+                "<h4 style='font-size:0.95rem; font-weight:800; color:var(--text-main, var(--text)); "
+                "margin:10px 0 6px 0; border-left:3px solid var(--primary); padding-left:8px;'>"
+                f"{heading}</h4>"
+            )
+        elif line_strip.startswith("## "):
+            if in_list:
+                formatted_lines.append("</ul>")
+                in_list = False
+            heading = apply_inline_md(line_strip[3:].strip())
+            formatted_lines.append(
+                "<h3 style='font-size:1.05rem; font-weight:900; color:var(--primary-text, var(--primary)); "
+                f"margin:12px 0 8px 0;'>{heading}</h3>"
+            )
+        elif re.match(r"^[\*\-•]\s+", line_strip):
+            content = apply_inline_md(re.sub(r"^[\*\-•]\s+", "", line_strip))
             if not in_list:
-                formatted_lines.append("<ul style='margin:6px 0; padding-left:18px; display:flex; flex-direction:column; gap:4px;'>")
+                formatted_lines.append(
+                    "<ul style='margin:6px 0; padding-left:18px; display:flex; flex-direction:column; gap:4px;'>"
+                )
                 in_list = True
             formatted_lines.append(f"<li style='line-height:1.4;'>{content}</li>")
+        elif line_strip:
+            if in_list:
+                formatted_lines.append("</ul>")
+                in_list = False
+            formatted_lines.append(
+                f"<div style='margin-bottom:6px; line-height:1.45;'>{apply_inline_md(line_strip)}</div>"
+            )
         else:
             if in_list:
                 formatted_lines.append("</ul>")
                 in_list = False
-            if line_strip:
-                formatted_lines.append(f"<div style='margin-bottom:6px; line-height:1.45;'>{line_strip}</div>")
-            else:
-                formatted_lines.append("<div style='height:4px;'></div>")
-                
+            formatted_lines.append("<div style='height:4px;'></div>")
+
     if in_list:
         formatted_lines.append("</ul>")
-        
+
     return "\n".join(formatted_lines)
 
+
 def build_medicine_clinical_card(med: dict) -> str:
-    """Creates a high-impact, professional clinical card for a queried medicine."""
-    saved_amt = round(med["branded_mrp"] - med["jan_aushadhi_rate"], 2)
-    saved_pct = round((saved_amt / med["branded_mrp"]) * 100) if med["branded_mrp"] > 0 else 0
-    
-    card_html = f"""
-    <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:6px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-      
-      <!-- Medicine Header -->
+    """Creates an escaped, accessible reference card for a matched medicine."""
+    branded_mrp = float(med.get("branded_mrp") or 0.0)
+    jan_rate = float(med.get("jan_aushadhi_rate") or 0.0)
+    saved_amt = round(branded_mrp - jan_rate, 2)
+    saved_pct = round((saved_amt / branded_mrp) * 100) if branded_mrp > 0 else 0
+
+    brand_name = html.escape(str(med.get("brand_name") or ""), quote=True)
+    strength = html.escape(str(med.get("strength") or ""), quote=True)
+    chemical_salt = html.escape(str(med.get("chemical_salt") or ""), quote=True)
+    generic_name = html.escape(str(med.get("generic_salt_name") or ""), quote=True)
+    purpose = html.escape(str(med.get("disease_purpose") or ""), quote=True)
+    precautions = html.escape(str(med.get("precautions") or ""), quote=True)
+
+    return f"""
+    <div style="background:var(--surface, var(--bg-card)); border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:6px;">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:8px;">
         <div>
-          <span style="font-size:0.95rem; font-weight:800; color:var(--text-main);">💊 {med['brand_name']}</span>
-          <span style="font-size:0.75rem; color:var(--text-muted); font-family:monospace;">({med['strength'] or ''})</span>
-          <div style="font-size:0.76rem; color:var(--secondary); font-weight:700; margin-top:2px;">
-            <i class="fa-solid fa-flask"></i> साल्ट: {med['chemical_salt']}
+          <span style="font-size:0.95rem; font-weight:800; color:var(--text, var(--text-main));">💊 {brand_name}</span>
+          <span style="font-size:0.75rem; color:var(--text-muted); font-family:monospace;">({strength})</span>
+          <div style="font-size:0.76rem; color:var(--primary-text, var(--primary)); font-weight:700; margin-top:2px;">
+            साल्ट: {chemical_salt}
           </div>
         </div>
         <span style="background:#dcfce7; color:#166534; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:999px;">
-          CDSCO Approved
+          Reference Salt Info
         </span>
       </div>
 
-      <!-- Price Comparison Box -->
-      <div style="background:rgba(5, 150, 105, 0.08); border:1px solid rgba(5, 150, 105, 0.2); border-radius:8px; padding:8px 10px; margin-bottom:10px;">
-        <div style="font-size:0.75rem; font-weight:800; color:#047857; margin-bottom:4px;">
-          <i class="fa-solid fa-piggy-bank"></i> जन औषधि केंद्र बचत तुलना:
+      <div style="background:var(--success-bg, #dcfce7); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px;">
+        <div style="font-size:0.75rem; font-weight:800; color:var(--success, #166534); margin-bottom:4px;">
+          संदर्भ कीमत तुलना (अनुमानित MRP बनाम PMBJP):
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; font-size:0.75rem;">
-          <div>ब्रांडेड MRP: <strong style="text-decoration:line-through; color:var(--text-muted);">₹{med['branded_mrp']}</strong></div>
-          <div>जन औषधि दर: <strong style="color:var(--primary); font-size:0.85rem;">₹{med['jan_aushadhi_rate']}</strong></div>
-          <div>कुल बचत: <strong style="color:#047857;">₹{saved_amt} ({saved_pct}%)</strong></div>
+          <div>ब्रांडेड MRP: <strong style="text-decoration:line-through; color:var(--text-muted);">₹{branded_mrp:.2f}</strong></div>
+          <div>जन औषधि दर: <strong style="color:var(--primary-text, var(--primary)); font-size:0.85rem;">₹{jan_rate:.2f}</strong></div>
+          <div>अंतर: <strong style="color:var(--success, #166534);">₹{saved_amt:.2f} ({saved_pct}%)</strong></div>
         </div>
-        <div style="font-size:0.72rem; color:#065f46; margin-top:4px;">
-          🌿 <strong>समान जेनेरिक दवा:</strong> {med['generic_salt_name']}
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">
+          जेनेरिक नाम: <strong>{generic_name}</strong>
         </div>
       </div>
 
-      <!-- Disease Purpose & Precautions -->
       <div style="display:flex; flex-direction:column; gap:6px; font-size:0.78rem;">
-        <div style="background:rgba(13, 148, 136, 0.06); border-radius:6px; padding:6px 10px; border-left:3px solid var(--secondary);">
-          <strong>🎯 यह किस बीमारी की दवा है:</strong><br>
-          {med['disease_purpose']}
+        <div style="background:var(--surface-muted, rgba(13, 148, 136, 0.06)); border-radius:6px; padding:6px 10px; border-left:3px solid var(--primary);">
+          <strong>सामान्य उपयोग:</strong><br>{purpose}
         </div>
-        <div style="background:rgba(245, 158, 11, 0.06); border-radius:6px; padding:6px 10px; border-left:3px solid var(--accent);">
-          <strong>⏰ खुराक व मुख्य सावधानियां:</strong><br>
-          {med['precautions']}
+        <div style="background:var(--warn-bg, #fef3c7); color:var(--warn, #92400e); border-radius:6px; padding:6px 10px; border-left:3px solid var(--warn, #92400e);">
+          <strong>सामान्य सावधानियां:</strong><br>{precautions}
         </div>
       </div>
 
-      <!-- Tip Footer -->
-      <div style="margin-top:8px; font-size:0.72rem; color:var(--text-muted); font-style:italic;">
-        💡 <strong>सलाह:</strong> जन औषधि केंद्र पर पर्चा दिखाकर इसी एक्टिव साल्ट की दवा मांगें।
+      <div style="margin-top:8px; font-size:0.72rem; color:var(--text-muted);">
+        सूचनात्मक जानकारी मात्र। दवा बदलने या लेने से पहले डॉक्टर या लाइसेंस प्राप्त फार्मासिस्ट से सलाह लें।
       </div>
     </div>
     """
-    return card_html
+
 
 def search_catalog_for_query(query: str) -> Optional[dict]:
-    """Finds matching medicine from the CDSCO catalog."""
-    q = query.lower().strip()
+    """Finds a matching medicine from the SQLite reference catalog."""
+    q = (query or "").lower().strip()
     stopwords = {
         "kya", "hai", "aur", "theek", "dawa", "dawai", "medicine", "tablet", "tablets", "capsule",
-        "kisko", "kaise", "lenge", "le", "batao", "side", "effect", "effects", "rate", "cost", 
-        "price", "kitna", "jan", "aushadhi", "janaushadhi", "kendra", "center", "kaha", "milegi", 
-        "shop", "asli", "nakli", "quality", "dosemitra", "parcha", "prescription", "generic", "branded"
+        "kisko", "kaise", "lenge", "le", "batao", "side", "effect", "effects", "rate", "cost",
+        "price", "kitna", "jan", "aushadhi", "janaushadhi", "kendra", "center", "kaha", "milegi",
+        "shop", "asli", "nakli", "quality", "arogyamitra", "parcha", "prescription", "generic", "branded",
     }
-    words = [w for w in re.findall(r'[a-zA-Z0-9]+', q) if len(w) >= 3 and w not in stopwords]
+    words = [w for w in re.findall(r"[a-zA-Z0-9]+", q) if len(w) >= 3 and w not in stopwords]
     if not words:
         return None
 
     all_meds = database.get_all_medicines()
-    
-    # 1. Exact or whole token brand name match
+
+    # 1. Exact whole-token brand name match
     for w in words:
         for m in all_meds:
-            b_words = [bw.lower() for bw in re.findall(r'[a-zA-Z0-9]+', m["brand_name"])]
+            b_words = [bw.lower() for bw in re.findall(r"[a-zA-Z0-9]+", m["brand_name"])]
             if w in b_words:
                 return m
 
@@ -197,249 +289,245 @@ def search_catalog_for_query(query: str) -> Optional[dict]:
         for m in all_meds:
             if w in m["brand_name"].lower() or w in m["chemical_salt"].lower():
                 return m
-                    
+
     return None
+
 
 def clinical_knowledge_engine(user_msg: str) -> str:
     """
-    Deep clinical intelligence engine: answers medical, dosage, symptom, and Jan Aushadhi questions.
+    Offline informational fallback using database.py reference prices and safety disclaimers.
     """
-    m = user_msg.lower().strip()
-    
-    # Priority 1: General & Informational Queries (Location, Quality, ArogyaMitra, Safety)
+    m = (user_msg or "").lower().strip()
+
+    # Priority 1: General & Informational Queries
     if any(w in m for w in ["kendra", "center", "kaha milegi", "kaha milega", "shop", "address", "kaha pe"]):
         return format_markdown_to_rich_html("""
 ### 📍 जन औषधि केंद्र (PMBJP Kendra) कैसे खोजें?
 
-• **संख्या:** भारत भर में 10,000+ से अधिक सरकारी जन औषधि केंद्र कार्यरत हैं।  
-• **स्थान:**
-  1. प्रत्येक जिला अस्पताल (District Hospital) व सरकारी मेडिकल कॉलेज परिसर में।  
-  2. प्रमुख रेलवे स्टेशनों और मुख्य बस स्टैंड के निकट।  
-• **मोबाइल ऐप:** गूगल प्ले स्टोर से भारत सरकार का आधिकारिक ऐप **'Jan Aushadhi Sugam'** डाउनलोड करें। वहां पिनकोड डालकर नजदीकी केंद्र और दवा का स्टॉक देख सकते हैं।  
-• 💡 **दवा लेने का नियम:** अपने डॉक्टर का मूल पर्चा (Prescription) साथ ले जाएं।
+• **नेटवर्क:** भारत भर में सरकारी व मान्यता प्राप्त जन औषधि केंद्र उपलब्ध हैं।
+• **स्थान:** अक्सर जिला अस्पतालों, सरकारी मेडिकल कॉलेज परिसरों और मुख्य बाजारों के पास स्थित होते हैं।
+• **आधिकारिक ऐप:** पिनकोड के अनुसार नज़दीकी केंद्र और स्टॉक देखने के लिए भारत सरकार के **'Jan Aushadhi Sugam'** ऐप का उपयोग करें।
+• **सुरक्षा सलाह:** दवा लेते समय अपने डॉक्टर का मूल पर्चा साथ रखें और फार्मासिस्ट से साल्ट व ताकत की पुष्टि करें।
 """)
 
     if any(w in m for w in ["asli", "nakli", "quality", "barabar", "karyakshamta", "fayda", "sahi hai", "surakshit"]):
         return format_markdown_to_rich_html("""
-### 🛡️ क्या जन औषधि जेनेरिक दवाइयाँ ब्रांडेड जितनी असरदार हैं?
+### 🛡️ जन औषधि जेनेरिक दवाइयों के बारे में
 
-• **100% असरदार व प्रामाणिक:** भारत सरकार (CDSCO) और Indian Pharmacopoeia Commission के अनुसार, जन औषधि दवाओं में वही **Active Pharmaceutical Ingredient (API)** होता है जो किसी भी महंगी ब्रांडेड दवा में होता है।  
-• **NABL लैब परीक्षण:** हर बैच NABL मान्यता प्राप्त प्रयोगशालाओं से टेस्ट होने के बाद ही मार्केट में आता है।  
-• **सस्ती क्यों हैं?:** ब्रांडेड कंपनियाँ टीवी विज्ञापनों और मार्केटिंग पर करोड़ों खर्च करती हैं जिसका बोझ मरीजों पर पड़ता है। सरकार जन औषधि दवाइयाँ बिना विज्ञापन सीधे फैक्ट्री से नागरिकों तक न्यूनतम मुनाफे पर पहुंचाती है।
+• **समान सक्रिय साल्ट:** मानक जेनेरिक दवाइयों में वही Active Pharmaceutical Ingredient (API) होता है जो ब्रांडेड दवा में होता है।
+• **गुणवत्ता जांच:** PMBJP केंद्रों पर उपलब्ध दवाइयां मानक परीक्षण प्रक्रिया से गुजरती हैं।
+• **कीमत में अंतर क्यों?:** ब्रांडिंग और विज्ञापन खर्च न होने के कारण जेनेरिक दवाइयों की कीमत प्रायः काफी कम होती है।
+• **सुरक्षा सलाह:** किसी भी पुरानी या संवेदनशील दवा को बदलने से पहले अपने डॉक्टर या पंजीकृत फार्मासिस्ट से परामर्श अवश्य लें।
 """)
 
-    if any(w in m for w in ["dosemitra", "आरोग्यमित्र", "kya karta hai", "about", "innovator", "keshav", "aavishkaar"]):
+    if any(w in m for w in ["arogyamitra", "आरोग्यमित्र", "kya karta hai", "about", "aavishkaar"]):
         return format_markdown_to_rich_html("""
-### 🩺 ArogyaMitra AI (आरोग्यमित्र) – आपकी सेहत का सच्चा साथी के बारे में
+### 🩺 ArogyaMitra AI (आरोग्यमित्र) के बारे में
 
-• **मिशन:** गरीब और मध्यमवर्गीय परिवारों का दवाइयों पर होने वाला 50% से 90% खर्च बचाना और डॉक्टर के पर्चे की जटिलताओं को समाप्त करना।  
-• **निर्माता:** **केशव नारायण (Keshav Narayan)**, B.Tech IT, दीन दयाल उपाध्याय गोरखपुर विश्वविद्यालय (DDU).  
-• **अवसर:** आविष्कार यंग एंटरप्रेन्योर्स प्रोग्राम (Aavishkaar YEP 2026).  
-• **प्रमुख विशेषताएँ:**  
-  1. *AI OCR Vision:* डॉक्टर की हाथ की लिखावट पढ़ना।  
-  2. *CDSCO Salt Matching:* 95% विश्वास नियम से जेनेरिक साल्ट खोजना।  
-  3. *Pharmacist Human-in-the-Loop:* सुरक्षा हेतु फार्मासिस्ट सत्यापन।  
-  4. *Hindi Audio:* बोलकर दवा का समय समझाना।
+• **उद्देश्य:** मरीजों को डॉक्टर के पर्चे की जानकारी सरल भाषा में समझने और PMBJP जन औषधि जेनेरिक साल्ट के बारे में जागरूक होने में सहायता करना।
+• **मुख्य सुविधाएँ:**
+  - प्रिस्क्रिप्शन पढ़ने में सहायक AI OCR (जब live API कॉन्फ़िगर हो)।
+  - संदर्भ डेटाबेस से जेनेरिक साल्ट और अनुमानित MRP तुलना।
+  - फार्मासिस्ट समीक्षा (Human-in-the-Loop) डेमो वर्कफ़्लो।
+  - हिंदी/अंग्रेज़ी सहायता और सुरक्षा चेतावनियाँ।
+• **अस्वीकरण:** यह केवल सूचनात्मक उपकरण है, डॉक्टर का विकल्प नहीं है। आपातकाल में **112** पर कॉल करें।
 """)
 
-    # Priority 2: Check if user asked about a specific medicine in catalog
+    # Priority 2: Specific medicine match from SQLite reference catalog
     matched_med = search_catalog_for_query(m)
     if matched_med:
-        prefix_msg = f"<div style='font-size:0.84rem; margin-bottom:6px;'><strong>नमस्ते!</strong> आपके द्वारा पूछी गई दवा <strong>{matched_med['brand_name']}</strong> की संपूर्ण क्लिनिकल व जन औषधि जानकारी नीचे दी गई है:</div>"
+        safe_brand = html.escape(str(matched_med["brand_name"]), quote=True)
+        prefix_msg = (
+            "<div style='font-size:0.84rem; margin-bottom:6px;'>"
+            f"<strong>नमस्ते!</strong> संदर्भ डेटाबेस में <strong>{safe_brand}</strong> की जानकारी नीचे दी गई है:"
+            "</div>"
+        )
         return prefix_msg + build_medicine_clinical_card(matched_med)
 
-    # 2. Categorized Medical Advice & Symptoms
+    # Priority 3: Common symptom & awareness topics (prices synced with database.py)
     if any(w in m for w in ["bukhar", "fever", "feverish", "taap", "body pain", "badan dard", "sar dard", "headache"]):
         return format_markdown_to_rich_html("""
-### 🌡️ बुखार व बदन दर्द (Fever & Body Ache) परामर्श
+### 🌡️ बुखार व बदन दर्द (Fever & Body Ache) — सामान्य जानकारी
 
-• **प्राथमिक दवा (OTC):** **Paracetamol 650mg** (या Dolo 650 / Calpol).  
-• **जन औषधि विकल्प:** जन औषधि केंद्र पर *Paracetamol Tablets IP 650mg* मात्र **₹10-14 (10 गोलियाँ)** में उपलब्ध है, जबकि ब्रांडेड ₹35-40 की मिलती है (**70% बचत**).  
-• **लेने का नियम:**
-  - आवश्यकता पड़ने पर (SOS) 6 घंटे के अंतराल पर एक गोली लें।
-  - ⚠️ **सावधानी:** खाली पेट कभी न लें, हमेशा भोजन या दूध के बाद लें।
-  - 24 घंटे में 4000mg (6 गोलियों) से अधिक कदापि न लें।
-• **कब डॉक्टर को दिखाएं:** यदि बुखार 102°F से अधिक हो, 3 दिन से न उतरे, या ठंड लगकर कंपकंपी हो तो मलेरिया/डेंगू/टाइफाइड जांच हेतु तुरंत डॉक्टर से संपर्क करें।
+• **संदर्भ दवा (OTC उदाहरण):** **Paracetamol 650mg** (जैसे Dolo 650)।
+• **संदर्भ दर (डेटाबेस अनुसार):** ब्रांडेड MRP **₹34.00** बनाम जन औषधि **₹9.50** (~72% अंतर; पैक व स्थान के अनुसार वास्तविक दर अलग हो सकती है)।
+• **सामान्य सावधानियां:**
+  - भोजन के बाद पानी के साथ लें; खाली पेट न लें।
+  - बिना डॉक्टर की सलाह के 24 घंटे में 4 गोलियों से अधिक न लें; लिवर रोगी या बच्चों के लिए डॉक्टर से पूछें।
+• **डॉक्टर को कब दिखाएं:** बुखार 102°F से अधिक हो, 3 दिन से न उतरे, या ठंड लगकर कंपकंपी हो। सांस लेने में दिक्कत या बेहोशी पर तुरंत **112** पर कॉल करें।
 """)
 
     if any(w in m for w in ["gas", "acidity", "jalan", "heartburn", "pet kharab", "khali pet", "pan", "pantocid"]):
         return format_markdown_to_rich_html("""
-### 💨 गैस, एसिडिटी व सीने में जलन (Acidity & GERD) परामर्श
+### 💨 गैस, एसिडिटी व सीने में जलन — सामान्य जानकारी
 
-• **सटीक दवा साल्ट:** **Pantoprazole 40mg** या **Pantoprazole + Domperidone (Pan-D)**.  
-• **जन औषधि विकल्प:** जन औषधि केंद्र पर *Pantoprazole Gastro-resistant Tablets 40mg* केवल **₹12 (10 गोलियाँ)** में मिलती है, जबकि ब्रांडेड Pan 40 ₹150+ की आती है (**90% बचत**).  
-• **लेने का सही समय:**
-  - ⏰ सुबह सोकर उठते ही **नाश्ते से 30 से 45 मिनट पहले खाली पेट** एक गिलास ताजे पानी के साथ लें।
-  - यह पेट में एसिड के स्राव को पूरे दिन नियंत्रित रखती है।
-• **अतिरिक्त सावधानियाँ:** अधिक तला-भुना, मसालेदार भोजन और खाली पेट चाय/कॉफी पीने से बचें।
+• **सामान्य साल्ट:** **Pantoprazole 40mg** (Pan 40 समकक्ष) या **Pantoprazole + Domperidone** (Pan-D समकक्ष)।
+• **संदर्भ दर (डेटाबेस अनुसार):**
+  - *Pan 40:* ब्रांडेड MRP **₹98.00** बनाम जन औषधि **₹12.50** (~87% अंतर)।
+  - *Pan-D:* ब्रांडेड MRP **₹195.00** बनाम जन औषधि **₹27.00** (~86% अंतर)।
+• **सामान्य उपयोग समय:** अक्सर डॉक्टर नाश्ते से 30 मिनट पहले खाली पेट लेने की सलाह देते हैं।
+• **चेतावनी:** सीने में तेज़ दर्द, पसीना या सांस फूलना हार्ट अटैक का संकेत हो सकता है — ऐसा होने पर तुरंत **112** पर कॉल करें। दवा बदलने से पहले डॉक्टर से सलाह लें।
 """)
 
     if any(w in m for w in ["khasi", "cough", "zukam", "cold", "gala", "sore throat", "sneezing", "chheenk"]):
         return format_markdown_to_rich_html("""
-### 🤧 सर्दी, जुकाम व खांसी (Cold, Cough & Throat Irritation)
+### 🤧 सर्दी, जुकाम व खांसी — सामान्य जानकारी
 
-• **एलर्जी व छींक के लिए:** **Cetirizine 10mg** या **Levocetirizine 5mg**. (जन औषधि दर: ₹4.50 प्रति 10 टैबलेट).  
-• **बलगम वाली खांसी (Wet Cough):** *Ambroxol + Levosalbutamol + Guaiphenesin* कफ सिरप (जन औषधि दर: ₹28 बनाम ब्रांडेड ₹125).  
-• **सूखी खांसी (Dry Cough):** *Dextromethorphan + Chlorpheniramine* सिरप।  
-• **घरेलू उपचार:** गुनगुने पानी में नमक डालकर गरारे करें, भाप (steam) लें और शहद-अदरक का सेवन करें।  
-• ⚠️ यदि खांसी 2 हफ्ते से अधिक रहे या बलगम में खून आए, तो तुरंत छाती का एक्स-रे करवाएं।
+• **एलर्जी/छींक संदर्भ साल्ट:** **Cetirizine 10mg** (Cetzine 10: ब्रांडेड MRP **₹24.00** बनाम जन औषधि **₹4.50**, ~81% अंतर)।
+• **बलगम वाली खांसी संदर्भ:** **Ambroxol + Levosalbutamol + Guaiphenesin Syrup** (Ascoril-LS 100ml Syrup: ब्रांडेड MRP **₹125.00** बनाम जन औषधि **₹28.00**, ~78% अंतर)।
+• **सामान्य देखभाल:** गुनगुने पानी से गरारे, भाप और पर्याप्त तरल पदार्थ लें।
+• **कब डॉक्टर को दिखाएं:** खांसी 2 हफ्ते से अधिक रहे, तेज़ बुखार हो, खून आए या सांस लेने में तकलीफ हो। आपातकाल में **112** पर कॉल करें।
 """)
 
     if any(w in m for w in ["sugar", "diabetes", "diabetic", "madhumeh", "glucose"]):
         return format_markdown_to_rich_html("""
-### 🩸 डायबिटीज़ / मधुमेह (Type 2 Diabetes) परामर्श
+### 🩸 डायबिटीज़ / मधुमेह — सामान्य जानकारी
 
-• **प्रमुख जेनेरिक साल्ट:** **Metformin 500mg/1000mg** या **Glimepiride + Metformin (Glycomet GP2 समकक्ष)**.  
-• **जन औषधि बचत:** जन औषधि केंद्र पर मेटफॉर्मिन + ग्लिमेपिराइड का कॉम्बिनेशन मात्र **₹22 (10 टैबलेट)** में उपलब्ध है, जबकि ब्रांडेड ₹110 की आती है (**80% बचत**).  
-• **दवा लेने का समय:** हमेशा डॉक्टर के निर्देशानुसार नाश्ते या दोपहर के मुख्य भोजन के साथ लें।  
-• ⚠️ **हाइपोग्लाइसीमिया चेतावनी:** यदि पसीना आए, चक्कर आए या हाथ कांपें (लो शुगर), तो तुरंत जेब में रखी 2 टॉफी, ग्लूकोज या मीठा पानी लें।
+• **प्रमुख साल्ट उदाहरण:** **Metformin 500mg** (Glycomet 500: MRP **₹42.00** बनाम जन औषधि **₹8.50**) या **Glimepiride 2mg + Metformin 500mg** (Glycomet-GP 2: MRP **₹145.00** बनाम जन औषधि **₹28.00**, ~81% अंतर)।
+• **सावधानी:** शुगर की दवा बिना डॉक्टर की सलाह के कभी न बदलें या बंद न करें।
+• **हाइपोग्लाइसीमिया चेतावनी:** पसीना आना, चक्कर या कंपकंपी (लो शुगर) होने पर तुरंत मीठा तरल/ग्लूकोज़ लें और डॉक्टर से संपर्क करें। बेहोशी होने पर **112** पर कॉल करें।
 """)
 
     if any(w in m for w in ["bp", "blood pressure", "hypertension", "uchh raktchap"]):
         return format_markdown_to_rich_html("""
-### 🫀 हाई ब्लड प्रेशर (Hypertension) परामर्श
+### 🫀 हाई ब्लड प्रेशर (Hypertension) — सामान्य जानकारी
 
-• **प्रमुख जेनेरिक साल्ट:** **Telmisartan 40mg** (Telma 40 समकक्ष) या **Amlodipine 5mg** (Amlong समकक्ष).  
-• **जन औषधि बचत:** Telmisartan 40mg जन औषधि केंद्र पर सिर्फ **₹14.50 (10 गोलियाँ)** की मिलती है, ब्रांडेड बाजार में ₹95+ की है (**85% बचत**).  
-• **नियम:** बीपी की दवा रोज़ाना एक ही निश्चित समय पर (अधिमानतः सुबह) लें और कभी भी अचानक बंद न करें।  
-• 🥗 भोजन में नमक (Sodium) कम करें और नियमित रूप से डिजिटल बीपी मॉनिटर से रिकॉर्ड रखें।
+• **प्रमुख साल्ट उदाहरण:** **Telmisartan 40mg** (Telma 40: MRP **₹138.00** बनाम जन औषधि **₹22.00**, ~84% अंतर) या **Amlodipine 5mg** (Amlong 5: MRP **₹58.00** बनाम जन औषधि **₹6.80**)।
+• **सुरक्षा नियम:** बीपी की दवा डॉक्टर के निर्देशानुसार नियमित समय पर लें और अचानक बंद या स्विच न करें।
+• **चेतावनी:** सीने में दर्द, अचानक कमज़ोरी, बोलने में दिक्कत या बहुत तेज़ सिरदर्द पर तुरंत **112** पर कॉल करें।
 """)
 
     if any(w in m for w in ["loose motion", "dast", "diarrhea", "ulti", "vomiting", "pet me marod"]):
         return format_markdown_to_rich_html("""
-### 💧 दस्त व उल्टी (Diarrhea & Dehydration Care)
+### 💧 दस्त व उल्टी — सामान्य जानकारी
 
-• **सबसे जरूरी:** **ORS (Oral Rehydration Salts)** घोल बार-बार पिएं ताकि शरीर में पानी और इलेक्ट्रोलाइट्स की कमी न हो।  
-• **उल्टी रोकने हेतु:** **Ondansetron 4mg** (जन औषधि दर: ₹6 प्रति 10 टैबलेट).  
-• **संक्रमण हेतु (डॉक्टर परामर्श पर):** *Ofloxacin + Ornidazole* टैबलेट।  
-• **भोजन:** हल्का सुपाच्य भोजन (दही, खिचड़ी, केला, उबला आलू) लें। सादा पानी उबालकर ठंडा करके पिएं।
+• **सबसे ज़रूरी:** **ORS (Oral Rehydration Salts)** घोल बार-बार लें ताकि शरीर में पानी और नमक की कमी न हो।
+• **उल्टी संदर्भ साल्ट:** **Ondansetron 4mg** (Emeset 4: ब्रांडेड MRP **₹58.00** बनाम जन औषधि **₹8.00**, ~86% अंतर) — डॉक्टर की सलाह पर।
+• **कब तुरंत दिखाएं:** पेशाब बहुत कम हो, बेहोशी/अत्यधिक कमज़ोरी लगे, मल में खून आए या उल्टी रुक न रही हो। गंभीर स्थिति में **112** पर कॉल करें।
 """)
 
-    if any(w in m for w in ["kendra", "center", "kaha milegi", "shop", "address", "kaha"]):
-        return format_markdown_to_rich_html("""
-### 📍 जन औषधि केंद्र (PMBJP Kendra) कैसे खोजें?
-
-• **संख्या:** भारत भर में 10,000+ से अधिक सरकारी जन औषधि केंद्र कार्यरत हैं।  
-• **स्थान:**
-  1. प्रत्येक जिला अस्पताल (District Hospital) व मेडिकल कॉलेज परिसर में।  
-  2. बड़े रेलवे स्टेशनों और मुख्य बस स्टैंड के निकट।  
-• **मोबाइल ऐप:** गूगल प्ले स्टोर से भारत सरकार का आधिकारिक ऐप **'Jan Aushadhi Sugam'** डाउनलोड करें। वहां पिनकोड डालकर नजदीकी केंद्र और दवा का स्टॉक देख सकते हैं।  
-• 💡 **दवा लेने का नियम:** अपने डॉक्टर का मूल पर्चा (Prescription) साथ ले जाएं।
-""")
-
-    if any(w in m for w in ["asli", "nakli", "quality", "barabar", "karyakshamta", "fayda", "sahi hai"]):
-        return format_markdown_to_rich_html("""
-### 🛡️ क्या जन औषधि जेनेरिक दवाइयाँ ब्रांडेड जितनी असरदार हैं?
-
-• **100% असरदार व प्रामाणिक:** भारत सरकार (CDSCO) और Indian Pharmacopoeia Commission के अनुसार, जन औषधि दवाओं में वही **Active Pharmaceutical Ingredient (API)** होता है जो किसी भी महंगी ब्रांडेड दवा में होता है।  
-• **NABL लैब परीक्षण:** हर बैच NABL मान्यता प्राप्त प्रयोगशालाओं से टेस्ट होने के बाद ही मार्केट में आता है।  
-• **सस्ती क्यों हैं?:** ब्रांडेड कंपनियाँ टीवी विज्ञापनों और मार्केटिंग पर करोड़ों खर्च करती हैं जिसका बोझ मरीजों पर पड़ता है। सरकार जन औषधि दवाइयाँ बिना विज्ञापन सीधे फैक्ट्री से नागरिकों तक न्यूनतम मुनाफे पर पहुंचाती है।
-""")
-
-    # Priority 2: Identity & Conversational Queries
+    # Priority 4: Identity & Greetings
     if any(w in m for w in ["tum kon ho", "who are you", "kya ho", "tera naam", "apna naam", "intro", "kaun ho", "tum kaun ho", "who r u"]):
         return format_markdown_to_rich_html("""
-### 🩺 नमस्ते! मैं ArogyaMitra AI हूँ।
+### 🩺 नमस्ते! मैं ArogyaMitra AI (आरोग्यमित्र) हूँ।
 
-मुझे **केशव नारायण (Keshav Narayan)** द्वारा **Aavishkaar Young Entrepreneurs Program (YEP 2026)** के तहत विकसित किया गया है।
-
-**मैं आपकी क्या-क्या सहायता कर सकता हूँ:**
-• 📄 **प्रिस्क्रिप्शन डिकोडर:** डॉक्टर के हाथ के लिखे पर्चे की लिखावट, दवाओं के नाम और खुराक को डिकोड करना।
-• 💊 **सस्ती जेनेरिक दवाएँ (PMBJP):** महंगी ब्रांडेड दवाओं के समान असरदार जन औषधि जेनेरिक विकल्प सुझाना, जिससे **50% से 90% तक की बचत** होती है।
-• ⏰ **दवा लेने का सही समय:** खाली पेट या भोजन के बाद की स्पष्ट सावधानियाँ बताना।
-• 💬 **24/7 AI हेल्थ व डाउट सॉल्वर:** आप मुझसे किसी भी दवा, बीमारी, लक्षण या सामान्य विषय पर कोई भी सवाल बेझिझक पूछ सकते हैं!
+मैं स्वास्थ्य जागरूकता और **PMBJP जन औषधि जेनेरिक साल्ट** की जानकारी देने वाला सूचनात्मक सहायक हूँ:
+• **जेनेरिक तुलना:** ब्रांडेड दवा के नाम से समान केमिकल साल्ट और संदर्भ कीमत अंतर देखना।
+• **पर्चे की जानकारी:** सामान्य दवा समय व सावधानियों की समझ बढ़ाना।
+• **सुरक्षा:** मैं निदान (diagnosis) या दवा प्रिस्क्राइब नहीं करता। किसी भी दवा को बदलने से पहले डॉक्टर या लाइसेंस प्राप्त फार्मासिस्ट से सलाह लें। आपातकाल में **112** पर कॉल करें।
 """)
 
     if any(w in m for w in ["hello", "hi", "hey", "namaste", "pranam", "kese ho", "kaise ho"]):
         return format_markdown_to_rich_html("""
-### 👋 नमस्ते! मैं आरोग्यमित्र AI असिस्टेंट आपकी क्या सहायता कर सकता हूँ?
+### 👋 नमस्ते! ArogyaMitra AI में आपका स्वागत है।
 
-आप मुझसे:
-• किसी भी दवा का नाम (जैसे *Augmentin 625, Dolo 650, Pan-D, Glycomet*) लिखकर उसका जेनेरिक साल्ट और जन औषधि रेट पूछ सकते हैं।
-• दवा खाली पेट लेनी है या खाने के बाद, यह जान सकते हैं।
-• या स्वास्थ्य, बीमारी या किसी भी विषय से जुड़ा कोई सवाल पूछ सकते हैं!
+आप मुझसे पूछ सकते हैं:
+• किसी दवा का नाम (जैसे *Augmentin 625, Dolo 650, Pan-D, Glycomet-GP 2, Telma 40*) — उसका साल्ट और संदर्भ जन औषधि दर।
+• जन औषधि केंद्र कैसे खोजें या जेनेरिक दवा की गुणवत्ता के बारे में।
+• कृपया ध्यान दें: यह जानकारी केवल शैक्षिक/सूचनात्मक है, डॉक्टर की सलाह का विकल्प नहीं है।
 """)
 
-    # Priority 3: Check if user asked about a specific medicine in catalog
-    matched_med = search_catalog_for_query(m)
-    if matched_med:
-        prefix_msg = f"<div style='font-size:0.84rem; margin-bottom:6px;'><strong>नमस्ते!</strong> आपके द्वारा पूछी गई दवा <strong>{matched_med['brand_name']}</strong> की संपूर्ण क्लिनिकल व जन औषधि जानकारी नीचे दी गई है:</div>"
-        return prefix_msg + build_medicine_clinical_card(matched_med)
+    # Default guidance
+    return format_markdown_to_rich_html("""
+### 🩺 ArogyaMitra AI सूचनात्मक सहायक
 
-    # 4. Default Direct Intelligent Guidance - Clean and natural
-    return format_markdown_to_rich_html(f"""
-### 🩺 आरोग्यमित्र क्लिनिकल AI परामर्श
-
-• **दवा परामर्श:** आप मुझसे किसी भी ब्रांडेड दवा (जैसे *Augmentin, Dolo, Pan-D, Glycomet, Telma, Azithral, Shelcal*) का नाम लिखकर पूछ सकते हैं — मैं उसका **समान केमिकल साल्ट, जन औषधि दर और बचत** तुरंत बता दूंगा।  
-• **बीमारी व लक्षण:** सर्दी, बुखार, गैस, बीपी, शुगर, दस्त से संबंधित प्राथमिक सावधानियाँ और दवा लेने का सही समय (खाली पेट या खाने के बाद) जान सकते हैं।  
-• **सुरक्षा नियम:** किसी भी गंभीर समस्या में तुरंत अपने नजदीकी पंजीकृत चिकित्सक (MBBS/MD) से व्यक्तिगत परामर्श लें।
+• आप किसी संदर्भ दवा (जैसे *Augmentin, Dolo, Pan-D, Glycomet-GP 2, Telma, Azithral, Shelcal*) का नाम लिखकर उसका सक्रिय साल्ट और संदर्भ जन औषधि दर देख सकते हैं।
+• सामान्य स्वास्थ्य जागरूकता (बुखार, गैस, सर्दी, बीपी, शुगर, दस्त) या जन औषधि केंद्र खोजने के बारे में पूछ सकते हैं।
+• **सुरक्षा अस्वीकरण:** किसी भी गंभीर या नए लक्षण के लिए पंजीकृत डॉक्टर से मिलें। आपातकाल में **112** पर कॉल करें।
 """)
+
 
 def query_gemini_chatbot(user_message: str) -> dict:
     """
-    Main Chat Dispatcher:
-    Tries Live Gemini 2.5 / 1.5 Flash API with CDSCO grounding. If offline/error, uses Deep Clinical Knowledge Engine.
+    Main chat dispatcher:
+    1. Detects emergency red-flag symptoms (112 escalation).
+    2. Tries Live Gemini API via x-goog-api-key header when GEMINI_API_KEY is configured.
+    3. Falls back cleanly to offline SQLite-grounded reference engine without leaking secrets.
     """
     api_key = get_gemini_api_key()
-    user_msg_clean = user_message.strip()
+    user_msg_clean = (user_message or "").strip()
 
     if not user_msg_clean:
         return {
             "success": True,
-            "reply": "नमस्ते! कृपया अपनी दवा का नाम अथवा कोई भी सवाल लिखें।",
+            "mode": "demo",
+            "configured": bool(api_key),
+            "red_flag": False,
+            "reply": format_markdown_to_rich_html("नमस्ते! कृपया अपनी दवा का नाम अथवा स्वास्थ्य संबंधी प्रश्न लिखें।"),
+            "disclaimer": SAFETY_DISCLAIMER,
             "source": "system",
-            "timestamp": time.strftime("%H:%M")
+            "timestamp": time.strftime("%H:%M"),
         }
 
-    # 1. Attempt Live Gemini Call if API key looks valid
-    if api_key and (api_key.startswith("AIzaSy") or len(api_key) > 30):
-        models = ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-2.0-flash"]
-        for model in models:
-            endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-            payload = {
-                "systemInstruction": {
-                    "parts": [{"text": SYSTEM_PROMPT_CHAT}]
-                },
-                "contents": [
-                    {
-                        "role": "user",
-                        "parts": [{"text": user_msg_clean}]
-                    }
-                ],
-                "generationConfig": {
-                    "temperature": 0.4,
-                    "topP": 0.95,
-                    "maxOutputTokens": 1000
-                }
-            }
+    if len(user_msg_clean) > 1500:
+        user_msg_clean = user_msg_clean[:1500]
 
+    red_flag = is_emergency_query(user_msg_clean)
+    banner = build_red_flag_banner_html() if red_flag else ""
+
+    if api_key:
+        payload = {
+            "systemInstruction": {
+                "parts": [{"text": SYSTEM_PROMPT_CHAT}]
+            },
+            "contents": [
+                {
+                    "role": "user",
+                    "parts": [{"text": user_msg_clean}],
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0.3,
+                "topP": 0.9,
+                "maxOutputTokens": 900,
+            },
+        }
+        encoded_payload = json.dumps(payload).encode("utf-8")
+
+        for model in CANDIDATE_MODELS:
+            endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            req = urllib.request.Request(
+                endpoint,
+                data=encoded_payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key,
+                },
+                method="POST",
+            )
             try:
-                req = urllib.request.Request(
-                    endpoint,
-                    data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json"}
-                )
-                with urllib.request.urlopen(req, timeout=8) as response:
+                with urllib.request.urlopen(req, timeout=10) as response:
                     res_data = json.loads(response.read().decode("utf-8"))
-                    candidates = res_data.get("candidates", [])
+                    candidates = res_data.get("candidates") or []
                     if candidates:
-                        raw_text = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                        parts = candidates[0].get("content", {}).get("parts") or []
+                        raw_text = parts[0].get("text", "") if parts else ""
                         if raw_text.strip():
-                            formatted_html = format_markdown_to_rich_html(raw_text.strip())
+                            formatted_html = banner + format_markdown_to_rich_html(raw_text.strip())
                             return {
                                 "success": True,
+                                "mode": "live",
+                                "configured": True,
+                                "red_flag": red_flag,
                                 "reply": formatted_html,
+                                "disclaimer": SAFETY_DISCLAIMER,
                                 "source": f"{model} (Live Google AI)",
-                                "timestamp": time.strftime("%H:%M")
+                                "timestamp": time.strftime("%H:%M"),
                             }
-            except Exception as e:
-                pass
+            except urllib.error.HTTPError as e:
+                if e.code in (400, 401, 403):
+                    break
+            except Exception:
+                continue
 
-    # 2. Intelligent Clinical Database & Natural Language Engine
-    response_html = clinical_knowledge_engine(user_msg_clean)
+    response_html = banner + clinical_knowledge_engine(user_msg_clean)
     return {
         "success": True,
+        "mode": "demo",
+        "configured": bool(api_key),
+        "red_flag": red_flag,
         "reply": response_html,
-        "source": "ArogyaMitra CDSCO Clinical Engine",
-        "timestamp": time.strftime("%H:%M")
+        "disclaimer": SAFETY_DISCLAIMER,
+        "source": "ArogyaMitra Reference Catalog Engine (Offline/Demo)",
+        "timestamp": time.strftime("%H:%M"),
     }

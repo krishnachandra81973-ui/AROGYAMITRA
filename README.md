@@ -1,128 +1,135 @@
-# 🩺 ArogyaMitra AI (आरोग्यमित्र) – आपकी सेहत का सच्चा साथी
-### Smart Prescription Decoder & Jan Aushadhi Generic Medicine Recommender
-**Built for Aavishkaar Young Entrepreneurs Program (YEP) 2026**  
-*Lead Developer & Innovator: **Keshav Narayan** (B.Tech IT, DDU Gorakhpur)*  
-*Portfolio / Platform Inspiration: [DDU B.Tech Notes](https://ddu-btech-kn-notes.vercel.app/)*
+# ArogyaMitra AI (आरोग्यमित्र)
+
+### Prescription Literacy & PMBJP Jan Aushadhi Generic Salt Awareness Platform
+
+> [!WARNING]
+> **Security Notice — Rotate Any Previously Committed API Key Immediately**
+> Earlier commits in this repository's history contained a hardcoded/base64-obfuscated Google Gemini API key. Removing it from the current branch does **not** revoke it from git history. Rotate/revoke that key immediately in [Google AI Studio](https://aistudio.google.com/), configure a new restricted key only via environment variables (`GEMINI_API_KEY`), and verify Vercel environment settings.
+
+> [!IMPORTANT]
+> **Medical Disclaimer**
+> ArogyaMitra AI is an **informational and educational decision-support prototype only**. It does **not** diagnose diseases, prescribe medications, or replace a licensed medical practitioner or registered pharmacist. Always consult a qualified doctor or pharmacist before starting, stopping, or switching any medication. In a medical emergency (such as chest pain, difficulty breathing, unconsciousness, severe bleeding, stroke signs, seizure, or poisoning), **call 112 immediately** or visit the nearest emergency hospital.
 
 ---
 
-## 🌟 Overview
-**ArogyaMitra AI** is an end-to-end clinical AI and healthcare equity platform engineered to solve the acute challenge of illegible handwritten doctor prescriptions and expensive branded drug monopolies in India.
+## Overview
 
-By combining **Gemini 1.5 Flash Vision API**, **CDSCO Approved Active Pharmaceutical Ingredient (API) mappings**, and the **Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP)** catalog, ArogyaMitra AI empowers patients with:
-1. **Accurate Decoded Prescriptions:** Identifies medicines, dosages, and administration timings from doctor handwriting.
-2. **Generic Salt Substitutions:** Maps proprietary brand names (e.g., *Augmentin 625*, *Pantocid 40*, *Glycomet GP2*) to equivalent generic chemical formulations.
-3. **Up to 85% Cost Savings:** Computes instant financial comparisons against subsidized Jan Aushadhi Kendra rates.
-4. **Human-In-The-Loop (HITL) Safety:** Automatically flags any confidence score below 95% to a registered pharmacist review queue (`PENDING_PHARMACIST_REVIEW`).
-5. **Vernacular Hindi Audio & WhatsApp Sharing:** Speech synthesis explains dosage timings (खाली पेट या खाने के बाद) and generates one-click WhatsApp slips.
+ArogyaMitra AI helps patients and caregivers understand prescriptions in Hindi and English, explore equivalent active chemical salts (API) available through **Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP)** reference data, and review potential cost differences using a human-in-the-loop pharmacist verification demo workflow.
 
----
-
-## 🏛️ System Architecture
-
-```mermaid
-graph TD
-    A[Patient / User] -->|Upload Prescription / Click Sample| B[ArogyaMitra Frontend UI]
-    B -->|POST /api/scan-prescription| C[FastAPI / HTTP Server]
-    C -->|Step 1: Clinical Vision OCR| D[Gemini 1.5 Flash Vision]
-    D -->|Structured JSON Output| E[Fuzzy Matcher RapidFuzz]
-    E -->|Step 2: Token Sort Match| F[(SQLite CDSCO & PMBJP DB)]
-    F -->|Match Confidence >= 95%| G[Status: AUTO_VERIFIED]
-    F -->|Match Confidence < 95%| H[Status: PENDING_PHARMACIST_REVIEW]
-    H -->|Review Queue| I[Pharmacist HITL Portal]
-    I -->|POST /api/pharmacist/approve| G
-    G -->|Step 3: Synthesis| J[Hindi Audio Voice Engine]
-    G -->|Step 4: Output| K[Savings Report & WhatsApp Slip]
-```
+Key capabilities:
+- **Live Gemini Vision Prescription Decoder (when configured):** Reads uploaded prescription images (`JPEG`, `PNG`, `WEBP`) via `GEMINI_API_KEY`. When unconfigured or when an API error occurs, the app reports an honest `unconfigured`/`error` status instead of fabricating mock prescriptions or fake confidence scores.
+- **Reference PMBJP Catalog:** 40 reference Indian medicines synced in `medicines_data.json` / `js/data.js` (and seeded in SQLite for the optional local Python server), with pack-unit labels, active salts, and conservative single-prescription comparisons.
+- **Bilingual AI Information Assistant:** Hindi & English guidance with emergency red-flag (**112**) escalation and safe HTML-escaped output rendering.
+- **Pharmacist Review Demo Queue:** Human-in-the-loop review interface showing how low-confidence items are flagged for verification.
 
 ---
 
-## 🚀 Key Features
+## Deployment Modes
 
-- **Gemini 1.5 Flash Vision Extraction:** Extract structured medical JSON (`patient_name`, `doctor_name`, `diagnosis`, `medicines_list: [{raw_text, dosage, timing}]`).
-- **CDSCO & PMBJP Master Catalog:** 40+ pre-seeded essential Indian medicines with exact active salt chemical formulas, branded MRPs, Jan Aushadhi rates, and Hindi clinical indications.
-- **Strict 95% Confidence HITL Rule:** If handwriting ambiguity causes confidence to dip below 95%, the system mandates pharmacist verification before dispensing.
-- **Pharmacist Dispensing Portal:** Real-time queue for registered pharmacists to inspect high-resolution prescription images, review AI salt suggestions, and approve substitutions.
-- **Hindi Voice Guidance (आवाज़ में सुनें):** In-browser speech synthesis explains how and when to consume medications in simple Hindi.
-- **Direct WhatsApp Sharing:** Generates patient-ready WhatsApp prescription slips with financial savings summaries.
-- **Interactive AI Chatbot:** Dedicated health assistant to answer questions about medicine storage, generic efficacy, and Jan Aushadhi centers.
+### 1. Primary Deployment: Vercel (Static + Serverless Functions)
 
----
+The live site is served directly from the repository root with zero build step:
+- Static frontend: `index.html`, `css/`, `js/`, `assets/`, `favicon.svg`, `samples/`, `medicines_data.json`
+- Serverless functions:
+  - `POST /api/chat` (`api/chat.js`) — Bilingual AI health literacy assistant with `112` red-flag escalation and offline fallback when `GEMINI_API_KEY` is unset.
+  - `POST /api/scan` (`api/scan.js`) — Prescription Vision OCR via Gemini when `GEMINI_API_KEY` is set; returns honest `{ mode: "demo", configured: false }` when unset.
 
-## 📂 Project Structure
+**Required Vercel configuration:**
+1. Set **`GEMINI_API_KEY`** in **Vercel Project Settings → Environment Variables**.
+2. Deploy from this repo root (`vercel.json` configures static hosting, serverless API functions, and security headers).
 
-```
-dosemitra_ai/
-├── main.py                  # Core HTTP & API server (endpoints, routing, static serving)
-├── database.py              # SQLite DB initialization & CDSCO/PMBJP catalog seed
-├── gemini_vision.py         # Gemini 1.5 Flash Vision OCR integration
-├── fuzzy_matcher.py         # RapidFuzz / SequenceMatcher algorithm & Hindi audio generator
-├── run_demo.sh              # 1-click execution script
-├── .env.example             # Environment configuration template
-├── static/
-│   ├── index.html           # Responsive single-page web portal (Light/Dark mode)
-│   └── samples/             # Real-world clinical prescription sample images
-└── uploads/                 # Storage for scanned prescription uploads
-```
+### 2. Optional Local Development: Python Backend (`main.py`)
 
----
+For local testing with SQLite persistence (`arogyamitra.db`, zero external Python packages required):
 
-## ⚡ Quick Start Guide
-
-### 1. Prerequisites
-- Python 3.10+
-- Linux / macOS / Windows WSL
-
-### 2. Clone & Setup
-```bash
-git clone https://github.com/keshavnarayan501/dosemitra-ai.git
-cd dosemitra-ai
-```
-
-### 3. Configure Environment
-Copy `.env.example` to `.env`:
 ```bash
 cp .env.example .env
-```
-*(Optional: Add your `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/) for live Gemini cloud vision)*
+# Optional: set GEMINI_API_KEY in .env for live Vision OCR & chat
 
-### 4. Run Server
-Execute the launcher script:
-```bash
 chmod +x run_demo.sh
-./run_demo.sh
-```
-Or run directly with Python:
-```bash
-python3 main.py
+ALLOW_LOCAL_DEMO=1 ./run_demo.sh
 ```
 
-### 5. Access the Web Portal
-Open your browser at:
-- **Web App:** [http://localhost:8080](http://localhost:8080)
-- **Pharmacist HITL Queue:** [http://localhost:8080#pharmacist](http://localhost:8080#pharmacist)
-- **Jan Aushadhi Master Catalog:** [http://localhost:8080#catalog](http://localhost:8080#catalog)
+Or run directly:
+
+```bash
+ALLOW_LOCAL_DEMO=1 python3 main.py
+```
+
+By default `main.py` binds to `127.0.0.1:8080`, disables wildcard CORS, blocks access to dotfiles/source/DB files, validates upload magic bytes (6 MB max), and keeps `/api/pharmacist/*` and `POST /api/config/gemini-key` fail-closed:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `HOST` / `PORT` | `127.0.0.1` / `8080` | Local bind interface and port |
+| `ALLOWED_ORIGIN` | *(empty = same-origin / localhost)* | Optional comma-separated allowed CORS origins |
+| `GEMINI_API_KEY` | *(empty)* | Required for live Gemini OCR & chat (strictly env-only) |
+| `AROGYAMITRA_DB_PATH` | `arogyamitra.db` | SQLite database file path (replaces legacy `dosemitra.db`) |
+| `PHARMACIST_API_TOKEN` | *(empty)* | Bearer token required for `/api/pharmacist/*` when set |
+| `ALLOW_LOCAL_DEMO` | `0` | Set `1` to allow loopback demo access to `/api/pharmacist/*` |
+| `ALLOW_LOCAL_KEY_CONFIG` | `0` | Set `1` to allow loopback `POST /api/config/gemini-key` |
+
+> Legacy compatibility: If you have an existing local `dosemitra.db`, point `AROGYAMITRA_DB_PATH=dosemitra.db` or rename it to `arogyamitra.db`.
 
 ---
 
-## 📊 API Reference
+## Project Structure
 
+```text
+.
+├── index.html              # Single-page web app (served from root)
+├── css/                    # Design system stylesheets (tokens, base, components, pages)
+├── js/                     # Canonical data, i18n, and client scripts
+├── assets/                 # Optimized SVG brand marks
+├── favicon.svg             # App icon
+├── samples/                # Demo prescription images (sample1.jpg .. sample4.jpg)
+├── medicines_data.json     # Canonical PMBJP reference catalog JSON
+├── api/
+│   ├── chat.js             # Vercel serverless AI chat endpoint
+│   └── scan.js             # Vercel serverless prescription scan endpoint
+├── vercel.json             # Vercel routing & security headers
+├── main.py                 # Optional local Python HTTP/API server
+├── database.py             # SQLite schema & reference medicine seed
+├── gemini_vision.py        # Python Gemini Vision client (env-only, no fake fallback)
+├── gemini_chat.py          # Python Gemini chat client (HTML-escaped, 112 escalation)
+├── fuzzy_matcher.py        # Token-sort catalog matcher & Hindi summary generator
+├── run_demo.sh             # Local Python server launcher
+├── .env.example            # Environment variable template (no real secrets)
+└── uploads/                # Local uploaded scan storage (.gitignored)
+```
+
+---
+
+## API Reference
+
+### Vercel Serverless Endpoints
 | Endpoint | Method | Description |
 |---|---|---|
-| `/api/scan-prescription` | `POST` | Accepts multipart image upload or sample path; returns decoded medicines, generic matches, and savings. |
-| `/api/pharmacist/queue` | `GET` | Returns list of flagged prescriptions requiring pharmacist verification. |
-| `/api/pharmacist/approve` | `POST` | Allows licensed pharmacist to verify or correct medicine substitution. |
-| `/api/medicines/search` | `GET` | Live search against CDSCO approved medicines and Jan Aushadhi generic catalog. |
-| `/api/chat` | `POST` | Conversational medical guidance via ArogyaMitra AI Assistant. |
-| `/api/whatsapp-webhook` | `POST` | Webhook receiver for Twilio WhatsApp incoming prescription queries. |
+| `/api/chat` | `POST` | Informational health chat with emergency `112` detection (`mode: "live" \| "demo"`). |
+| `/api/scan` | `POST` | Prescription OCR via Gemini Vision (`imageBase64`, `mimeType`, `lang`). |
+
+### Optional Local Python Endpoints (`main.py`)
+| Endpoint | Method | Auth / Notes |
+|---|---|---|
+| `/api/scan-prescription` | `POST` | Validates image magic bytes (max 6 MB) & restricts `sample_path` to `samples/`. Returns `unconfigured`/`error` honestly if Gemini is unavailable. |
+| `/api/chat` | `POST` | Gemini chat with HTML escaping, `112` red-flag banner, and offline reference fallback. |
+| `/api/medicines/search` | `GET` | Search SQLite `medicines_master` catalog (`?q=...`). |
+| `/api/samples` | `GET` | Lists demo images in `samples/`. |
+| `/api/pharmacist/queue` | `GET` | Requires `PHARMACIST_API_TOKEN` or loopback + `ALLOW_LOCAL_DEMO=1`. |
+| `/api/pharmacist/approve` | `POST` | Requires `PHARMACIST_API_TOKEN` or loopback + `ALLOW_LOCAL_DEMO=1`. |
+| `/api/config/gemini-status` | `GET` | Returns boolean `configured` status only (no key characters). |
+| `/api/config/gemini-key` | `POST` | Disabled by default; requires loopback **and** `ALLOW_LOCAL_KEY_CONFIG=1`. |
+| `/api/whatsapp-webhook` | `POST` | Local TwiML placeholder notice (no live Twilio signature check or OCR wired). |
 
 ---
 
-## 👨‍💻 Developer & Attribution
-- **Innovator:** Keshav Narayan
-- **Institution:** Deen Dayal Upadhyaya Gorakhpur University (DDU)
-- **Department:** Department of Information Technology (B.Tech)
-- **Initiative:** Aavishkaar Young Entrepreneurs Program 2026
+## Privacy & DPDP Act 2023 Notice
+
+- **Demo / Prototype Scope:** Treat this prototype as an educational demo. Do **not** upload sensitive personal health information (PHI) or third-party patient records without explicit consent.
+- **Data Minimization:** In the local Python server, uploaded prescription images are saved to `uploads/` only when live OCR runs; delete `uploads/` and `arogyamitra.db` anytime to purge local data.
+- **No Ad Selling / Transparency:** When `GEMINI_API_KEY` is configured, chat text or uploaded images are sent to Google's Gemini API for processing under your API account's terms. Legal/compliance review for production DPDP Act 2023 deployment is required before real patient onboarding.
 
 ---
-*Disclaimer: ArogyaMitra AI is designed as a decision-support system to empower patients and pharmacists. Always consult a licensed medical practitioner or registered pharmacist before taking or substituting medications.*
+
+## License & Status
+
+Prototype built for **Aavishkaar Young Entrepreneurs Program (YEP) 2026**. Reference prices and financial projections shown in demo views are **illustrative only** and must be verified against official PMBJP lists and licensed pharmacies.

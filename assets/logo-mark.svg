@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" role="img" aria-label="ArogyaMitra AI">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0B4F5C"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="none" stroke="#2DD4BF" stroke-opacity="0.28" stroke-width="1.5"/>
+  <rect x="26.5" y="10" width="11" height="30" rx="3" fill="#FFFFFF"/>
+  <rect x="17" y="19.5" width="30" height="11" rx="3" fill="#FFFFFF"/>
+  <path d="M17 46 Q32 56 47 46" fill="none" stroke="#2DD4BF" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

@@ -23,12 +23,20 @@ wheels/
 .installed.cfg
 *.egg
 
-# Database
+# Databases
+arogyamitra.db
 dosemitra.db
+*.db
+*.sqlite
 *.sqlite3
 
 # Environment & Secrets
 .env
+.env.*
+!.env.example
+
+# Vercel local artifacts
+.vercel/
 
 # Uploaded Files (preserve uploads folder with .gitkeep)
 uploads/*

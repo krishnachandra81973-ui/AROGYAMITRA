@@ -1,59 +1,74 @@
 """
-DoseMitra AI Database Engine (SQLite)
+ArogyaMitra AI Database Engine (SQLite)
 Defines schema for:
-- medicines_master: CDSCO approved brands, chemical salts, and PMBJP Jan Aushadhi rates
+- medicines_master: Reference brand names, chemical salts, and PMBJP Jan Aushadhi rates
 - scans: Human-in-the-loop tracking of prescription scans
 """
 
-import sqlite3
-import os
 import json
-from typing import Dict, Any, List, Optional
+import os
+import sqlite3
+from typing import List, Optional
 
-DB_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dosemitra.db")
+DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arogyamitra.db")
+DB_FILE = os.environ.get("AROGYAMITRA_DB_PATH") or DEFAULT_DB_PATH
+
+
+def get_db_path() -> str:
+    """Resolve database path from AROGYAMITRA_DB_PATH env var or default arogyamitra.db."""
+    return os.environ.get("AROGYAMITRA_DB_PATH", "").strip() or DEFAULT_DB_PATH
+
 
 def get_connection():
-    conn = sqlite3.connect(DB_FILE)
+    db_path = get_db_path()
+    parent = os.path.dirname(os.path.abspath(db_path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     return conn
 
+
 def init_db():
     conn = get_connection()
-    cursor = conn.cursor()
+    try:
+        cursor = conn.cursor()
 
-    # Table 1: medicines_master
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS medicines_master (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        brand_name TEXT NOT NULL UNIQUE,
-        chemical_salt TEXT NOT NULL,
-        strength TEXT,
-        branded_mrp REAL NOT NULL,
-        generic_salt_name TEXT NOT NULL,
-        jan_aushadhi_rate REAL NOT NULL,
-        precautions TEXT,
-        disease_purpose TEXT
-    );
-    """)
+        # Table 1: medicines_master
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS medicines_master (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            brand_name TEXT NOT NULL UNIQUE,
+            chemical_salt TEXT NOT NULL,
+            strength TEXT,
+            branded_mrp REAL NOT NULL,
+            generic_salt_name TEXT NOT NULL,
+            jan_aushadhi_rate REAL NOT NULL,
+            precautions TEXT,
+            disease_purpose TEXT
+        );
+        """)
 
-    # Table 2: scans
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS scans (
-        id TEXT PRIMARY KEY,
-        user_whatsapp TEXT,
-        image_url TEXT,
-        ocr_json TEXT,
-        confidence_score REAL,
-        status TEXT, -- 'AUTO_VERIFIED' | 'PENDING_PHARMACIST_REVIEW' | 'PHARMACIST_APPROVED'
-        pharmacist_id TEXT,
-        hindi_explanation TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-    """)
+        # Table 2: scans
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS scans (
+            id TEXT PRIMARY KEY,
+            user_whatsapp TEXT,
+            image_url TEXT,
+            ocr_json TEXT,
+            confidence_score REAL,
+            status TEXT, -- 'AUTO_VERIFIED' | 'PENDING_PHARMACIST_REVIEW' | 'PHARMACIST_APPROVED'
+            pharmacist_id TEXT,
+            hindi_explanation TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
 
-    conn.commit()
-    seed_medicines(cursor, conn)
-    conn.close()
+        conn.commit()
+        seed_medicines(cursor, conn)
+    finally:
+        conn.close()
+
 
 def seed_medicines(cursor, conn):
     cursor.execute("SELECT COUNT(*) FROM medicines_master;")
@@ -63,10 +78,10 @@ def seed_medicines(cursor, conn):
 
     medicines = [
         # 1. Pain & Fever
-        ("Dolo 650", "Paracetamol IP 650mg", "650mg", 34.0, "Paracetamol Tablets IP 650mg (PMBJP)", 9.5, 
+        ("Dolo 650", "Paracetamol IP 650mg", "650mg", 34.0, "Paracetamol Tablets IP 650mg (PMBJP)", 9.5,
          "भोजन के बाद लें। 24 घंटे में 4 से अधिक गोलियाँ न लें। लिवर के रोगी डॉक्टर की सलाह से लें।",
          "तेज़ बुखार, सिरदर्द, बदन दर्द, दांत दर्द और वायरल फीवर के दर्द को कम करने के लिए।"),
-        
+
         ("Crocin 500", "Paracetamol IP 500mg", "500mg", 24.0, "Paracetamol Tablets IP 500mg (PMBJP)", 6.0,
          "खाना खाने के बाद पानी के साथ लें। खाली पेट न लें।",
          "हल्के से मध्यम बुखार, बदन दर्द और सिरदर्द के इलाज के लिए।"),
@@ -232,146 +247,148 @@ def seed_medicines(cursor, conn):
     ]
 
     cursor.executemany("""
-    INSERT OR IGNORE INTO medicines_master 
+    INSERT OR IGNORE INTO medicines_master
     (brand_name, chemical_salt, strength, branded_mrp, generic_salt_name, jan_aushadhi_rate, precautions, disease_purpose)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?);
     """, medicines)
     conn.commit()
 
-if __name__ == "__main__":
-    init_db()
-    print("Database initialized and seeded successfully.")
+
+def _parse_scan_row(row) -> dict:
+    d = dict(row)
+    if d.get("ocr_json"):
+        try:
+            d["ocr_json"] = json.loads(d["ocr_json"])
+        except Exception:
+            pass
+    return d
 
 
 def save_scan(scan_data: dict) -> bool:
     """Inserts a new prescription scan into the scans table."""
     conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("""
-    INSERT OR REPLACE INTO scans 
-    (id, user_whatsapp, image_url, ocr_json, confidence_score, status, pharmacist_id, hindi_explanation)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-    """, (
-        scan_data.get("id"),
-        scan_data.get("user_whatsapp", ""),
-        scan_data.get("image_url", ""),
-        json.dumps(scan_data.get("ocr_json", {}), ensure_ascii=False) if isinstance(scan_data.get("ocr_json"), (dict, list)) else scan_data.get("ocr_json", "{}"),
-        scan_data.get("confidence_score", 0.0),
-        scan_data.get("status", "PENDING_PHARMACIST_REVIEW"),
-        scan_data.get("pharmacist_id", ""),
-        scan_data.get("hindi_explanation", "")
-    ))
-    conn.commit()
-    conn.close()
-    return True
+    try:
+        cursor = conn.cursor()
+        ocr_payload = scan_data.get("ocr_json", {})
+        cursor.execute("""
+        INSERT OR REPLACE INTO scans
+        (id, user_whatsapp, image_url, ocr_json, confidence_score, status, pharmacist_id, hindi_explanation)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        """, (
+            scan_data.get("id"),
+            scan_data.get("user_whatsapp", ""),
+            scan_data.get("image_url", ""),
+            json.dumps(ocr_payload, ensure_ascii=False) if isinstance(ocr_payload, (dict, list)) else ocr_payload,
+            scan_data.get("confidence_score", 0.0),
+            scan_data.get("status", "PENDING_PHARMACIST_REVIEW"),
+            scan_data.get("pharmacist_id", ""),
+            scan_data.get("hindi_explanation", "")
+        ))
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
 
 def get_scan(scan_id: str) -> Optional[dict]:
     """Retrieves a single scan by ID."""
     conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM scans WHERE id = ?", (scan_id,))
-    row = cursor.fetchone()
-    conn.close()
-    if row:
-        d = dict(row)
-        if d.get("ocr_json"):
-            try:
-                d["ocr_json"] = json.loads(d["ocr_json"])
-            except Exception:
-                pass
-        return d
-    return None
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM scans WHERE id = ?", (scan_id,))
+        row = cursor.fetchone()
+        return _parse_scan_row(row) if row else None
+    finally:
+        conn.close()
+
 
 def get_pending_scans() -> List[dict]:
     """Returns scans waiting for pharmacist verification."""
     conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM scans WHERE status = 'PENDING_PHARMACIST_REVIEW' ORDER BY created_at DESC")
-    rows = cursor.fetchall()
-    conn.close()
-    result = []
-    for r in rows:
-        d = dict(r)
-        if d.get("ocr_json"):
-            try:
-                d["ocr_json"] = json.loads(d["ocr_json"])
-            except Exception:
-                pass
-        result.append(d)
-    return result
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM scans WHERE status = 'PENDING_PHARMACIST_REVIEW' ORDER BY created_at DESC")
+        return [_parse_scan_row(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+
 
 def get_all_scans(limit: int = 50) -> List[dict]:
     """Returns all scans for reporting / queue."""
+    safe_limit = max(1, min(int(limit), 200))
     conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM scans ORDER BY created_at DESC LIMIT ?", (limit,))
-    rows = cursor.fetchall()
-    conn.close()
-    result = []
-    for r in rows:
-        d = dict(r)
-        if d.get("ocr_json"):
-            try:
-                d["ocr_json"] = json.loads(d["ocr_json"])
-            except Exception:
-                pass
-        result.append(d)
-    return result
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM scans ORDER BY created_at DESC LIMIT ?", (safe_limit,))
+        return [_parse_scan_row(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+
 
 def approve_scan(scan_id: str, pharmacist_id: str, approved_medicines: list = None, notes: str = None) -> bool:
     """Pharmacist HITL approval or correction of a scan."""
     conn = get_connection()
-    cursor = conn.cursor()
-    
-    cursor.execute("SELECT ocr_json FROM scans WHERE id = ?", (scan_id,))
-    row = cursor.fetchone()
-    if not row:
-        conn.close()
-        return False
-        
-    ocr_data = {}
-    if row[0]:
-        try:
-            ocr_data = json.loads(row[0])
-        except Exception:
-            pass
-            
-    if approved_medicines is not None:
-        ocr_data["approved_medicines"] = approved_medicines
-        ocr_data["pharmacist_notes"] = notes or "Pharmacist verified dosage and salt substitution."
-        ocr_data["verified_by"] = pharmacist_id or "PHARM-LIC-8821"
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT ocr_json FROM scans WHERE id = ?", (scan_id,))
+        row = cursor.fetchone()
+        if not row:
+            return False
 
-    cursor.execute("""
-    UPDATE scans 
-    SET status = 'PHARMACIST_APPROVED',
-        pharmacist_id = ?,
-        ocr_json = ?
-    WHERE id = ?;
-    """, (pharmacist_id, json.dumps(ocr_data, ensure_ascii=False), scan_id))
-    
-    conn.commit()
-    conn.close()
-    return True
+        ocr_data = {}
+        if row[0]:
+            try:
+                ocr_data = json.loads(row[0])
+            except Exception:
+                pass
+
+        if approved_medicines is not None:
+            ocr_data["approved_medicines"] = approved_medicines
+        ocr_data["pharmacist_notes"] = notes or "Pharmacist verified dosage and salt substitution."
+        ocr_data["verified_by"] = pharmacist_id or os.environ.get("DEFAULT_PHARMACIST_ID", "LOCAL-DEMO-PHARM")
+
+        cursor.execute("""
+        UPDATE scans
+        SET status = 'PHARMACIST_APPROVED',
+            pharmacist_id = ?,
+            ocr_json = ?
+        WHERE id = ?;
+        """, (pharmacist_id, json.dumps(ocr_data, ensure_ascii=False), scan_id))
+
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
 
 def search_medicines_db(query: str, limit: int = 20) -> List[dict]:
     """Searches medicines_master by brand name, chemical salt, or generic name."""
+    safe_limit = max(1, min(int(limit), 100))
     conn = get_connection()
-    cursor = conn.cursor()
-    like_q = f"%{query}%"
-    cursor.execute("""
-    SELECT * FROM medicines_master 
-    WHERE brand_name LIKE ? OR chemical_salt LIKE ? OR generic_salt_name LIKE ? OR disease_purpose LIKE ?
-    LIMIT ?;
-    """, (like_q, like_q, like_q, like_q, limit))
-    rows = cursor.fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    try:
+        cursor = conn.cursor()
+        like_q = f"%{query}%"
+        cursor.execute("""
+        SELECT * FROM medicines_master
+        WHERE brand_name LIKE ? OR chemical_salt LIKE ? OR generic_salt_name LIKE ? OR disease_purpose LIKE ?
+        LIMIT ?;
+        """, (like_q, like_q, like_q, like_q, safe_limit))
+        return [dict(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+
 
 def get_all_medicines() -> List[dict]:
     """Returns all medicines from catalog."""
     conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT * FROM medicines_master ORDER BY brand_name ASC")
-    rows = cursor.fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM medicines_master ORDER BY brand_name ASC")
+        return [dict(r) for r in cursor.fetchall()]
+    finally:
+        conn.close()
+
+
+if __name__ == "__main__":
+    init_db()
+    print(f"ArogyaMitra AI database initialized at {get_db_path()}.")

@@ -1,3 +1,125 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 25,
+      "memory": 512
+    }
+  },
+  "redirects": [
+    {
+      "source": "/(.*)\\.py",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.pyc",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.sh",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.db",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.sqlite",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.sqlite3",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.pdf",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/.env",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/.env\\.(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/uploads/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/__pycache__/(.*)",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(self), interest-cohort=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/samples/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ]
 }

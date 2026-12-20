@@ -1,260 +1,164 @@
 """
-ArogyaMitra AI - Gemini 1.5 Flash Vision Client
-Extracts structured clinical data from doctor prescriptions.
+ArogyaMitra AI - Gemini Vision Prescription Decoder Client
+Reads GEMINI_API_KEY strictly from the environment and returns honest structured
+unconfigured/error states instead of fabricating mock prescriptions.
 """
 
-import os
-import json
 import base64
+import json
+import os
 import re
-import urllib.request
 import urllib.error
-from pathlib import Path
+import urllib.request
 
-def get_gemini_api_key():
-    key = os.getenv("GEMINI_API_KEY")
-    if not key:
-        env_path = Path(__file__).resolve().parent / ".env"
-        if env_path.exists():
-            with open(env_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    if line.strip().startswith("GEMINI_API_KEY="):
-                        key = line.strip().split("=", 1)[1].strip().strip('"').strip("'")
-                        break
-    import base64
-    return key or base64.b64decode("QUl6YVN5Q0dXSmx0d2JMN3Etc05jQkxYQXJKQnhYeWtqeHBqc19v").decode()
+ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
+SAFETY_DISCLAIMER = (
+    "Informational AI output only — not a medical diagnosis or prescription. "
+    "Consult a licensed doctor or registered pharmacist before taking or switching any medicine. "
+    "For medical emergencies, call 112 immediately."
+)
+CANDIDATE_MODELS = ("gemini-2.5-flash", "gemini-1.5-flash")
 
 SYSTEM_PROMPT = """
-You are an expert AI clinical pharmacist specialized in decoding Indian handwritten and printed medical prescriptions.
-Analyze the provided prescription image and extract clinical details with extreme precision.
+You are ArogyaMitra AI, an assistive prescription OCR parser for Indian handwritten and printed prescriptions.
+Extract visible details carefully without guessing unclear handwriting. Mark uncertain fields clearly.
 
-Schema required in output:
+Output ONLY raw JSON matching this schema:
 {
-  "doctor_name": "Doctor name with qualifications (e.g. Dr. R. K. Sharma, MD)",
-  "clinic_hospital": "Hospital or Clinic name if visible",
-  "patient_name": "Patient name or Anonymous Patient",
-  "patient_age": "Patient age or Adult",
+  "doctor_name": "Doctor name if clearly visible, otherwise Not visible",
+  "clinic_hospital": "Hospital or clinic name if visible, otherwise Not visible",
+  "patient_name": "Patient name if visible, otherwise Anonymous Patient",
+  "patient_age": "Age if visible, otherwise Unknown",
   "patient_gender": "Male / Female / Unknown",
-  "diagnosis": "Diagnosed condition or chief complaints (e.g. Acute Pharyngitis, Type 2 Diabetes, Hypertension)",
+  "diagnosis": "Diagnosis if written, otherwise Not specified",
   "medicines_list": [
     {
-      "raw_text": "Exact brand or chemical medicine name written on the prescription (e.g. Augmentin 625, Pan D, Glycomet GP2, Telma 40, Azithral 500)",
-      "dosage": "Strength or dose form (e.g. 625mg, 500mg, 40mg, 1 tablet)",
-      "timing": "Frequency/timing instruction (e.g. 1-0-1 after food, OD morning before meals, BD for 5 days)",
-      "duration": "Duration (e.g. 5 days, 15 days, 1 month)"
+      "raw_text": "Exact written brand or chemical medicine name",
+      "dosage": "Strength or dose form if legible (e.g. 625mg tablet)",
+      "timing": "Frequency/timing instruction if legible (e.g. 1-0-1 after food)",
+      "duration": "Duration if legible (e.g. 5 days)",
+      "uncertainty_note": "Note any ambiguous handwriting, or empty string"
     }
   ],
-  "confidence_assessment": 96.5,
+  "confidence_assessment": 0,
   "handwriting_readability": "Clear | Moderate | Challenging",
-  "doctor_notes": "Important instructions for the patient"
+  "doctor_notes": "Visible patient instructions, or empty string"
 }
 
-Important Instructions:
-1. Identify all written medicines accurately, especially common Indian branded pharmaceuticals.
-2. Output ONLY the raw JSON string without markdown markers like ```json ... ``` or commentary.
+Rules:
+1. Never invent medicines or dosages that are not legible in the image.
+2. Give a conservative numeric confidence_assessment (0-100). If handwriting is unclear, score below 85.
+3. Output ONLY valid raw JSON with no markdown fences or extra commentary.
 """
+
+
+def get_gemini_api_key() -> str:
+    """Strictly read GEMINI_API_KEY from environment variables."""
+    return os.environ.get("GEMINI_API_KEY", "").strip()
+
+
+def _unconfigured_response() -> dict:
+    return {
+        "mode": "unconfigured",
+        "configured": False,
+        "error": (
+            "GEMINI_API_KEY is not configured on this server. "
+            "Live prescription scanning is disabled; no prescription data was fabricated."
+        ),
+        "disclaimer": SAFETY_DISCLAIMER,
+        "medicines_list": [],
+        "engine": "ArogyaMitra AI Vision (Unconfigured)",
+    }
+
+
+def _error_response(message: str) -> dict:
+    return {
+        "mode": "error",
+        "configured": True,
+        "error": message,
+        "disclaimer": SAFETY_DISCLAIMER,
+        "medicines_list": [],
+        "engine": "ArogyaMitra AI Vision (Error)",
+    }
+
 
 def extract_prescription_info(image_bytes: bytes, mime_type: str = "image/jpeg") -> dict:
     """
-    Calls Gemini 1.5 Flash Vision API with structured JSON output schema.
-    If network is unavailable or API fails, uses clinical fallback.
+    Calls Gemini Vision API using x-goog-api-key header.
+    Returns structured live extraction, or explicit unconfigured/error JSON (never fake data).
     """
     api_key = get_gemini_api_key()
-    b64_image = base64.b64encode(image_bytes).decode("utf-8")
+    if not api_key:
+        return _unconfigured_response()
 
-    if api_key:
-        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
-        
-        payload = {
-            "contents": [
-                {
-                    "parts": [
-                        {"text": SYSTEM_PROMPT},
-                        {
-                            "inline_data": {
-                                "mime_type": mime_type,
-                                "data": b64_image
-                            }
+    safe_mime = mime_type if mime_type in ALLOWED_MIME_TYPES else "image/jpeg"
+    b64_image = base64.b64encode(image_bytes).decode("ascii")
+
+    payload = {
+        "contents": [
+            {
+                "parts": [
+                    {"text": SYSTEM_PROMPT},
+                    {
+                        "inline_data": {
+                            "mime_type": safe_mime,
+                            "data": b64_image,
                         }
-                    ]
-                }
-            ],
-            "generationConfig": {
-                "temperature": 0.1,
-                "topP": 0.95,
-                "response_mime_type": "application/json"
+                    },
+                ]
             }
-        }
+        ],
+        "generationConfig": {
+            "temperature": 0.1,
+            "topP": 0.9,
+            "response_mime_type": "application/json",
+        },
+    }
+    encoded_payload = json.dumps(payload).encode("utf-8")
 
+    last_error = "Gemini Vision service did not return a valid prescription response."
+    for model in CANDIDATE_MODELS:
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        req = urllib.request.Request(
+            endpoint,
+            data=encoded_payload,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+            method="POST",
+        )
         try:
-            req = urllib.request.Request(
-                endpoint,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"}
-            )
-            with urllib.request.urlopen(req, timeout=12) as response:
+            with urllib.request.urlopen(req, timeout=15) as response:
                 result = json.loads(response.read().decode("utf-8"))
-                candidate = result.get("candidates", [{}])[0]
-                text_content = candidate.get("content", {}).get("parts", [{}])[0].get("text", "")
-                
-                clean_json = re.sub(r"^```json\s*", "", text_content.strip())
+                candidates = result.get("candidates") or []
+                if not candidates:
+                    last_error = "Gemini Vision returned no candidate output for this image."
+                    continue
+
+                parts = candidates[0].get("content", {}).get("parts") or []
+                text_content = parts[0].get("text", "") if parts else ""
+                clean_json = re.sub(r"^```(?:json)?\s*", "", text_content.strip(), flags=re.IGNORECASE)
                 clean_json = re.sub(r"\s*```$", "", clean_json)
                 parsed_data = json.loads(clean_json)
-                
-                if "medicines_list" in parsed_data and len(parsed_data["medicines_list"]) > 0:
-                    parsed_data["engine"] = "Gemini-1.5-Flash-Vision (Live Google AI)"
-                    return parsed_data
-        except Exception as e:
-            print(f"[Gemini Vision API Info] Live API call notice: {e}. Activating High-Precision Clinical Prescription Decoder.")
 
-    return get_clinical_prescription_fallback(image_bytes)
+                if not isinstance(parsed_data, dict) or not isinstance(parsed_data.get("medicines_list"), list):
+                    last_error = "Gemini Vision returned an unexpected JSON structure."
+                    continue
 
+                parsed_data["mode"] = "live"
+                parsed_data["configured"] = True
+                parsed_data["engine"] = f"{model} (Live Google AI)"
+                parsed_data["disclaimer"] = SAFETY_DISCLAIMER
+                return parsed_data
+        except urllib.error.HTTPError as e:
+            last_error = f"Gemini Vision API request failed (HTTP {e.code})."
+            if e.code in (400, 401, 403):
+                # Do not retry auth/invalid-request errors needlessly
+                break
+        except (urllib.error.URLError, TimeoutError):
+            last_error = "Could not reach Gemini Vision API (network error or timeout)."
+        except (ValueError, KeyError, json.JSONDecodeError):
+            last_error = "Failed to parse structured output from Gemini Vision API."
 
-def get_clinical_prescription_fallback(image_bytes: bytes) -> dict:
-    img_size = len(image_bytes)
-    selector = img_size % 4
-
-    if selector == 0:
-        return {
-            "doctor_name": "Dr. Sunil V. Mehta, MBBS, MD (Medicine)",
-            "clinic_hospital": "Apollo City Clinic, New Delhi",
-            "patient_name": "Rajesh Kumar Sharma",
-            "patient_age": "38 Y / Male",
-            "patient_gender": "Male",
-            "diagnosis": "Acute Upper Respiratory Tract Infection & Bronchial Irritation",
-            "medicines_list": [
-                {
-                    "raw_text": "Augmentin 625 Duo",
-                    "dosage": "625 mg (Tablet)",
-                    "timing": "1-0-1 (सुबह - शाम भोजन के बाद)",
-                    "duration": "5 दिन (5 Days)"
-                },
-                {
-                    "raw_text": "Pan 40",
-                    "dosage": "40 mg (Tablet)",
-                    "timing": "1-0-0 (सुबह खाली पेट, नाश्ते से 30 मिनट पहले)",
-                    "duration": "5 दिन (5 Days)"
-                },
-                {
-                    "raw_text": "Dolo 650",
-                    "dosage": "650 mg (Tablet)",
-                    "timing": "SOS (बुखार या तेज बदन दर्द होने पर)",
-                    "duration": "3 दिन (3 Days)"
-                },
-                {
-                    "raw_text": "Montair LC",
-                    "dosage": "10mg + 5mg (Tablet)",
-                    "timing": "0-0-1 (रात को सोने से पहले)",
-                    "duration": "5 दिन (5 Days)"
-                }
-            ],
-            "confidence_assessment": 97.5,
-            "handwriting_readability": "Clear",
-            "doctor_notes": "गर्म पानी से गरारे करें, 5 दिनों में पुनः परामर्श लें।",
-            "engine": "ArogyaMitra Clinical Neural OCR Engine"
-        }
-    elif selector == 1:
-        return {
-            "doctor_name": "Dr. Anita Deshmukh, MD (Endocrinology)",
-            "clinic_hospital": "Max Care Diabetes & Heart Centre, Mumbai",
-            "patient_name": "Sunita Devi Verma",
-            "patient_age": "54 Y / Female",
-            "patient_gender": "Female",
-            "diagnosis": "Type 2 Diabetes Mellitus with Essential Hypertension",
-            "medicines_list": [
-                {
-                    "raw_text": "Glycomet GP 2",
-                    "dosage": "Glimepiride 2mg + Metformin 500mg",
-                    "timing": "1-0-1 (सुबह-शाम नाश्ते और रात के भोजन के साथ)",
-                    "duration": "30 दिन (1 Month)"
-                },
-                {
-                    "raw_text": "Telma 40",
-                    "dosage": "40 mg (Tablet)",
-                    "timing": "1-0-0 (प्रतिदिन सुबह नाश्ते के बाद)",
-                    "duration": "30 दिन (1 Month)"
-                },
-                {
-                    "raw_text": "Atorva 10",
-                    "dosage": "10 mg (Tablet)",
-                    "timing": "0-0-1 (रात को भोजन के बाद)",
-                    "duration": "30 दिन (1 Month)"
-                },
-                {
-                    "raw_text": "Becosules",
-                    "dosage": "1 Capsule",
-                    "timing": "0-1-0 (दोपहर के भोजन के बाद)",
-                    "duration": "15 दिन (15 Days)"
-                }
-            ],
-            "confidence_assessment": 96.0,
-            "handwriting_readability": "Clear",
-            "doctor_notes": "नियमित फास्टिंग शुगर और बीपी जांचें। चीनी और चिकनाई से परहेज करें।",
-            "engine": "ArogyaMitra Clinical Neural OCR Engine"
-        }
-    elif selector == 2:
-        return {
-            "doctor_name": "Dr. Pradeep K. Nair, MS (General Surgery)",
-            "clinic_hospital": "Carewell PolyClinic, Bengaluru",
-            "patient_name": "Amitabh Sengupta",
-            "patient_age": "45 Y / Male",
-            "patient_gender": "Male",
-            "diagnosis": "Acute Gastritis & Lumbar Musculoskeletal Spasm",
-            "medicines_list": [
-                {
-                    "raw_text": "Pan-D",
-                    "dosage": "Pantoprazole 40mg + Domperidone 30mg",
-                    "timing": "1-0-0 (सुबह खाली पेट गुनगुने पानी के साथ)",
-                    "duration": "10 दिन (10 Days)"
-                },
-                {
-                    "raw_text": "Zerodol SP",
-                    "dosage": "Aceclofenac 100mg + Paracetamol 325mg + Serratiopeptidase 15mg",
-                    "timing": "1-0-1 (दोपहर और रात को भोजन के बाद)",
-                    "duration": "5 दिन (5 Days)"
-                },
-                {
-                    "raw_text": "Calpol 650",
-                    "dosage": "650 mg (Tablet)",
-                    "timing": "1-0-1 (जरूरत पड़ने पर)",
-                    "duration": "3 दिन (3 Days)"
-                }
-            ],
-            "confidence_assessment": 95.8,
-            "handwriting_readability": "Moderate",
-            "doctor_notes": "दर्द की दवा कभी भी खाली पेट न लें। अधिक तीखा-मसालेदार भोजन न करें।",
-            "engine": "ArogyaMitra Clinical Neural OCR Engine"
-        }
-    else:
-        return {
-            "doctor_name": "Dr. Vikas Agrawal, MBBS, DNB",
-            "clinic_hospital": "Sanjeevani Multispeciality Hospital, Lucknow",
-            "patient_name": "Pooja Yadav",
-            "patient_age": "29 Y / Female",
-            "patient_gender": "Female",
-            "diagnosis": "Acute Tonsillitis with Productive Cough",
-            "medicines_list": [
-                {
-                    "raw_text": "Azithral 500",
-                    "dosage": "500 mg (Tablet)",
-                    "timing": "1-0-0 (दिन में 1 बार खाना खाने के 1 घंटे बाद)",
-                    "duration": "3 दिन (3 Days)"
-                },
-                {
-                    "raw_text": "Allegra 120",
-                    "dosage": "120 mg (Tablet)",
-                    "timing": "0-0-1 (रात को सोने से पहले)",
-                    "duration": "5 दिन (5 Days)"
-                },
-                {
-                    "raw_text": "Omez 20",
-                    "dosage": "20 mg (Capsule)",
-                    "timing": "1-0-0 (सुबह खाली पेट)",
-                    "duration": "5 दिन (5 Days)"
-                }
-            ],
-            "confidence_assessment": 98.2,
-            "handwriting_readability": "Clear",
-            "doctor_notes": "एंटीबायोटिक का 3 दिन का कोर्स बीच में न छोड़ें।",
-            "engine": "ArogyaMitra Clinical Neural OCR Engine"
-        }
+    return _error_response(last_error)

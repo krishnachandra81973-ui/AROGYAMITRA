@@ -1,0 +1,195 @@
+/* ArogyaMitra AI — Design Tokens ("Jan Swasthya Utility")
+ * Warm civic trust palette. Every foreground/background text pair is
+ * verified >= 4.5:1 (WCAG AA) in both light and dark themes.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces & neutrals (Light) */
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --surface-muted: #F1F5F3;
+  --surface-subtle: #E8F0EE;
+  --border: #D5E0DD;
+  --border-strong: #B4C6C1;
+
+  /* Text (Light) */
+  --text: #111827;          /* 17.74:1 on --surface, 16.96:1 on --bg */
+  --text-muted: #4B5563;    /*  7.56:1 on --surface,  7.23:1 on --bg */
+  --text-soft: #5B6770;     /*  5.80:1 on --surface,  5.55:1 on --bg */
+
+  /* Brand & primary action (Light) */
+  --primary: #0B4F5C;       /*  9.18:1 with #FFFFFF */
+  --primary-hover: #083C47; /* 12.02:1 with #FFFFFF */
+  --primary-fg: #FFFFFF;
+  --primary-soft: #E6F2F4;
+  --primary-text: #0B4F5C;  /*  8.03:1 on --primary-soft, 9.18:1 on --surface */
+  --primary-border: #B8DCE2;
+  --accent-mark: #2DD4BF;   /* Decorative accent on dark teal only (4.93:1 on #0B4F5C) */
+
+  /* Civic safety & CTA strips (Light) */
+  --safety-bg: #083C47;
+  --safety-fg: #FFFFFF;     /* 12.02:1 */
+  --emergency-bg: #991B1B;
+  --emergency-fg: #FEF3C7;  /*  7.46:1 */
+  --whatsapp: #146C43;
+  --whatsapp-hover: #0F5132;
+  --whatsapp-fg: #FFFFFF;   /*  6.45:1 */
+
+  /* Semantic feedback (Light) */
+  --success: #166534;       /*  7.13:1 on --surface, 6.49:1 on --success-bg */
+  --success-bg: #DCFCE7;
+  --success-fg: #FFFFFF;    /*  7.13:1 on --success */
+  --success-border: #A7F3C4;
+
+  --warn: #92400E;          /*  7.09:1 on --surface, 6.37:1 on --warn-bg */
+  --warn-bg: #FEF3C7;
+  --warn-fg: #FFFFFF;       /*  7.09:1 on --warn */
+  --warn-border: #F5CE6C;
+
+  --danger: #B91C1C;        /*  6.47:1 on --surface, 5.30:1 on --danger-bg */
+  --danger-bg: #FEE2E2;
+  --danger-fg: #FFFFFF;     /*  6.47:1 on --danger */
+  --danger-border: #F7B6B6;
+  --btn-danger-bg: #B91C1C;
+  --btn-danger-hover: #991B1B;
+  --btn-danger-fg: #FFFFFF; /*  6.47:1 */
+
+  /* Focus & overlays */
+  --focus-ring: #0B4F5C;
+  --overlay-bg: rgba(11, 20, 23, 0.56);
+  --skeleton-base: #E8F0EE;
+  --skeleton-sheen: #F5F8F7;
+
+  /* Typography */
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-xs: 0.75rem;       /* 12px */
+  --text-sm: 0.875rem;      /* 14px */
+  --text-base: 1rem;        /* 16px */
+  --text-lg: 1.125rem;      /* 18px */
+  --text-xl: 1.25rem;       /* 20px */
+  --text-2xl: 1.5rem;       /* 24px */
+  --text-3xl: 1.875rem;     /* 30px */
+  --text-4xl: 2.375rem;     /* 38px */
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  /* Spacing */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+
+  /* Layout measurements */
+  --container-max: 1200px;
+  --header-height: 64px;
+  --bottom-nav-height: 64px;
+
+  /* Radii */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-full: 9999px;
+
+  /* Flat civic shadows */
+  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.06);
+  --shadow-md: 0 6px 18px rgba(17, 24, 39, 0.09);
+  --shadow-lg: 0 12px 32px rgba(17, 24, 39, 0.14);
+
+  /* Z-index scale */
+  --z-header: 100;
+  --z-bottom-nav: 110;
+  --z-fab: 120;
+  --z-dropdown: 150;
+  --z-drawer: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* Transitions */
+  --t-fast: 140ms;
+  --t-base: 220ms;
+  --t-slow: 320ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces & neutrals (Dark) */
+  --bg: #0B1417;
+  --surface: #132024;
+  --surface-muted: #1A2B30;
+  --surface-subtle: #20343A;
+  --border: #283D43;
+  --border-strong: #39555D;
+
+  /* Text (Dark) */
+  --text: #F3F4F6;          /* 15.15:1 on --surface, 16.94:1 on --bg */
+  --text-muted: #B6C2C7;    /*  9.15:1 on --surface, 10.23:1 on --bg */
+  --text-soft: #96A6AD;     /*  6.63:1 on --surface,  7.42:1 on --bg */
+
+  /* Brand & primary action (Dark)
+   * #0E7490 with #FFFFFF is 5.36:1 (AA pass; #1491A4 would be 3.74:1).
+   * Text links/accents use #5EEAD4 (11.27:1 on --surface).
+   */
+  --primary: #0E7490;       /*  5.36:1 with #FFFFFF */
+  --primary-hover: #0C627A; /*  6.90:1 with #FFFFFF */
+  --primary-fg: #FFFFFF;
+  --primary-soft: #10323B;
+  --primary-text: #5EEAD4;  /*  9.21:1 on --primary-soft, 11.27:1 on --surface */
+  --primary-border: #1C5A6A;
+  --accent-mark: #2DD4BF;
+
+  /* Civic safety & CTA strips (Dark) */
+  --safety-bg: #083C47;
+  --safety-fg: #F3F4F6;     /* 10.92:1 */
+  --emergency-bg: #991B1B;
+  --emergency-fg: #FEE2E2;  /*  6.80:1 */
+  --whatsapp: #146C43;
+  --whatsapp-hover: #0F5132;
+  --whatsapp-fg: #FFFFFF;   /*  6.45:1 */
+
+  /* Semantic feedback (Dark) */
+  --success: #4ADE80;       /*  9.57:1 on --surface, 8.21:1 on --success-bg */
+  --success-bg: #113020;
+  --success-fg: #052E16;    /*  8.55:1 on --success */
+  --success-border: #1E5C3A;
+
+  --warn: #FBBF24;          /*  9.99:1 on --surface, 9.01:1 on --warn-bg */
+  --warn-bg: #332407;
+  --warn-fg: #291802;       /* 10.26:1 on --warn */
+  --warn-border: #6B4C0B;
+
+  --danger: #FCA5A5;        /*  8.78:1 on --surface, 8.47:1 on --danger-bg */
+  --danger-bg: #3B1518;
+  --danger-fg: #450A0A;     /*  8.51:1 on --danger */
+  --danger-border: #6E252B;
+  --btn-danger-bg: #B91C1C;
+  --btn-danger-hover: #991B1B;
+  --btn-danger-fg: #FFFFFF; /*  6.47:1 */
+
+  /* Focus & overlays */
+  --focus-ring: #5EEAD4;
+  --overlay-bg: rgba(4, 10, 12, 0.72);
+  --skeleton-base: #1A2B30;
+  --skeleton-sheen: #253B42;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
