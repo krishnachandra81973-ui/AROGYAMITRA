@@ -21,15 +21,15 @@
     // Brand & header navigation (5 concise links + More dropdown)
     brandName: 'ArogyaMitra AI',
     brandNameHi: 'आरोग्यमित्र एआई',
-    brandTagline: 'जन औषधि जागरूकता एवं पर्ची सहायक',
+    brandTagline: 'जेनेरिक दवा जागरूकता एवं पर्ची सहायक',
     navHome: 'होम',
-    navScanner: 'पर्ची स्कैन',
-    navCatalog: 'दवा सूची',
+    navScanner: 'स्कैनर',
+    navCatalog: 'दवाएं',
     navPharmacist: 'फार्मासिस्ट',
     navMore: 'अधिक',
     navPurpose: 'परिचय',
-    navHowItWorks: 'कार्यप्रणाली',
-    navRoadmap: 'रोडमैप',
+    navHowItWorks: 'कैसे काम करे',
+    navRoadmap: '5-वर्षीय विज़न',
     navAbout: 'सुरक्षा व गोपनीयता',
     navAiHelp: 'AI सहायता',
     searchPlaceholderShort: 'खोजें...',
@@ -52,29 +52,45 @@
     fabAiLabel: 'AI सहायक',
 
     // Landing page (#page-landing)
-    heroEyebrow: 'हिंदी-प्रथम जेनेरिक दवा जागरूकता मंच',
-    heroTitle: 'डॉक्टर की पर्ची समझें, समान जेनेरिक दवाओं के विकल्प जानें',
-    heroSubtitle: 'हस्तलिखित पर्चियों को आसान हिंदी और अंग्रेजी में पढ़ने में मदद करें, PMBJP जन औषधि के समान साल्ट विकल्पों की तुलना देखें, और दवा बदलने से पहले अपने डॉक्टर या फार्मासिस्ट से सलाह लें।',
-    heroCtaPrimary: 'पर्ची स्कैन आज़माएं',
-    heroCtaSecondary: 'दवा सूची देखें',
-    heroCtaDemo: 'नि:शुल्क खाता (डेमो)',
-    heroTrustNote: 'यह एक सूचनात्मक प्रोटोटाइप है — निदान या नुस्खा लिखने की सेवा नहीं।',
-    heroPreviewTitle: 'उदाहरण बचत झलक',
+    heroEyebrow: 'जन औषधि जागरूकता · पर्ची सहायक · डेमो प्रोटोटाइप',
+    heroTitle: 'आरोग्यमित्र एआई',
+    landingUniTitle: 'आरोग्यमित्र एआई',
+    heroSubtitle: 'डॉक्टर की पर्ची आसानी से समझें, किफायती जेनेरिक दवा विकल्प जानें।',
+    heroCtaPrimary: 'पर्ची स्कैन करें',
+    heroCtaSecondary: '42 दवाएं देखें',
+    heroCtaDemo: 'नि:शुल्क डेमो शुरू करें',
+    heroTrustNote: 'यह एक सूचनात्मक प्रोटोटाइप है — निदान या नुस्खा लिखने की सेवा नहीं। दवा बदलने से पहले डॉक्टर या फार्मासिस्ट से सलाह लें।',
+    trustChip1: 'Aavishkaar YEP 2026 कॉन्सेप्ट',
+    trustChip2: '42 जेनेरिक साल्ट कैटलॉग',
+    trustChip3: '88% तक संदर्भ बचत',
+    heroPreviewTitle: 'तुरंत बचत तुलना झलक',
     heroPreviewBadge: 'संदर्भ मूल्य',
     heroPreviewNote: 'पैक साइज व वास्तविक कीमत जन औषधि केंद्र पर अवश्य जांचें।',
 
+    // Overlapping sheet header & registration banner
+    sheetTag: 'आधुनिक स्वास्थ्य जागरूकता',
+    sheetTitle: 'पर्ची की स्पष्टता से किफायती देखभाल तक',
+    sheetDesc: 'जटिल हस्तलिखित पर्चियों को आसान भाषा में समझें, समान सक्रिय साल्ट वाले जेनेरिक विकल्प तुलना करें, और हर बदलाव से पहले विशेषज्ञ की पुष्टि लें।',
+    regBannerTitle: 'अपने परिवार की दवा बचत आज ही देखें',
+    regBannerDesc: 'बिना कार्ड या वास्तविक पासवर्ड के एक स्थानीय डेमो प्रोफ़ाइल बनाएं और सभी जागरूकता टूल आज़माएं।',
+    regBannerBtn: 'मुफ़्त डेमो शुरू करें',
+
     // Value pillars
-    pillarsTag: 'मुख्य सुविधाएं',
-    pillarsTitle: 'सही जानकारी, सुरक्षित उपयोग और किफायती विकल्प',
-    pillarsSubtitle: 'परिवारों और बुजुर्गों के लिए सरल, स्पष्ट और ज़िम्मेदार स्वास्थ्य जानकारी।',
+    pillarsTag: 'मुख्य स्तंभ',
+    pillarsTitle: 'सही जानकारी। सुरक्षित उपयोग। किफायती विकल्प।',
+    pillarsSubtitle: 'हर भारतीय परिवार के लिए स्पष्ट, तेज़ और ज़िम्मेदार दवा साक्षरता।',
     pillar1Title: '1. सरल पर्ची व्याख्या',
-    pillar1Desc: 'ब्रांडेड दवाओं के नाम व सक्रिय साल्ट को हिंदी-अंग्रेजी में समझने में सहायता और अस्पष्ट अक्षरों पर स्पष्ट चेतावनी।',
+    pillar1Desc: 'ब्रांडेड दवाओं के नाम व सक्रिय साल्ट को अंग्रेजी और हिंदी में समझें — अस्पष्ट अक्षरों पर स्पष्ट चेतावनी के साथ।',
+    pillar1Cta: 'स्कैनर खोलें →',
     pillar2Title: '2. जेनेरिक साल्ट तुलना',
-    pillar2Desc: '42 आम दवाओं के समान साल्ट वाले जन औषधि संदर्भ मूल्यों की सीधी तुलना देखें — हमेशा डॉक्टर/फार्मासिस्ट की पुष्टि के साथ।',
+    pillar2Desc: '42 आम दवाओं के समान साल्ट वाले जन औषधि संदर्भ मूल्यों की सीधी तुलना करें — हमेशा डॉक्टर/फार्मासिस्ट की पुष्टि के साथ।',
+    pillar2Cta: 'दवाएं खोजें →',
     pillar3Title: '3. फार्मासिस्ट समीक्षा प्रवाह',
-    pillar3Desc: 'कम स्पष्ट (low-confidence) दवाओं को अलग से चिह्नित करने और सक्रिय चेकलिस्ट से सत्यापन करने का डेमो वर्कफ़्लो।',
-    pillar4Title: '4. हिंदी वॉयस गाइड व सुरक्षा',
-    pillar4Desc: 'निर्देश सुनने के लिए ऑडियो गाइड, WhatsApp शेयर और आपातकालीन लक्षणों में तुरंत 112 चेतावनी।',
+    pillar3Desc: 'कम स्पष्ट (low-confidence) दवाओं को अलग से चिह्नित करने और सुरक्षा चेकलिस्ट से सत्यापन करने का डेमो वर्कफ़्लो।',
+    pillar3Cta: 'डेस्क देखें →',
+    pillar4Title: '4. वॉयस गाइड व आपात सुरक्षा',
+    pillar4Desc: 'निर्देश सुनने के लिए ऑडियो गाइड, WhatsApp शेयर और गंभीर लक्षणों में तुरंत 112 चेतावनी।',
+    pillar4Cta: 'सुरक्षा नियम →',
 
     // Landing comparison table
     compTag: 'उदाहरण तुलना',
@@ -110,8 +126,8 @@
     monthF1: 'पर्ची इतिहास व रीफ़िल नोट्स',
     monthF2: 'हिंदी वॉयस गाइड सहायता',
     monthF3: 'प्राथमिकता फार्मासिस्ट सहायता (भविष्य में)',
-    yearTitle: 'वार्षिक पारिवारिक प्लान',
-    yearBadge: 'प्रस्तावित मूल्य',
+    yearTitle: 'वार्षिक पारिवारिक पास',
+    yearBadge: 'सबसे लोकप्रिय · योजनाबद्ध',
     yearPrice: '₹399',
     yearPeriod: '/ वर्ष (योजनाबद्ध)',
     yearDesc: 'एक परिवार के कई सदस्यों के लिए प्रस्तावित वार्षिक योजना।',
@@ -121,7 +137,7 @@
     btnStartTrial: 'डेमो शुरू करें',
     btnInterestMonthly: 'प्रस्तावित प्लान (डेमो)',
     btnInterestYearly: 'प्रस्तावित प्लान (डेमो)',
-    pricingDisclaimer: 'नोट: इस संस्करण में कोई पेमेंट गेटवे सक्रिय नहीं है। ये कीमतें भविष्य के बिजनेस मॉडल परीक्षण हेतु योजनाबद्ध हैं।',
+    pricingDisclaimer: 'नोट: इस डेमो संस्करण में कोई भुगतान या सब्सक्रिप्शन सक्रिय नहीं है। ये कीमतें भविष्य के बिजनेस मॉडल परीक्षण हेतु योजनाबद्ध हैं।',
 
     // Landing CTA
     landingCtaTitle: 'पर्ची समझने व जेनेरिक विकल्प जानने के लिए तैयार हैं?',
@@ -433,13 +449,13 @@
     brandNameHi: 'आरोग्यमित्र एआई',
     brandTagline: 'Generic awareness & prescription guide',
     navHome: 'Home',
-    navScanner: 'Scan Rx',
-    navCatalog: 'Catalog',
+    navScanner: 'Scanner',
+    navCatalog: 'Medicines',
     navPharmacist: 'Pharmacist',
     navMore: 'More',
     navPurpose: 'Overview',
     navHowItWorks: 'How It Works',
-    navRoadmap: 'Roadmap',
+    navRoadmap: '5-Year Vision',
     navAbout: 'Safety & Privacy',
     navAiHelp: 'AI Help',
     searchPlaceholderShort: 'Search...',
@@ -459,28 +475,43 @@
 
     fabAiLabel: 'AI Assistant',
 
-    heroEyebrow: 'Hindi-First Generic Medicine Awareness Platform',
-    heroTitle: 'Understand Prescriptions, Explore Generic Salt Alternatives',
-    heroSubtitle: 'Read handwritten prescriptions clearly in Hindi or English, compare reference PMBJP Jan Aushadhi generic salts, and always confirm with your doctor or pharmacist before switching.',
-    heroCtaPrimary: 'Try Rx Scanner',
-    heroCtaSecondary: 'Browse Catalog',
-    heroCtaDemo: 'Free Demo Account',
-    heroTrustNote: 'Informational prototype — not a diagnosis or prescribing service.',
-    heroPreviewTitle: 'Illustrative Comparison Preview',
+    heroEyebrow: 'Generic Awareness · Rx Helper · Honest Prototype',
+    heroTitle: 'ArogyaMitra AI',
+    landingUniTitle: 'ArogyaMitra AI',
+    heroSubtitle: 'Decode Handwritten Prescriptions. Discover Affordable Generic Alternatives.',
+    heroCtaPrimary: 'Scan Prescription',
+    heroCtaSecondary: 'Browse 42 Medicines',
+    heroCtaDemo: 'Try Free Demo',
+    heroTrustNote: 'Informational prototype — not a diagnosis or prescribing service. Always consult your doctor or pharmacist before switching.',
+    trustChip1: 'Aavishkaar YEP 2026 Concept',
+    trustChip2: '42 Generic Salts Catalog',
+    trustChip3: 'Reference Savings up to 88%',
+    heroPreviewTitle: 'Instant Savings Preview',
     heroPreviewBadge: 'Ref Prices',
     heroPreviewNote: 'Verify exact pack size and live MRP at a Jan Aushadhi Kendra.',
 
-    pillarsTag: 'Core Capabilities',
-    pillarsTitle: 'Clear Guidance, Safer Habits & Affordable Options',
-    pillarsSubtitle: 'Built for clarity, accessibility, and responsible medicine awareness for families.',
+    sheetTag: 'Smarter Medicine Literacy',
+    sheetTitle: 'From Handwritten Rx to Affordable Clarity',
+    sheetDesc: 'Understand complex prescriptions in plain language, compare equivalent active-salt generic options, and confirm every change with a licensed professional.',
+    regBannerTitle: 'Unlock Clearer, More Affordable Care for Your Family',
+    regBannerDesc: 'Create a local demo profile with zero card or real password required and explore every awareness tool.',
+    regBannerBtn: 'Start Free Demo',
+
+    pillarsTag: 'Core Pillars',
+    pillarsTitle: 'Clear Guidance. Safer Habits. Real Savings.',
+    pillarsSubtitle: 'Purpose-built for clarity, accessibility, and responsible medicine awareness.',
     pillar1Title: '1. Clear Rx Breakdown',
-    pillar1Desc: 'Understand medicine names and active salts in Hindi or English with explicit flags whenever text is unclear.',
+    pillar1Desc: 'Decode brand names and active salts in plain English or Hindi with explicit flags whenever handwriting is unclear.',
+    pillar1Cta: 'Open Scanner →',
     pillar2Title: '2. Generic Salt Comparison',
     pillar2Desc: 'Compare 42 common medicines with indicative Jan Aushadhi reference rates — always confirm before switching.',
+    pillar2Cta: 'Browse Medicines →',
     pillar3Title: '3. Pharmacist Review Flow',
-    pillar3Desc: 'Demo human-in-the-loop desk that highlights low-confidence entries and enforces an unchecked safety checklist.',
+    pillar3Desc: 'Demo human-in-the-loop desk that flags low-confidence entries and enforces an active safety checklist.',
+    pillar3Cta: 'Open Desk →',
     pillar4Title: '4. Voice Guide & Safety',
     pillar4Desc: 'Listen to instructions via audio readout, share summaries on WhatsApp, and see immediate 112 alerts for red flags.',
+    pillar4Cta: 'Safety Rules →',
 
     compTag: 'Illustrative Comparison',
     compTitle: 'Branded vs. Equivalent Salt Generic (Reference Comparison)',
@@ -514,8 +545,8 @@
     monthF1: 'Prescription notes & refill tracking (planned)',
     monthF2: 'Bilingual audio readout support',
     monthF3: 'Priority pharmacist review (future)',
-    yearTitle: 'Annual Family',
-    yearBadge: 'Planned',
+    yearTitle: 'Annual Family Pass',
+    yearBadge: 'Most Popular · Planned',
     yearPrice: '₹399',
     yearPeriod: '/ year (planned)',
     yearDesc: 'Proposed annual plan covering multiple family members.',
@@ -525,7 +556,7 @@
     btnStartTrial: 'Start Demo',
     btnInterestMonthly: 'Planned Plan (Demo)',
     btnInterestYearly: 'Planned Plan (Demo)',
-    pricingDisclaimer: 'Note: No payment gateway is active in this build. All prices are planned placeholders pending pilot validation.',
+    pricingDisclaimer: 'Note: Demo only — no billing or payment gateway is active today. All prices are planned placeholders pending pilot validation.',
 
     landingCtaTitle: 'Ready to explore prescription clarity & generic options?',
     landingCtaDesc: 'Try labeled demo samples or search the catalog with zero login. Always confirm changes with your doctor.',
@@ -805,14 +836,16 @@
     printSlipDisclaimer: 'This is NOT a doctor prescription. Verify the original prescription and MRP with a licensed pharmacist.'
   };
 
-  const DICTS = { hi, en };
+  const DICTS = { en, hi };
+  const DEFAULT_LANG = 'en';
+  const LANG_STORAGE_KEY = 'arogyamitra_lang_v2';
 
   function getLang() {
     try {
-      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('arogyamitra_lang') : null;
-      return saved === 'en' ? 'en' : 'hi';
+      const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(LANG_STORAGE_KEY) : null;
+      return saved === 'hi' || saved === 'en' ? saved : DEFAULT_LANG;
     } catch (_) {
-      return 'hi';
+      return DEFAULT_LANG;
     }
   }
 
@@ -837,7 +870,7 @@
     document.documentElement.setAttribute('lang', activeLang);
     try {
       if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('arogyamitra_lang', activeLang);
+        localStorage.setItem(LANG_STORAGE_KEY, activeLang);
       }
     } catch (_) {
       /* ignore storage errors */
@@ -872,8 +905,9 @@
   }
 
   const exportObj = {
-    hi,
+    DEFAULT_LANG,
     en,
+    hi,
     t,
     getLang,
     applyTranslations

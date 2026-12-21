@@ -5,7 +5,7 @@
   const I18N = window.AROGYA_I18N || {};
 
   const STORAGE_KEYS = {
-    lang: 'arogyamitra_lang',
+    lang: 'arogyamitra_lang_v2',
     theme: 'arogyamitra_theme',
     user: 'arogyamitra_user'
   };
@@ -35,7 +35,7 @@
   ];
 
   const state = {
-    lang: 'hi',
+    lang: 'en',
     theme: 'light',
     user: null,
     route: 'landing',
@@ -187,7 +187,7 @@
     if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(state.theme === 'dark'));
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#0B1215' : '#0B4F5C');
+    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#0B1120' : '#1E40AF');
   }
 
   function applyLanguage(lang) {
@@ -287,6 +287,90 @@
 
     if (target !== 'scanner') stopSpeech();
     window.scrollTo({ top: 0, behavior: 'auto' });
+    refreshRevealsForActivePage();
+  }
+
+  /* ------------------------------------------------------------------------
+   * 2D Scroll Motion Engine (progress bar, orb parallax, IntersectionObserver)
+   * ------------------------------------------------------------------------ */
+  let revealObserver = null;
+  let scrollRafId = 0;
+
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function updateScrollMetrics() {
+    scrollRafId = 0;
+    const root = document.documentElement;
+    const scrollTop = window.scrollY || window.pageYOffset || 0;
+    const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+    const progress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+    root.style.setProperty('--scroll-progress', progress.toFixed(4));
+    const clampedY = Math.min(600, Math.max(0, scrollTop));
+    root.style.setProperty('--scroll-y', clampedY.toFixed(1));
+  }
+
+  function requestScrollUpdate() {
+    if (!scrollRafId) {
+      scrollRafId = window.requestAnimationFrame(updateScrollMetrics);
+    }
+  }
+
+  function revealElement(el) {
+    if (el) el.classList.add('is-revealed');
+  }
+
+  function refreshRevealsForActivePage() {
+    const activePage = document.querySelector('.portal-page.active');
+    if (!activePage) return;
+    const nodes = activePage.querySelectorAll('[data-reveal]');
+    if (!nodes.length) return;
+
+    if (!revealObserver || prefersReducedMotion()) {
+      nodes.forEach(revealElement);
+      requestScrollUpdate();
+      return;
+    }
+
+    const vh = window.innerHeight || 800;
+    nodes.forEach((el) => {
+      if (el.classList.contains('is-revealed')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.96 && rect.bottom > 0) {
+        revealElement(el);
+      } else {
+        revealObserver.observe(el);
+      }
+    });
+    requestScrollUpdate();
+  }
+
+  function initScrollTransitions() {
+    document.documentElement.classList.add('js-reveal');
+    window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+    window.addEventListener('resize', requestScrollUpdate, { passive: true });
+
+    const allNodes = document.querySelectorAll('[data-reveal]');
+    if (prefersReducedMotion() || typeof window.IntersectionObserver !== 'function') {
+      allNodes.forEach(revealElement);
+      updateScrollMetrics();
+      return;
+    }
+
+    revealObserver = new window.IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          revealElement(entry.target);
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+    allNodes.forEach((el) => revealObserver.observe(el));
+    updateScrollMetrics();
+    refreshRevealsForActivePage();
   }
 
   /* ------------------------------------------------------------------------
@@ -626,7 +710,7 @@
         .map((m) => {
           const pack = state.lang === 'en' ? m.pack_size_en : m.pack_size_hi;
           return (
-            '<div class="savings-preview-row">' +
+            '<a href="#catalog" class="savings-preview-row" data-route="catalog" style="text-decoration:none;color:inherit;">' +
               '<div>' +
                 '<div class="savings-preview-med">' + escapeHtml(m.brand_name) + '</div>' +
                 '<div class="savings-preview-salt">' + escapeHtml(m.chemical_salt) + ' · ' + escapeHtml(pack) + '</div>' +
@@ -636,7 +720,7 @@
                 '<span class="price-pmbjp">' + escapeHtml(formatMoney(m.jan_aushadhi_rate)) + '</span>' +
                 '<span class="price-save">-' + escapeHtml(m.savings_pct) + '%</span>' +
               '</div>' +
-            '</div>'
+            '</a>'
           );
         })
         .join('');
@@ -650,7 +734,7 @@
           const pack = state.lang === 'en' ? m.pack_size_en : m.pack_size_hi;
           return (
             '<tr>' +
-              '<td data-label="' + escapeHtml(t('thCategory')) + '"><span class="badge badge-neutral">' + escapeHtml(getCategoryLabel(m.category, true)) + '</span></td>' +
+              '<td data-label="' + escapeHtml(t('thCategory')) + '"><span class="cat-pill">' + escapeHtml(getCategoryLabel(m.category, true)) + '</span></td>' +
               '<td data-label="' + escapeHtml(t('thBrandedMed')) + '"><strong>' + escapeHtml(m.brand_name) + '</strong><br><span class="unit-badge">' + escapeHtml(pack) + '</span></td>' +
               '<td data-label="' + escapeHtml(t('thActiveSalt')) + '">' + escapeHtml(m.chemical_salt) + '</td>' +
               '<td data-label="' + escapeHtml(t('thGenericOpt')) + '">' + escapeHtml(genericName) + '</td>' +
@@ -2040,7 +2124,8 @@
     applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
     resetChat();
     bindEvents();
-    applyLanguage(savedLang === 'en' ? 'en' : 'hi');
+    applyLanguage(savedLang === 'hi' ? 'hi' : 'en');
+    initScrollTransitions();
 
     const initial = resolveRouteFromHash();
     navigateTo(initial.route, false);
