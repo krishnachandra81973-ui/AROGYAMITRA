@@ -953,7 +953,7 @@
   const SAMPLES_DATA = {
     sample1: buildSample({
       id: 'sample1',
-      image: 'samples/sample1.jpg',
+      image: 'assets/demo-rx-1.svg',
       label_hi: 'डेमो 1: डायबिटीज + कोलेस्ट्रॉल',
       label_en: 'Demo 1: Diabetes + Cholesterol',
       patient_hi: 'डेमो मरीज A (52 वर्ष, पुरुष) — उदाहरणार्थ नमूना',
@@ -991,7 +991,7 @@
     }),
     sample2: buildSample({
       id: 'sample2',
-      image: 'samples/sample2.jpg',
+      image: 'assets/demo-rx-2.svg',
       label_hi: 'डेमो 2: ब्लड प्रेशर + एसिडिटी',
       label_en: 'Demo 2: Blood Pressure + Acidity',
       patient_hi: 'डेमो मरीज B (48 वर्ष, महिला) — उदाहरणार्थ नमूना',
@@ -1021,7 +1021,7 @@
     }),
     sample3: buildSample({
       id: 'sample3',
-      image: 'samples/sample3.jpg',
+      image: 'assets/demo-rx-3.svg',
       label_hi: 'डेमो 3: संक्रमण + बुखार',
       label_en: 'Demo 3: Infection + Fever',
       patient_hi: 'डेमो मरीज C (34 वर्ष, पुरुष) — उदाहरणार्थ नमूना',
@@ -1053,7 +1053,7 @@
     }),
     sample4: buildSample({
       id: 'sample4',
-      image: 'samples/sample4.jpg',
+      image: 'assets/demo-rx-4.svg',
       label_hi: 'डेमो 4: कोलेस्ट्रॉल + डायबिटीज + एलर्जी',
       label_en: 'Demo 4: Cholesterol + Diabetes + Allergy',
       patient_hi: 'डेमो मरीज D (61 वर्ष, पुरुष) — उदाहरणार्थ नमूना',
@@ -1087,7 +1087,7 @@
     {
       id: 'RX-DEMO-101',
       isDemo: true,
-      image: 'samples/sample1.jpg',
+      image: 'assets/demo-rx-1.svg',
       patientAge: '52Y / Male',
       patientAge_hi: '52 वर्ष / पुरुष',
       patientLabel_en: 'Demo Case A (Diabetes + Lipid follow-up)',
@@ -1121,7 +1121,7 @@
     {
       id: 'RX-DEMO-102',
       isDemo: true,
-      image: 'samples/sample3.jpg',
+      image: 'assets/demo-rx-3.svg',
       patientAge: '34Y / Male',
       patientAge_hi: '34 वर्ष / पुरुष',
       patientLabel_en: 'Demo Case B (Acute Infection + Fever)',

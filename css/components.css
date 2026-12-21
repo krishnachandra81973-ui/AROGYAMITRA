@@ -46,6 +46,31 @@
   text-decoration: underline;
 }
 
+@media (max-width: 640px) {
+  .safety-strip-inner {
+    flex-wrap: nowrap;
+    gap: var(--sp-2);
+    padding-block: 0.32rem;
+  }
+
+  .safety-strip-text {
+    display: block;
+    font-size: 0.68rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .safety-strip-text .badge {
+    display: none;
+  }
+
+  .safety-emergency {
+    padding: 0.18rem 0.5rem;
+    font-size: 0.68rem;
+  }
+}
+
 /* --------------------------------------------------------------------------
  * Sticky Site Header
  * -------------------------------------------------------------------------- */

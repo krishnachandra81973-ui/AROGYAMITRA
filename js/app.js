@@ -1367,20 +1367,28 @@
 
         return (
           '<tr>' +
-            '<td data-label="' + escapeHtml(t('thCode')) + '"><code>' + escapeHtml(m.catalog_code) + '</code></td>' +
-            '<td data-label="' + escapeHtml(t('thMedBrand')) + '"><strong>' + escapeHtml(m.brand_name) + '</strong><br>' + rxBadge + '</td>' +
-            '<td data-label="' + escapeHtml(t('thGenericName')) + '">' + escapeHtml(genericName) + '</td>' +
-            '<td data-label="' + escapeHtml(t('thComposition')) + '">' + escapeHtml(m.chemical_salt) + '</td>' +
+            '<td data-label="' + escapeHtml(t('thMedBrand')) + '">' +
+              '<div class="catalog-brand-cell">' +
+                '<strong>' + escapeHtml(m.brand_name) + '</strong>' +
+                '<div class="catalog-meta-row"><code class="catalog-code">' + escapeHtml(m.catalog_code) + '</code> ' + rxBadge + '</div>' +
+              '</div>' +
+            '</td>' +
+            '<td data-label="' + escapeHtml(t('thGenericName')) + '">' +
+              '<div>' + escapeHtml(genericName) + '</div>' +
+              '<div class="form-hint">' + escapeHtml(m.chemical_salt) + '</div>' +
+            '</td>' +
             '<td data-label="' + escapeHtml(t('thCatCol')) + '"><span class="badge badge-neutral">' + escapeHtml(getCategoryLabel(m.category, true)) + '</span></td>' +
             '<td data-label="' + escapeHtml(t('thPackSize')) + '"><span class="unit-badge">' + escapeHtml(pack) + '</span></td>' +
             '<td class="col-num" data-label="' + escapeHtml(t('thBrandedMrp')) + '"><span class="price-mrp">' + escapeHtml(formatMoney(m.branded_mrp)) + '</span></td>' +
             '<td class="col-num" data-label="' + escapeHtml(t('thJanPrice')) + '"><span class="price-pmbjp">' + escapeHtml(formatMoney(m.jan_aushadhi_rate)) + '</span></td>' +
-            '<td class="col-num" data-label="' + escapeHtml(t('thSavingsCol')) + '"><span class="price-save">' + escapeHtml(m.savings_pct) + '%</span></td>' +
-            '<td data-label="' + escapeHtml(t('thActionCol')) + '">' +
-              '<button type="button" class="ask-doctor-chip" data-ask-med-id="' + escapeHtml(m.id) + '">' +
-                '<svg class="icon icon-xs" aria-hidden="true"><use href="#i-message-circle"/></svg>' +
-                escapeHtml(t('btnAskAboutMed')) +
-              '</button>' +
+            '<td class="col-num" data-label="' + escapeHtml(t('thSavingsCol')) + '">' +
+              '<div class="catalog-action-cell">' +
+                '<span class="price-save">' + escapeHtml(m.savings_pct) + '%</span>' +
+                '<button type="button" class="ask-doctor-chip" data-ask-med-id="' + escapeHtml(m.id) + '">' +
+                  '<svg class="icon icon-xs" aria-hidden="true"><use href="#i-message-circle"/></svg>' +
+                  escapeHtml(t('btnAskAboutMed')) +
+                '</button>' +
+              '</div>' +
             '</td>' +
           '</tr>'
         );
