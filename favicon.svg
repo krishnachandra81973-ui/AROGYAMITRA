@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="fv-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1E40AF"/>
-      <stop offset="55%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#0284C7"/>
+    <linearGradient id="fv-teal" x1="6%" y1="4%" x2="94%" y2="96%">
+      <stop offset="0%" stop-color="#0E403B"/>
+      <stop offset="100%" stop-color="#0F766E"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#fv-bg)"/>
-  <rect x="3" y="3" width="58" height="58" rx="15" fill="none" stroke="#93C5FD" stroke-opacity="0.38" stroke-width="1.5"/>
-  <rect x="26.5" y="11" width="11" height="29" rx="3.2" fill="#FFFFFF"/>
-  <rect x="17.5" y="20" width="29" height="11" rx="3.2" fill="#FFFFFF"/>
-  <path d="M16 47 Q32 56.5 48 47" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#fv-teal)"/>
+  <rect x="26.5" y="12.5" width="11" height="27" rx="3.2" fill="#FAF8F3"/>
+  <rect x="18.5" y="20.5" width="27" height="11" rx="3.2" fill="#FAF8F3"/>
+  <path d="M16.5 47.5 Q29.5 54.5 42.5 46.5" fill="none" stroke="#5EEAD4" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="48.5" cy="44.5" r="3.4" fill="#E07A52"/>
 </svg>

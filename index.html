@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ArogyaMitra AI — Generic Medicine Awareness &amp; Prescription Assistant</title>
   <meta name="description" content="ArogyaMitra AI — Bilingual generic medicine awareness, reference PMBJP salt comparison, and prescription explanation helper for families. Informational only; consult a doctor or pharmacist.">
-  <meta name="theme-color" content="#1E40AF">
+  <meta name="theme-color" content="#0E403B">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -27,7 +27,7 @@
       <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
       <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
-      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
@@ -71,12 +71,12 @@
   <div class="safety-strip" role="region" aria-label="Safety announcement">
     <div class="container safety-strip-inner">
       <div class="safety-strip-text">
-        <span class="badge badge-demo" data-i18n="safetyStripBadge">सूचनात्मक डेमो</span>
-        <span data-i18n="safetyStripText">केवल सूचनात्मक सहायता — आपातकालीन स्थिति (सीने में दर्द, सांस लेने में तकलीफ, बेहोशी) में तुरंत 112 पर कॉल करें।</span>
+        <span class="badge badge-demo" data-i18n="safetyStripBadge">Info Demo</span>
+        <span data-i18n="safetyStripText">Informational support only — for emergencies (chest pain, breathing trouble, fainting) call 112 immediately.</span>
       </div>
       <a class="safety-emergency" href="tel:112">
         <svg class="icon icon-xs" aria-hidden="true"><use href="#i-phone"/></svg>
-        <span data-i18n="safetyStripCall">112 पर कॉल करें</span>
+        <span data-i18n="safetyStripCall">Call 112</span>
       </a>
     </div>
   </div>
@@ -88,33 +88,33 @@
         <img src="/assets/logo-mark.svg" alt="" width="36" height="36" class="brand-logo">
         <span class="brand-text">
           <span class="brand-name" data-i18n="brandName">ArogyaMitra AI</span>
-          <span class="brand-sub" data-i18n="brandTagline">जन औषधि जागरूकता एवं पर्ची सहायक</span>
+          <span class="brand-sub" data-i18n="brandTagline">Generic awareness &amp; prescription guide</span>
         </span>
       </a>
 
       <nav aria-label="Primary navigation">
         <ul class="nav-links">
-          <li><a href="#home" class="nav-link" data-route="home" data-i18n="navHome">होम</a></li>
-          <li><a href="#scanner" class="nav-link" data-route="scanner" data-i18n="navScanner">पर्ची स्कैन</a></li>
-          <li><a href="#catalog" class="nav-link" data-route="catalog" data-i18n="navCatalog">दवा सूची</a></li>
-          <li><a href="#pharmacist" class="nav-link" data-route="pharmacist" data-i18n="navPharmacist">फार्मासिस्ट</a></li>
+          <li><a href="#home" class="nav-link" data-route="home" data-i18n="navHome">Home</a></li>
+          <li><a href="#scanner" class="nav-link" data-route="scanner" data-i18n="navScanner">Scanner</a></li>
+          <li><a href="#catalog" class="nav-link" data-route="catalog" data-i18n="navCatalog">Medicines</a></li>
+          <li><a href="#pharmacist" class="nav-link" data-route="pharmacist" data-i18n="navPharmacist">Pharmacist</a></li>
           <li class="nav-more">
             <button type="button" id="nav-more-btn" class="nav-link" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-more-menu">
-              <span data-i18n="navMore">अधिक</span>
+              <span data-i18n="navMore">More</span>
               <svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-down"/></svg>
             </button>
             <div id="nav-more-menu" class="nav-more-menu" role="menu">
               <a href="#work" class="nav-more-item" role="menuitem" data-route="work">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-workflow"/></svg>
-                <span data-i18n="navHowItWorks">कार्यप्रणाली</span>
+                <span data-i18n="navHowItWorks">How It Works</span>
               </a>
               <a href="#roadmap" class="nav-more-item" role="menuitem" data-route="roadmap">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-trending-up"/></svg>
-                <span data-i18n="navRoadmap">रोडमैप</span>
+                <span data-i18n="navRoadmap">5-Year Vision</span>
               </a>
               <a href="#about" class="nav-more-item" role="menuitem" data-route="about">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg>
-                <span data-i18n="navAbout">सुरक्षा व गोपनीयता</span>
+                <span data-i18n="navAbout">Safety &amp; Privacy</span>
               </a>
             </div>
           </li>
@@ -122,9 +122,9 @@
       </nav>
 
       <div class="nav-actions">
-        <button type="button" id="btn-open-search" class="icon-btn" data-i18n-aria="openSearchAria" aria-label="दवा खोजें" title="Ctrl+K">
+        <button type="button" id="btn-open-search" class="icon-btn" data-i18n-aria="openSearchAria" aria-label="Search medicines" title="Ctrl+K">
           <svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg>
-          <span class="sr-only search-trigger-label" data-i18n="searchPlaceholderShort">खोजें...</span>
+          <span class="sr-only search-trigger-label" data-i18n="searchPlaceholderShort">Search...</span>
         </button>
 
         <div class="lang-toggle" role="group" aria-label="Language switch">
@@ -132,22 +132,22 @@
           <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">HI</button>
         </div>
 
-        <button type="button" id="btn-theme-toggle" class="icon-btn header-desktop-only" data-i18n-aria="toggleThemeAria" aria-label="थीम बदलें" aria-pressed="false">
+        <button type="button" id="btn-theme-toggle" class="icon-btn header-desktop-only" data-i18n-aria="toggleThemeAria" aria-label="Toggle color theme" aria-pressed="false">
           <svg class="icon icon-sm" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
         </button>
 
         <div class="nav-auth-group">
-          <button type="button" id="btn-header-login" class="btn btn-primary btn-sm" data-i18n="btnLogin">लॉग इन</button>
+          <button type="button" id="btn-header-login" class="btn btn-primary btn-pill btn-sm" data-i18n="btnLogin">Log In</button>
           <span id="header-user-chip" class="user-chip hidden">
             <svg class="icon icon-xs" aria-hidden="true"><use href="#i-user"/></svg>
             <span id="header-user-name"></span>
           </span>
-          <button type="button" id="btn-header-logout" class="icon-btn hidden" data-i18n-aria="btnLogout" aria-label="लॉगआउट">
+          <button type="button" id="btn-header-logout" class="icon-btn hidden" data-i18n-aria="btnLogout" aria-label="Logout">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-log-out"/></svg>
           </button>
         </div>
 
-        <button type="button" id="btn-hamburger" class="hamburger" aria-expanded="false" aria-controls="mobile-drawer" data-i18n-aria="openMenuAria" aria-label="मेनू खोलें">
+        <button type="button" id="btn-hamburger" class="hamburger" aria-expanded="false" aria-controls="mobile-drawer" data-i18n-aria="openMenuAria" aria-label="Open menu">
           <svg class="icon icon-md" aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
       </div>
@@ -157,261 +157,541 @@
   <!-- Main SPA Views -->
   <main id="main-content" tabindex="-1">
 
-    <!-- 1. LANDING PAGE (#page-landing) -->
+    <!-- 1. LANDING PAGE (#page-landing) — v3 Editorial Clinical Luxury -->
     <section id="page-landing" class="portal-page active" aria-labelledby="landing-hero-title">
-      <!-- Grand Centered Hero Stage -->
-      <div class="guest-welcome-stage">
-        <div class="hero-orb-1" aria-hidden="true"></div>
-        <div class="hero-orb-2" aria-hidden="true"></div>
-        <div class="container guest-welcome-inner">
-          <div class="hero-emblem-ring">
-            <img src="/assets/logo-mark.svg" alt="ArogyaMitra AI emblem" width="72" height="72">
+
+      <!-- 1.1 Asymmetric Editorial Split Hero -->
+      <div class="editorial-hero">
+        <div class="hero-mesh-1" aria-hidden="true"></div>
+        <div class="hero-mesh-2" aria-hidden="true"></div>
+        <div class="container editorial-hero-grid">
+          <div class="hero-editorial-copy">
+            <span class="hero-eyebrow" data-i18n="heroEyebrow">Independent HealthTech Prototype · YEP 2026</span>
+            <h1 id="landing-hero-title" class="hero-editorial-title">
+              <span data-i18n="heroTitleLine1">Every prescription,</span><br>
+              <em class="editorial-italic" data-i18n="heroTitleItalic">decoded clearly.</em>
+            </h1>
+            <p class="hero-lead" data-i18n="heroLead">Understand handwritten prescriptions in plain language, compare equivalent Jan Aushadhi active-salt options, and confirm every change with your doctor or pharmacist.</p>
+            <div class="hero-cta-row">
+              <a href="#scanner" class="btn btn-hero-primary btn-lg" data-route="scanner">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg>
+                <span data-i18n="heroCtaPrimary">Scan Prescription</span>
+              </a>
+              <button type="button" class="btn btn-hero-outline btn-lg" data-open-auth="register">
+                <span data-i18n="heroCtaDemo">Try Free Demo</span>
+              </button>
+            </div>
+            <div class="hero-trust-inline">
+              <span>
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-pill"/></svg>
+                <span data-i18n="heroTrust1">42 Generic Salts</span>
+              </span>
+              <span>
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield-check"/></svg>
+                <span data-i18n="heroTrust2">Doctor-Confirmed Safety</span>
+              </span>
+              <span>
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-phone"/></svg>
+                <span data-i18n="heroTrust3">112 Red-Flag Guard</span>
+              </span>
+            </div>
           </div>
-          <h1 id="landing-hero-title" class="hero-stage-title" data-i18n="heroTitle">ArogyaMitra AI</h1>
-          <p class="hero-stage-sub" data-i18n="heroSubtitle">Decode Handwritten Prescriptions. Discover Affordable Generic Alternatives.</p>
-          <div class="hero-badge-row">
-            <span class="hero-glass-badge">
-              <svg class="icon icon-xs" aria-hidden="true"><use href="#i-sparkles"/></svg>
+
+          <!-- Interactive Live Rx Card Showcase -->
+          <div class="hero-showcase">
+            <div class="rx-live-card" aria-live="polite">
+              <div class="rx-card-head">
+                <div class="rx-window-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="rx-live-pill" data-i18n="heroShowcaseBadge">Interactive Preview</span>
+              </div>
+
+              <div id="rx-demo-tabs" class="rx-demo-tabs" role="tablist" data-i18n-aria="heroShowcaseLabel" aria-label="Select a sample prescription">
+                <button type="button" role="tab" class="rx-demo-tab active" aria-selected="true" data-rx-tab-idx="0" title="Januvia 100" style="padding-inline: 0.32rem; font-size: 0.71rem;">Januvia 100</button>
+                <button type="button" role="tab" class="rx-demo-tab" aria-selected="false" data-rx-tab-idx="1" title="Telma-H" style="padding-inline: 0.32rem; font-size: 0.71rem;">Telma-H</button>
+                <button type="button" role="tab" class="rx-demo-tab" aria-selected="false" data-rx-tab-idx="2" title="Rosuvas 10" style="padding-inline: 0.32rem; font-size: 0.71rem;">Rosuvas 10</button>
+                <button type="button" role="tab" class="rx-demo-tab" aria-selected="false" data-rx-tab-idx="3" title="Augmentin 625 Duo" style="padding-inline: 0.32rem; font-size: 0.71rem;">Augmentin</button>
+              </div>
+
+              <div class="rx-preview-box">
+                <img id="rx-showcase-img" src="assets/demo-rx-1.svg" alt="Illustrative demo prescription preview for Januvia 100" width="420" height="236">
+                <div class="scan-beam" aria-hidden="true"></div>
+              </div>
+
+              <div class="rx-decoded-box">
+                <div class="rx-decoded-top">
+                  <span class="rx-decoded-label" data-i18n="heroShowcaseDecoded">Matched Active Salt</span>
+                  <span id="rx-showcase-demo-tag" class="badge badge-demo">Demo preview</span>
+                </div>
+                <div id="rx-showcase-salt" class="rx-decoded-salt">Sitagliptin Phosphate 100mg</div>
+                <div id="rx-showcase-meta" class="rx-decoded-meta">Januvia 100 · 10 Tablets / Strip</div>
+                <div class="conf-row">
+                  <span class="rx-decoded-label" data-i18n="heroShowcaseConf">Confidence</span>
+                  <div id="rx-showcase-conf-bar" class="conf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96" aria-label="Demo preview clarity meter">
+                    <div id="rx-showcase-conf-fill" class="conf-fill" style="--conf-pct: 96%;"></div>
+                  </div>
+                  <span id="rx-showcase-conf-val" class="conf-value">96%</span>
+                </div>
+              </div>
+
+              <div class="rx-compare-foot">
+                <div>
+                  <div class="rx-price-pair">
+                    <span id="rx-showcase-mrp" class="price-mrp">₹385.00</span>
+                    <span id="rx-showcase-pmbjp" class="price-pmbjp">₹48.00</span>
+                    <span id="rx-showcase-pct" class="price-save">-88%</span>
+                  </div>
+                  <button type="button" id="rx-showcase-catalog-btn" class="ask-doctor-chip" style="margin-top: 0.5rem;">View in Catalog</button>
+                </div>
+                <div class="rx-savings-wrap">
+                  <span id="rx-showcase-save" class="rx-savings-num">₹337</span>
+                  <span class="rx-savings-caption" data-i18n="heroShowcaseSaveLabel">Indicative difference per strip</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="float-chip" aria-hidden="true">
+              <svg class="icon icon-xs"><use href="#i-shield-check"/></svg>
               <span data-i18n="trustChip1">Aavishkaar YEP 2026 Concept</span>
-            </span>
-            <span class="hero-glass-badge">
-              <svg class="icon icon-xs" aria-hidden="true"><use href="#i-pill"/></svg>
-              <span data-i18n="trustChip2">42 Generic Salts Catalog</span>
-            </span>
-            <span class="hero-glass-badge">
-              <svg class="icon icon-xs" aria-hidden="true"><use href="#i-trending-up"/></svg>
-              <span data-i18n="trustChip3">Reference Savings up to 88%</span>
-            </span>
+            </div>
           </div>
-          <div class="hero-actions-row">
-            <button type="button" class="btn btn-hero-primary btn-lg" data-open-auth="register">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-user"/></svg>
-              <span data-i18n="heroCtaDemo">Try Free Demo</span>
-            </button>
-            <button type="button" class="btn btn-hero-outline btn-lg" data-open-auth="login" data-i18n="btnLogin">Log In</button>
-            <a href="#scanner" class="btn btn-hero-sky btn-lg" data-route="scanner">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg>
-              <span data-i18n="heroCtaPrimary">Scan Prescription</span>
+        </div>
+      </div>
+
+      <!-- 1.2 Seamless Infinite Marquee Band -->
+      <div class="ticker-band" role="region" aria-label="Reference generic medicine highlights">
+        <div id="ticker-track" class="ticker-track"></div>
+      </div>
+
+      <!-- 1.3 Asymmetric Bento Grid -->
+      <div class="section section-muted">
+        <div class="container">
+          <div class="section-header" data-reveal="up">
+            <span class="eyebrow" data-i18n="bentoTag">Built For Real Clarity</span>
+            <h2 data-i18n="bentoTitle">Complex medicine strips, made calm and readable.</h2>
+            <p class="page-subtitle" data-i18n="bentoSub">Thoughtful tools that replace squinting at strips and guessing prices with calm, doctor-ready understanding.</p>
+          </div>
+
+          <div class="bento-grid">
+            <!-- Hero Bento Tile: Prescription Decoder -->
+            <a href="#scanner" class="bento-card bento-hero spotlight-card" data-route="scanner" data-reveal="up" style="--reveal-delay:0ms">
+              <div class="card-body">
+                <span class="eyebrow" data-i18n="bentoRxTag">Core Workflow</span>
+                <h3 class="bento-title" data-i18n="bentoRxTitle">Prescription Decoder</h3>
+                <p data-i18n="bentoRxDesc">Upload a prescription photo or explore labeled samples to map brand names to active salts, with unclear handwriting flagged openly.</p>
+              </div>
+              <div class="bento-scan-mock" aria-hidden="true">
+                <div class="scan-beam"></div>
+                <div class="bento-scan-mock-row">
+                  <div>
+                    <strong>Januvia 100</strong>
+                    <div class="text-soft">Sitagliptin Phosphate 100mg</div>
+                  </div>
+                  <span id="bento-mock-high" class="badge badge-success">High</span>
+                </div>
+                <div class="bento-scan-mock-row">
+                  <div>
+                    <strong>Amaryl 1mg</strong>
+                    <div id="bento-mock-warn-sub" class="text-soft">Verify 1mg vs 2mg with pharmacist</div>
+                  </div>
+                  <span id="bento-mock-low" class="badge badge-warn">Low — Verify</span>
+                </div>
+                <div class="bento-scan-mock-row">
+                  <div>
+                    <strong>Atorva 10</strong>
+                    <div class="text-soft">Atorvastatin Calcium IP 10mg</div>
+                  </div>
+                  <span id="bento-mock-med" class="badge badge-primary">Medium</span>
+                </div>
+                <div class="bento-scan-mock-row">
+                  <div>
+                    <strong>Pan 40</strong>
+                    <div class="text-soft">Pantoprazole 40mg · ₹98 → ₹12.50</div>
+                  </div>
+                  <span class="badge badge-success">87% diff</span>
+                </div>
+              </div>
+              <span class="bento-link">
+                <span data-i18n="bentoRxCta">Open Scanner</span>
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </span>
+            </a>
+
+            <!-- Wide Tile: 42-Medicine Salt Catalog -->
+            <a href="#catalog" class="bento-card bento-wide spotlight-card" data-route="catalog" data-reveal="up" style="--reveal-delay:80ms">
+              <div class="card-body">
+                <span class="eyebrow" data-i18n="bentoCatTag">Reference Data</span>
+                <h3 class="bento-title" data-i18n="bentoCatTitle">42-Medicine Salt Catalog</h3>
+                <p data-i18n="bentoCatDesc">Browse exact pack sizes and indicative Jan Aushadhi reference rates alongside common branded strips — always verify MRP locally.</p>
+              </div>
+              <div class="bento-price-bars" aria-hidden="true">
+                <div class="price-bar-row">
+                  <div class="price-bar-label">
+                    <span id="bento-bar-brand-label">Januvia 100 (MRP)</span>
+                    <span>₹385.00</span>
+                  </div>
+                  <div class="price-bar-track">
+                    <div class="price-bar-fill" style="width: 100%;"></div>
+                  </div>
+                </div>
+                <div class="price-bar-row">
+                  <div class="price-bar-label">
+                    <span id="bento-bar-gen-label">Sitagliptin 100mg (Ref)</span>
+                    <span>₹48.00</span>
+                  </div>
+                  <div class="price-bar-track">
+                    <div class="price-bar-fill is-generic" style="width: 13%;"></div>
+                  </div>
+                </div>
+              </div>
+              <span class="bento-link">
+                <span data-i18n="bentoCatCta">Explore Catalog</span>
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </span>
+            </a>
+
+            <!-- Half Tile: Pharmacist Safety Gate -->
+            <a href="#pharmacist" class="bento-card bento-half spotlight-card" data-route="pharmacist" data-reveal="up" style="--reveal-delay:140ms">
+              <div class="card-body">
+                <span class="eyebrow" data-i18n="bentoPharmaTag">Human-in-the-Loop</span>
+                <h3 class="bento-title" data-i18n="bentoPharmaTitle">Pharmacist Safety Gate</h3>
+                <p data-i18n="bentoPharmaDesc">Low-confidence readings pause automatically in a demo review desk where every item awaits an unchecked pharmacist checklist.</p>
+              </div>
+              <div class="bento-checklist-mini" aria-hidden="true">
+                <div class="bento-check-item">
+                  <span class="bento-check-dot"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+                  <span id="bento-chk-1">Original Rx strength matched</span>
+                </div>
+                <div class="bento-check-item">
+                  <span class="bento-check-dot"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+                  <span id="bento-chk-2">Allergy history re-confirmed</span>
+                </div>
+                <div class="bento-check-item">
+                  <span class="bento-check-dot"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+                  <span id="bento-chk-3">Pack size &amp; active salt verified</span>
+                </div>
+              </div>
+              <span class="bento-link">
+                <span data-i18n="bentoPharmaCta">Try Review Desk</span>
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </span>
+            </a>
+
+            <!-- Full Dark Botanical Tile: Voice Guide & Instant 112 Guard -->
+            <a href="#chat" role="button" class="bento-card bento-full bento-dark spotlight-card" data-open-chat data-reveal="up" style="--reveal-delay:180ms">
+              <div class="card-body">
+                <span class="eyebrow" data-i18n="bentoVoiceTag">Accessibility &amp; Safety</span>
+                <h3 class="bento-title" data-i18n="bentoVoiceTitle">Plain Audio Guidance &amp; Instant 112 Guard</h3>
+                <p data-i18n="bentoVoiceDesc">Hear clear Hindi or English summaries read aloud for elders and caregivers, while acute red-flag symptoms immediately surface 112 emergency guidance.</p>
+                <span class="bento-link">
+                  <span data-i18n="bentoVoiceCta">Ask AI Assistant</span>
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </span>
+              </div>
+              <div class="bento-waveform" aria-hidden="true">
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+              </div>
             </a>
           </div>
         </div>
       </div>
 
-      <!-- Overlapping Sliding Content Sheet -->
-      <div class="content-sheet">
-        <!-- Sheet Header + Highlighted Registration Banner -->
-        <div class="section">
-          <div class="container">
-            <div class="section-header section-header-center" data-reveal="up">
-              <span class="eyebrow" data-i18n="sheetTag">Smarter Medicine Literacy</span>
-              <h2 data-i18n="sheetTitle">From Handwritten Rx to Affordable Clarity</h2>
-              <p class="page-subtitle" data-i18n="sheetDesc">Understand complex prescriptions in plain language, compare equivalent active-salt generic options, and confirm every change with a licensed professional.</p>
+      <!-- 1.4 Sticky Split-Scroll Storytelling -->
+      <div class="section scrolly-section">
+        <div class="container">
+          <div class="section-header" data-reveal="up">
+            <span class="eyebrow" data-i18n="scrollyTag">How It Works</span>
+            <h2 data-i18n="scrollyTitle">From handwritten paper to safe understanding.</h2>
+          </div>
+
+          <div class="scrolly-mobile-tabs" role="tablist" aria-label="Workflow steps">
+            <button type="button" role="tab" class="scrolly-mobile-tab is-active" aria-selected="true" data-scrolly-tab="0" data-i18n="scrollyStage1Label">01 · Upload &amp; Validate</button>
+            <button type="button" role="tab" class="scrolly-mobile-tab" aria-selected="false" data-scrolly-tab="1" data-i18n="scrollyStage2Label">02 · Clarity Check</button>
+            <button type="button" role="tab" class="scrolly-mobile-tab" aria-selected="false" data-scrolly-tab="2" data-i18n="scrollyStage3Label">03 · Salt Comparison</button>
+            <button type="button" role="tab" class="scrolly-mobile-tab" aria-selected="false" data-scrolly-tab="3" data-i18n="scrollyStage4Label">04 · Human Sign-Off</button>
+          </div>
+
+          <div class="scrolly-grid">
+            <div class="scrolly-sticky">
+              <div class="scrolly-frame" aria-live="polite">
+                <div class="scrolly-visual is-active" data-scrolly-visual="0">
+                  <span class="eyebrow" data-i18n="scrollyStage1Label">01 · Upload &amp; Validate</span>
+                  <div class="scrolly-visual-stage">
+                    <img src="assets/demo-rx-1.svg" alt="Illustrative prescription upload preview" loading="lazy" style="max-height: 195px;">
+                  </div>
+                  <div class="rx-decoded-meta" id="scrolly-cap-0">JPEG / PNG / WebP · Max 4 MB · Magic-byte checked</div>
+                </div>
+
+                <div class="scrolly-visual" data-scrolly-visual="1">
+                  <span class="eyebrow" data-i18n="scrollyStage2Label">02 · Clarity Check</span>
+                  <div class="scrolly-visual-stage">
+                    <div class="bento-scan-mock" style="width: 100%;">
+                      <div class="bento-scan-mock-row">
+                        <div>
+                          <strong>Januvia 100</strong>
+                          <div class="text-soft">Sitagliptin 100mg</div>
+                        </div>
+                        <span class="badge badge-success" data-i18n="confHigh">High</span>
+                      </div>
+                      <div class="bento-scan-mock-row">
+                        <div>
+                          <strong>Amaryl 1mg</strong>
+                          <div class="text-soft" id="scrolly-low-hint">1mg vs 2mg ambiguous</div>
+                        </div>
+                        <span class="badge badge-danger" data-i18n="confLow">Low — Verify</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="rx-decoded-meta" id="scrolly-cap-1">No fake OCR when GEMINI_API_KEY is unconfigured</div>
+                </div>
+
+                <div class="scrolly-visual" data-scrolly-visual="2">
+                  <span class="eyebrow" data-i18n="scrollyStage3Label">03 · Salt Comparison</span>
+                  <div class="scrolly-visual-stage">
+                    <div class="bento-price-bars" style="width: 100%;">
+                      <div class="price-bar-row">
+                        <div class="price-bar-label">
+                          <span>Telma-H (MRP)</span>
+                          <span>₹182.00</span>
+                        </div>
+                        <div class="price-bar-track"><div class="price-bar-fill" style="width: 100%;"></div></div>
+                      </div>
+                      <div class="price-bar-row">
+                        <div class="price-bar-label">
+                          <span>Telmisartan 40 + HCTZ 12.5</span>
+                          <span>₹29.50</span>
+                        </div>
+                        <div class="price-bar-track"><div class="price-bar-fill is-generic" style="width: 16%;"></div></div>
+                      </div>
+                      <div style="padding-top: 0.25rem;">
+                        <span class="badge badge-danger" id="scrolly-redflag-pill">112 emergency guard active</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="rx-decoded-meta" id="scrolly-cap-2">42 active-salt reference entries · Verify MRP at Kendra</div>
+                </div>
+
+                <div class="scrolly-visual" data-scrolly-visual="3">
+                  <span class="eyebrow" data-i18n="scrollyStage4Label">04 · Human Sign-Off</span>
+                  <div class="scrolly-visual-stage">
+                    <div class="bento-checklist-mini" style="width: 100%;">
+                      <div class="bento-check-item">
+                        <span class="bento-check-dot"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+                        <span id="scrolly-sign-1">Pharmacist checklist confirmed</span>
+                      </div>
+                      <div class="bento-check-item">
+                        <span class="bento-check-dot"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+                        <span id="scrolly-sign-2">Bilingual audio guide ready</span>
+                      </div>
+                      <div class="bento-check-item">
+                        <span class="bento-check-dot"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+                        <span id="scrolly-sign-3">WhatsApp summary &amp; print slip</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="rx-decoded-meta" id="scrolly-cap-3">Final dispensing rests with a licensed pharmacist</div>
+                </div>
+              </div>
             </div>
 
-            <div class="cta-highlight-banner" data-reveal="scale" style="--reveal-delay:80ms">
-              <div class="cta-highlight-copy">
-                <h3 data-i18n="regBannerTitle">Unlock Clearer, More Affordable Care for Your Family</h3>
-                <p data-i18n="regBannerDesc">Create a local demo profile with zero card or real password required and explore every awareness tool.</p>
-              </div>
-              <button type="button" class="btn btn-primary btn-lg" data-open-auth="register">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-sparkles"/></svg>
-                <span data-i18n="regBannerBtn">Start Free Demo</span>
-              </button>
+            <div class="scrolly-steps">
+              <article class="scrolly-step is-active" data-scrolly-step="0" tabindex="0">
+                <span class="step-serif-num">01</span>
+                <h3 data-i18n="scrollyStep1Title">Capture or load a sample</h3>
+                <p data-i18n="scrollyStep1Desc">Drop a clear JPEG, PNG, or WebP photo up to 4 MB, or open one of four labeled demo prescriptions with zero login.</p>
+              </article>
+
+              <article class="scrolly-step" data-scrolly-step="1" tabindex="0">
+                <span class="step-serif-num">02</span>
+                <h3 data-i18n="scrollyStep2Title">Structured reading with clarity flags</h3>
+                <p data-i18n="scrollyStep2Desc">Live AI reads only visible text and labels illegible handwriting Low Confidence. Without a configured API key, no fake OCR is ever created.</p>
+              </article>
+
+              <article class="scrolly-step" data-scrolly-step="2" tabindex="0">
+                <span class="step-serif-num">03</span>
+                <h3 data-i18n="scrollyStep3Title">Active-salt comparison &amp; red-flag check</h3>
+                <p data-i18n="scrollyStep3Desc">Each readable medicine maps to our 42-salt catalog with indicative Jan Aushadhi reference rates, while emergency terms surface 112 immediately.</p>
+              </article>
+
+              <article class="scrolly-step" data-scrolly-step="3" tabindex="0">
+                <span class="step-serif-num">04</span>
+                <h3 data-i18n="scrollyStep4Title">Doctor confirmation &amp; plain audio slip</h3>
+                <p data-i18n="scrollyStep4Desc">Review the summary with a registered doctor or pharmacist, listen aloud in Hindi or English, share via WhatsApp, or print a clean sheet.</p>
+              </article>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- 4 Colorful Clickable Pillar Cards -->
-        <div class="section section-muted">
-          <div class="container">
-            <div class="section-header" data-reveal="up">
-              <span class="eyebrow" data-i18n="pillarsTag">Core Pillars</span>
-              <h2 data-i18n="pillarsTitle">Clear Guidance. Safer Habits. Real Savings.</h2>
-              <p class="page-subtitle" data-i18n="pillarsSubtitle">Purpose-built for clarity, accessibility, and responsible medicine awareness.</p>
-            </div>
-            <div class="pillars-grid">
-              <a href="#scanner" class="pillar-card pillar-blue" data-route="scanner" data-reveal="up" style="--reveal-delay:0ms; text-decoration:none; color:inherit;">
-                <span class="pillar-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-scan"/></svg></span>
-                <h3 data-i18n="pillar1Title">1. Clear Rx Breakdown</h3>
-                <p data-i18n="pillar1Desc">Decode brand names and active salts in plain English or Hindi with explicit flags whenever handwriting is unclear.</p>
-                <span class="pillar-cta" data-i18n="pillar1Cta">Open Scanner →</span>
-              </a>
-              <a href="#catalog" class="pillar-card pillar-emerald" data-route="catalog" data-reveal="up" style="--reveal-delay:80ms; text-decoration:none; color:inherit;">
-                <span class="pillar-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-pill"/></svg></span>
-                <h3 data-i18n="pillar2Title">2. Generic Salt Comparison</h3>
-                <p data-i18n="pillar2Desc">Compare 42 common medicines with indicative Jan Aushadhi reference rates — always confirm before switching.</p>
-                <span class="pillar-cta" data-i18n="pillar2Cta">Browse Medicines →</span>
-              </a>
-              <a href="#pharmacist" class="pillar-card pillar-amber" data-route="pharmacist" data-reveal="up" style="--reveal-delay:160ms; text-decoration:none; color:inherit;">
-                <span class="pillar-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-clipboard-check"/></svg></span>
-                <h3 data-i18n="pillar3Title">3. Pharmacist Review Flow</h3>
-                <p data-i18n="pillar3Desc">Demo human-in-the-loop desk that flags low-confidence entries and enforces an active safety checklist.</p>
-                <span class="pillar-cta" data-i18n="pillar3Cta">Open Desk →</span>
-              </a>
-              <a href="#chat" role="button" class="pillar-card pillar-indigo" data-open-chat data-reveal="up" style="--reveal-delay:240ms; text-decoration:none; color:inherit;">
-                <span class="pillar-icon" aria-hidden="true"><svg class="icon icon-md"><use href="#i-message-circle"/></svg></span>
-                <h3 data-i18n="pillar4Title">4. Voice Guide &amp; Safety</h3>
-                <p data-i18n="pillar4Desc">Listen to instructions via audio readout, share summaries on WhatsApp, and see immediate 112 alerts for red flags.</p>
-                <span class="pillar-cta" data-i18n="pillar4Cta">Safety Rules →</span>
-              </a>
-            </div>
+      <!-- 1.5 Impact Count-Up Band -->
+      <div class="section section-muted">
+        <div class="container">
+          <div class="section-header section-header-center" data-reveal="up">
+            <span class="eyebrow" data-i18n="impactTag">Reference Catalog Snapshot</span>
           </div>
+          <div class="impact-grid">
+            <article class="impact-card" data-reveal="up" style="--reveal-delay:0ms">
+              <span class="impact-num" data-count-to="42">42</span>
+              <span class="impact-label" data-i18n="impact1Label">Generic Salts Indexed</span>
+              <span id="impact-sub-1" class="impact-sub">9 therapeutic categories</span>
+            </article>
+            <article class="impact-card" data-reveal="up" style="--reveal-delay:80ms">
+              <span class="impact-num" data-count-to="88" data-count-suffix="%">88%</span>
+              <span class="impact-label" data-i18n="impact2Label">Max Reference Difference</span>
+              <span id="impact-sub-2" class="impact-sub">Januvia 100 · Featured benchmark</span>
+            </article>
+            <article class="impact-card" data-reveal="up" style="--reveal-delay:160ms">
+              <span class="impact-num" data-count-to="337" data-count-prefix="₹">₹337</span>
+              <span class="impact-label" data-i18n="impact3Label">Top Single-Strip Difference</span>
+              <span id="impact-sub-3" class="impact-sub">Januvia 100 · 10 Tablets / Strip</span>
+            </article>
+          </div>
+          <p class="roadmap-footnote" style="text-align: center; margin-top: var(--sp-5);" data-i18n="impactNote">Calculated from our 42-item indicative catalog. Verify live MRP, pack count, and availability at a Jan Aushadhi Kendra before switching.</p>
         </div>
+      </div>
 
-        <!-- Compact 4-Card Savings Preview -->
-        <div class="section">
-          <div class="container">
-            <aside id="landing-savings-preview" class="savings-preview" aria-labelledby="hero-preview-heading" data-reveal="up">
-              <div class="savings-preview-head">
-                <h2 id="hero-preview-heading" data-i18n="heroPreviewTitle">Instant Savings Preview</h2>
-                <span class="badge badge-primary" data-i18n="heroPreviewBadge">Ref Prices</span>
+      <!-- 1.6 Branded vs PMBJP Canonical Comparison Table -->
+      <div class="section">
+        <div class="container">
+          <div class="section-header" data-reveal="up">
+            <span class="eyebrow" data-i18n="compTag">Illustrative Comparison</span>
+            <h2 data-i18n="compTitle">Branded vs. Equivalent Salt Generic (Reference Comparison)</h2>
+            <p class="page-subtitle" data-i18n="compSub">Prices below are indicative reference figures only — verify exact pack size and MRP at a Jan Aushadhi Kendra.</p>
+          </div>
+          <div class="table-wrap roadmap-table-wrap" data-reveal="up" style="--reveal-delay:80ms">
+            <table class="data-table comp-table table-cards">
+              <thead>
+                <tr>
+                  <th data-i18n="thCategory">Category</th>
+                  <th data-i18n="thBrandedMed">Branded Medicine</th>
+                  <th data-i18n="thActiveSalt">Active Salt</th>
+                  <th data-i18n="thGenericOpt">Equivalent Generic</th>
+                  <th class="col-num" data-i18n="thBrandedRate">Branded MRP (₹)</th>
+                  <th class="col-num" data-i18n="thGenericRate">Ref Generic (₹)</th>
+                  <th class="col-num" data-i18n="thDirectSavings">Est. Difference</th>
+                </tr>
+              </thead>
+              <tbody id="landing-comparison-body"></tbody>
+            </table>
+          </div>
+          <p class="roadmap-footnote" data-i18n="compFootnote">Always ask a registered doctor or pharmacist before switching, starting, or stopping any medicine.</p>
+        </div>
+      </div>
+
+      <!-- 1.7 Editorial Pricing Cards (Honestly Labeled) -->
+      <div class="section section-muted">
+        <div class="container">
+          <div class="section-header section-header-center" data-reveal="up">
+            <span class="eyebrow" data-i18n="pricingTag">Planned Pricing</span>
+            <h2 data-i18n="pricingTitle">Proposed Family Plans — Billing Is Not Active</h2>
+            <p class="page-subtitle" data-i18n="pricingDesc">These figures represent planned future pricing for validation only. No payment or subscription is charged in this demo.</p>
+          </div>
+
+          <div class="pricing-grid roadmap-summary">
+            <article class="pricing-card" data-reveal="up" style="--reveal-delay:0ms">
+              <div class="pricing-head">
+                <h3 data-i18n="trialTitle">7-Day Trial</h3>
+                <span class="badge badge-demo" data-i18n="plannedBadge">Planned</span>
               </div>
-              <div id="landing-savings-preview-list" class="savings-preview-list"></div>
-              <div class="savings-preview-foot">
-                <span class="text-muted" data-i18n="heroPreviewNote">Verify exact pack size and live MRP at a Jan Aushadhi Kendra.</span>
-                <a href="#catalog" class="action-tile-cta" data-route="catalog">
-                  <span data-i18n="heroCtaSecondary">Browse 42 Medicines</span>
-                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              <div class="pricing-price-row">
+                <span class="pricing-price" data-i18n="trialPrice">₹0</span>
+                <span class="pricing-period" data-i18n="trialPeriod">/ 7 days</span>
+              </div>
+              <p class="text-muted" data-i18n="trialDesc">Explore demo features and medicine awareness tools with no card required.</p>
+              <ul class="pricing-features">
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="trialF1">Demo Rx scanner &amp; comparison</span></li>
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="trialF2">42-medicine reference catalog</span></li>
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="trialF3">Hindi/English AI awareness chat</span></li>
+              </ul>
+              <button type="button" class="btn btn-outline btn-pill btn-block" data-open-auth="register" data-i18n="btnStartTrial">Start Demo</button>
+            </article>
+
+            <article class="pricing-card" data-reveal="up" style="--reveal-delay:80ms">
+              <div class="pricing-head">
+                <h3 data-i18n="monthTitle">Family Monthly</h3>
+                <span class="badge badge-demo" data-i18n="monthBadge">Planned</span>
+              </div>
+              <div class="pricing-price-row">
+                <span class="pricing-price" data-i18n="monthPrice">₹49</span>
+                <span class="pricing-period" data-i18n="monthPeriod">/ month (planned)</span>
+              </div>
+              <p class="text-muted" data-i18n="monthDesc">Proposed monthly plan for families managing recurring prescriptions.</p>
+              <ul class="pricing-features">
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="monthF1">Prescription notes &amp; refill tracking (planned)</span></li>
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="monthF2">Bilingual audio readout support</span></li>
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="monthF3">Priority pharmacist review (future)</span></li>
+              </ul>
+              <button type="button" class="btn btn-outline btn-pill btn-block" data-open-auth="register" data-i18n="btnInterestMonthly">Planned Plan (Demo)</button>
+            </article>
+
+            <article class="pricing-card pricing-card-featured" data-reveal="scale" style="--reveal-delay:160ms">
+              <div class="pricing-head">
+                <h3 data-i18n="yearTitle">Annual Family Pass</h3>
+                <span class="badge badge-terracotta" data-i18n="yearBadge">Most Popular · Planned</span>
+              </div>
+              <div class="pricing-price-row">
+                <span class="pricing-price" data-i18n="yearPrice">₹399</span>
+                <span class="pricing-period" data-i18n="yearPeriod">/ year (planned)</span>
+              </div>
+              <p class="text-muted" data-i18n="yearDesc">Proposed annual plan covering multiple family members.</p>
+              <ul class="pricing-features">
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="yearF1">All planned monthly features</span></li>
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="yearF2">Caregiver coordination view (roadmap)</span></li>
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="yearF3">Approx. 32% lower than monthly plan</span></li>
+              </ul>
+              <button type="button" class="btn btn-primary btn-pill btn-block" data-open-auth="register" data-i18n="btnInterestYearly">Planned Plan (Demo)</button>
+            </article>
+          </div>
+          <p class="roadmap-footnote" data-i18n="pricingDisclaimer">Note: Demo only — no billing or payment gateway is active today. All prices are planned placeholders pending pilot validation.</p>
+        </div>
+      </div>
+
+      <!-- 1.8 Clinical Safety & 112 Banner -->
+      <div class="section">
+        <div class="container">
+          <div class="trust-banner" data-reveal="up">
+            <div class="about-card" data-reveal="left">
+              <h3 data-i18n="aboutSafetyTitle">Clinical Safety Principles</h3>
+              <ul>
+                <li data-i18n="aboutSafetyL1">This app never diagnoses diseases, interprets emergencies as routine issues, or prescribes treatment.</li>
+                <li data-i18n="aboutSafetyL2">Always consult a registered medical practitioner or licensed pharmacist before starting, stopping, or switching any medicine.</li>
+                <li data-i18n="aboutSafetyL3">Whenever handwriting or data is ambiguous, uncertainty is explicitly highlighted.</li>
+              </ul>
+            </div>
+            <div class="redflag-box" data-reveal="right">
+              <h3 data-i18n="aboutRedFlagTitle">Emergency Red-Flag Protocol (112)</h3>
+              <p data-i18n="aboutRedFlagMental">For mental health crisis or self-harm thoughts, call 112 or India’s free 24/7 Tele-MANAS helpline at 14416.</p>
+              <div class="cta-band-actions">
+                <a class="btn btn-danger btn-pill btn-sm" href="tel:112">
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-phone"/></svg>
+                  <span data-i18n="safetyStripCall">Call 112</span>
+                </a>
+                <a class="btn btn-outline btn-pill btn-sm" href="tel:14416">
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-heart-pulse"/></svg>
+                  <span data-i18n="footerTeleManas">Mental Health (Tele-MANAS): 14416</span>
                 </a>
               </div>
-            </aside>
-          </div>
-        </div>
-
-        <!-- Branded vs PMBJP Canonical Comparison Table -->
-        <div class="section section-muted">
-          <div class="container">
-            <div class="section-header" data-reveal="up">
-              <span class="eyebrow" data-i18n="compTag">Illustrative Comparison</span>
-              <h2 data-i18n="compTitle">Branded vs. Equivalent Salt Generic (Reference Comparison)</h2>
-              <p class="page-subtitle" data-i18n="compSub">Prices below are indicative reference figures only — verify exact pack size and MRP at a Jan Aushadhi Kendra.</p>
-            </div>
-            <div class="table-wrap roadmap-table-wrap" data-reveal="up" style="--reveal-delay:80ms">
-              <table class="data-table comp-table table-cards">
-                <thead>
-                  <tr>
-                    <th data-i18n="thCategory">Category</th>
-                    <th data-i18n="thBrandedMed">Branded Medicine</th>
-                    <th data-i18n="thActiveSalt">Active Salt</th>
-                    <th data-i18n="thGenericOpt">Equivalent Generic</th>
-                    <th class="col-num" data-i18n="thBrandedRate">Branded MRP (₹)</th>
-                    <th class="col-num" data-i18n="thGenericRate">Ref Generic (₹)</th>
-                    <th class="col-num" data-i18n="thDirectSavings">Est. Difference</th>
-                  </tr>
-                </thead>
-                <tbody id="landing-comparison-body"></tbody>
-              </table>
-            </div>
-            <p class="roadmap-footnote" data-i18n="compFootnote">Always ask a registered doctor or pharmacist before switching, starting, or stopping any medicine.</p>
-          </div>
-        </div>
-
-        <!-- Planned Pricing (Honestly Labeled) -->
-        <div class="section">
-          <div class="container">
-            <div class="section-header section-header-center" data-reveal="up">
-              <span class="eyebrow" data-i18n="pricingTag">Planned Pricing</span>
-              <h2 data-i18n="pricingTitle">Proposed Family Plans — Billing Is Not Active</h2>
-              <p class="page-subtitle" data-i18n="pricingDesc">These figures represent planned future pricing for validation only. No payment or subscription is charged in this demo.</p>
-            </div>
-
-            <div class="pricing-grid roadmap-summary">
-              <article class="pricing-card" data-reveal="up" style="--reveal-delay:0ms">
-                <div class="pricing-head">
-                  <h3 data-i18n="trialTitle">7-Day Trial</h3>
-                  <span class="badge badge-demo" data-i18n="plannedBadge">Planned</span>
-                </div>
-                <div class="pricing-price-row">
-                  <span class="pricing-price" data-i18n="trialPrice">₹0</span>
-                  <span class="pricing-period" data-i18n="trialPeriod">/ 7 days</span>
-                </div>
-                <p class="text-muted" data-i18n="trialDesc">Explore demo features and medicine awareness tools with no card required.</p>
-                <ul class="pricing-features">
-                  <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="trialF1">Demo Rx scanner &amp; comparison</span></li>
-                  <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="trialF2">42-medicine reference catalog</span></li>
-                  <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="trialF3">Hindi/English AI awareness chat</span></li>
-                </ul>
-                <button type="button" class="btn btn-outline btn-block" data-open-auth="register" data-i18n="btnStartTrial">Start Demo</button>
-              </article>
-
-              <article class="pricing-card" data-reveal="up" style="--reveal-delay:80ms">
-                <div class="pricing-head">
-                  <h3 data-i18n="monthTitle">Family Monthly</h3>
-                  <span class="badge badge-demo" data-i18n="monthBadge">Planned</span>
-                </div>
-                <div class="pricing-price-row">
-                  <span class="pricing-price" data-i18n="monthPrice">₹49</span>
-                  <span class="pricing-period" data-i18n="monthPeriod">/ month (planned)</span>
-                </div>
-                <p class="text-muted" data-i18n="monthDesc">Proposed monthly plan for families managing recurring prescriptions.</p>
-                <ul class="pricing-features">
-                  <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="monthF1">Prescription notes &amp; refill tracking (planned)</span></li>
-                  <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="monthF2">Bilingual audio readout support</span></li>
-                  <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="monthF3">Priority pharmacist review (future)</span></li>
-                </ul>
-                <button type="button" class="btn btn-outline btn-block" data-open-auth="register" data-i18n="btnInterestMonthly">Planned Plan (Demo)</button>
-              </article>
-
-              <article class="pricing-card pricing-card-featured" data-reveal="scale" style="--reveal-delay:160ms">
-                <div class="pricing-head">
-                  <h3 data-i18n="yearTitle">Annual Family Pass</h3>
-                  <span class="badge badge-primary" data-i18n="yearBadge">Most Popular · Planned</span>
-                </div>
-                <div class="pricing-price-row">
-                  <span class="pricing-price" data-i18n="yearPrice">₹399</span>
-                  <span class="pricing-period" data-i18n="yearPeriod">/ year (planned)</span>
-                </div>
-                <p class="text-muted" data-i18n="yearDesc">Proposed annual plan covering multiple family members.</p>
-                <ul class="pricing-features">
-                  <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="yearF1">All planned monthly features</span></li>
-                  <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="yearF2">Caregiver coordination view (roadmap)</span></li>
-                  <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="yearF3">Approx. 32% lower than monthly plan</span></li>
-                </ul>
-                <button type="button" class="btn btn-primary btn-block" data-open-auth="register" data-i18n="btnInterestYearly">Planned Plan (Demo)</button>
-              </article>
-            </div>
-            <p class="roadmap-footnote" data-i18n="pricingDisclaimer">Note: Demo only — no billing or payment gateway is active today. All prices are planned placeholders pending pilot validation.</p>
-          </div>
-        </div>
-
-        <!-- Trust / 112 Red-Flag Banner -->
-        <div class="section section-muted">
-          <div class="container">
-            <div class="trust-banner" data-reveal="up">
-              <div class="about-card" data-reveal="left">
-                <h3 data-i18n="aboutSafetyTitle">Clinical Safety Principles</h3>
-                <ul>
-                  <li data-i18n="aboutSafetyL1">This app never diagnoses diseases, interprets emergencies as routine issues, or prescribes treatment.</li>
-                  <li data-i18n="aboutSafetyL2">Always consult a registered medical practitioner or licensed pharmacist before starting, stopping, or switching any medicine.</li>
-                  <li data-i18n="aboutSafetyL3">Whenever handwriting or data is ambiguous, uncertainty is explicitly highlighted.</li>
-                </ul>
-              </div>
-              <div class="redflag-box" data-reveal="right">
-                <h3 data-i18n="aboutRedFlagTitle">Emergency Red-Flag Protocol (112)</h3>
-                <p data-i18n="aboutRedFlagMental">For mental health crisis or self-harm thoughts, call 112 or India’s free 24/7 Tele-MANAS helpline at 14416.</p>
-                <div>
-                  <a class="btn btn-danger btn-sm" href="tel:112">
-                    <svg class="icon icon-xs" aria-hidden="true"><use href="#i-phone"/></svg>
-                    <span data-i18n="safetyStripCall">Call 112</span>
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Bottom CTA Band -->
-        <div class="section">
-          <div class="container">
-            <div class="cta-band" data-reveal="scale">
-              <div>
-                <h2 data-i18n="landingCtaTitle">Ready to explore prescription clarity &amp; generic options?</h2>
-                <p data-i18n="landingCtaDesc">Try labeled demo samples or search the catalog with zero login. Always confirm changes with your doctor.</p>
-              </div>
-              <div class="cta-band-actions">
-                <a href="#scanner" class="btn btn-hero-primary btn-lg" data-route="scanner" data-i18n="landingCtaBtnScan">Open Scanner</a>
-                <a href="#catalog" class="btn btn-outline btn-lg" data-route="catalog" data-i18n="landingCtaBtnCatalog">Search Catalog</a>
-              </div>
+      <!-- 1.9 Editorial Closing CTA Band -->
+      <div class="section" style="padding-top: 0;">
+        <div class="container">
+          <div class="closing-cta" data-reveal="scale">
+            <div>
+              <h2 data-i18n="landingCtaTitle">Ready to explore prescription clarity &amp; generic options?</h2>
+              <p data-i18n="landingCtaDesc">Try labeled demo samples or search the catalog with zero login. Always confirm changes with your doctor.</p>
+            </div>
+            <div class="cta-band-actions">
+              <a href="#scanner" class="btn btn-hero-primary btn-lg" data-route="scanner" data-i18n="landingCtaBtnScan">Open Scanner</a>
+              <a href="#catalog" class="btn btn-outline btn-lg" data-route="catalog" data-i18n="landingCtaBtnCatalog">Search Catalog</a>
             </div>
           </div>
         </div>
@@ -424,76 +704,76 @@
         <div class="dashboard-header">
           <div class="dashboard-greeting">
             <div class="dashboard-title-row">
-              <h1 id="home-heading"><span data-i18n="dashWelcomePrefix">नमस्ते,</span> <span id="dashboard-user-name">अतिथि उपयोगकर्ता</span></h1>
-              <span id="dashboard-mode-badge" class="badge badge-demo" data-i18n="dashBadgeDemo">डेमो मोड</span>
+              <h1 id="home-heading"><span data-i18n="dashWelcomePrefix">Welcome,</span> <span id="dashboard-user-name">Guest User</span></h1>
+              <span id="dashboard-mode-badge" class="badge badge-demo" data-i18n="dashBadgeDemo">Demo Mode</span>
             </div>
-            <p class="page-subtitle" data-i18n="dashSubtitle">आरोग्यमित्र व्यक्तिगत दवा जागरूकता केंद्र — यह स्थानीय डेमो ब्राउज़र में चलता है।</p>
+            <p class="page-subtitle" data-i18n="dashSubtitle">ArogyaMitra medicine awareness hub — this demo runs locally in your browser.</p>
           </div>
           <div class="cta-band-actions">
-            <a href="#scanner" class="btn btn-primary" data-route="scanner">
+            <a href="#scanner" class="btn btn-primary btn-pill" data-route="scanner">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg>
-              <span data-i18n="dashBtnScan">पर्ची स्कैन करें</span>
+              <span data-i18n="dashBtnScan">Scan Prescription</span>
             </a>
-            <button type="button" class="btn btn-outline" data-open-chat>
+            <button type="button" class="btn btn-outline btn-pill" data-open-chat>
               <svg class="icon icon-sm" aria-hidden="true"><use href="#i-message-circle"/></svg>
-              <span data-i18n="dashBtnAi">AI सहायक से पूछें</span>
+              <span data-i18n="dashBtnAi">Ask AI Assistant</span>
             </button>
           </div>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card" data-reveal="up" style="--reveal-delay:0ms">
-            <span class="kpi-label" data-i18n="kpi1Label">संदर्भ दवा सूची</span>
+            <span class="kpi-label" data-i18n="kpi1Label">Reference Catalog</span>
             <span class="kpi-value num">42</span>
-            <span class="kpi-meta" data-i18n="kpi1Sub">42 आम दवाओं के साल्ट व पैक</span>
+            <span class="kpi-meta" data-i18n="kpi1Sub">42 common medicines with pack info</span>
           </div>
           <div class="kpi-card" data-reveal="up" style="--reveal-delay:60ms">
-            <span class="kpi-label" data-i18n="kpi2Label">डेमो पर्ची सैंपल</span>
+            <span class="kpi-label" data-i18n="kpi2Label">Demo Rx Samples</span>
             <span class="kpi-value num">4</span>
-            <span class="kpi-meta" data-i18n="kpi2Sub">त्वरित परीक्षण हेतु चिह्नित</span>
+            <span class="kpi-meta" data-i18n="kpi2Sub">Labeled for safe testing</span>
           </div>
           <div class="kpi-card" data-reveal="up" style="--reveal-delay:120ms">
-            <span class="kpi-label" data-i18n="kpi3Label">संदर्भ बचत सीमा*</span>
+            <span class="kpi-label" data-i18n="kpi3Label">Ref Savings Range*</span>
             <span class="kpi-value num">50–85%</span>
-            <span class="kpi-meta" data-i18n="kpi3Sub">केंद्र पर सटीक दर की पुष्टि करें</span>
+            <span class="kpi-meta" data-i18n="kpi3Sub">Verify exact price at Kendra</span>
           </div>
           <div class="kpi-card" data-reveal="up" style="--reveal-delay:180ms">
-            <span class="kpi-label" data-i18n="kpi4Label">सुरक्षा प्रोटोकॉल</span>
+            <span class="kpi-label" data-i18n="kpi4Label">Safety Guardrail</span>
             <span class="kpi-value num">112</span>
-            <span class="kpi-meta" data-i18n="kpi4Sub">आपातकाल में तुरंत 112 चेतावनी</span>
+            <span class="kpi-meta" data-i18n="kpi4Sub">Immediate 112 red-flag alerts</span>
           </div>
         </div>
 
         <div class="home-actions-grid roadmap-summary">
           <a href="#scanner" class="action-tile" data-route="scanner" data-reveal="up" style="--reveal-delay:0ms">
             <span class="action-tile-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-scan"/></svg></span>
-            <span class="action-tile-title" data-i18n="dashTile1Title">पर्ची स्कैनर</span>
-            <span class="action-tile-desc" data-i18n="dashTile1Desc">फ़ोटो अपलोड करें या 4 उदाहरण सैंपल आज़माएं</span>
-            <span class="action-tile-cta"><span data-i18n="dashTile1Cta">स्कैनर खोलें</span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+            <span class="action-tile-title" data-i18n="dashTile1Title">Rx Scanner</span>
+            <span class="action-tile-desc" data-i18n="dashTile1Desc">Upload an image or test 4 labeled demo samples</span>
+            <span class="action-tile-cta"><span data-i18n="dashTile1Cta">Open Scanner</span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
           </a>
           <a href="#catalog" class="action-tile" data-route="catalog" data-reveal="up" style="--reveal-delay:80ms">
             <span class="action-tile-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-pill"/></svg></span>
-            <span class="action-tile-title" data-i18n="dashTile2Title">दवा सूची (42)</span>
-            <span class="action-tile-desc" data-i18n="dashTile2Desc">नाम, साल्ट या श्रेणी से जेनेरिक विकल्प खोजें</span>
-            <span class="action-tile-cta"><span data-i18n="dashTile2Cta">सूची देखें</span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+            <span class="action-tile-title" data-i18n="dashTile2Title">Medicine Catalog (42)</span>
+            <span class="action-tile-desc" data-i18n="dashTile2Desc">Search by brand, salt, or therapeutic category</span>
+            <span class="action-tile-cta"><span data-i18n="dashTile2Cta">View Catalog</span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
           </a>
           <a href="#pharmacist" class="action-tile" data-route="pharmacist" data-reveal="up" style="--reveal-delay:160ms">
             <span class="action-tile-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-clipboard-check"/></svg></span>
-            <span class="action-tile-title" data-i18n="dashTile3Title">फार्मासिस्ट डेस्क</span>
-            <span class="action-tile-desc" data-i18n="dashTile3Desc">कम स्पष्ट दवाओं की मानवीय जांच का डेमो प्रवाह</span>
-            <span class="action-tile-cta"><span data-i18n="dashTile3Cta">डेस्क खोलें</span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+            <span class="action-tile-title" data-i18n="dashTile3Title">Pharmacist Desk</span>
+            <span class="action-tile-desc" data-i18n="dashTile3Desc">Demo workflow for verifying low-confidence items</span>
+            <span class="action-tile-cta"><span data-i18n="dashTile3Cta">Open Desk</span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
           </a>
           <a href="#work" class="action-tile" data-route="work" data-reveal="up" style="--reveal-delay:240ms">
             <span class="action-tile-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-workflow"/></svg></span>
-            <span class="action-tile-title" data-i18n="dashTile4Title">कार्यप्रणाली व रोडमैप</span>
-            <span class="action-tile-desc" data-i18n="dashTile4Desc">4-चरणीय प्रक्रिया और पारदर्शी विकास योजना</span>
-            <span class="action-tile-cta"><span data-i18n="dashTile4Cta">विवरण देखें</span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+            <span class="action-tile-title" data-i18n="dashTile4Title">Pipeline &amp; Roadmap</span>
+            <span class="action-tile-desc" data-i18n="dashTile4Desc">4-step workflow and illustrative scaling milestones</span>
+            <span class="action-tile-cta"><span data-i18n="dashTile4Cta">See Details</span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
           </a>
         </div>
 
         <div class="disclaimer-bar" role="note">
           <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
-          <span data-i18n="dashSafetyNotice">यह डैशबोर्ड केवल शैक्षणिक एवं सूचनात्मक डेमो डेटा दिखाता है। लाइव मेडिकल रिकॉर्ड या डॉक्टर प्रिस्क्रिप्शन सेवा उपलब्ध नहीं है।</span>
+          <span data-i18n="dashSafetyNotice">This dashboard displays illustrative demo data only. No live patient records or medical prescribing services are connected.</span>
         </div>
       </div>
     </section>
@@ -503,32 +783,32 @@
       <div class="container">
         <div class="page-header no-print">
           <div class="page-header-copy">
-            <span class="eyebrow" data-i18n="scanTag">AI पर्ची सहायक</span>
-            <h1 id="scanner-heading" data-i18n="scanTitle">डॉक्टर की पर्ची अपलोड करें या डेमो सैंपल चुनें</h1>
-            <p class="page-subtitle" data-i18n="scanSub">लाइव स्कैन के लिए सर्वर पर GEMINI_API_KEY सेट होना आवश्यक है। बिना API कुंजी के कोई नकली OCR परिणाम नहीं बनाया जाता।</p>
+            <span class="eyebrow" data-i18n="scanTag">AI Prescription Helper</span>
+            <h1 id="scanner-heading" data-i18n="scanTitle">Upload a Prescription Photo or Select a Demo Sample</h1>
+            <p class="page-subtitle" data-i18n="scanSub">Live image scanning requires GEMINI_API_KEY on the server. When unconfigured, no fake OCR output is ever fabricated.</p>
           </div>
-          <span id="scanner-mode-badge" class="badge badge-demo" data-i18n="scanModeDemo">डेमो सैंपल मोड (ऑफ़लाइन)</span>
+          <span id="scanner-mode-badge" class="badge badge-demo" data-i18n="scanModeDemo">Demo Sample Mode (Offline)</span>
         </div>
 
         <div class="scanner-layout no-print">
           <!-- Left: Samples + Dropzone -->
           <div class="card" data-reveal="left">
             <div class="card-header">
-              <h2 data-i18n="samplePrompter">उदाहरण डेमो पर्चियां (तुरंत देखने के लिए चुनें):</h2>
+              <h2 data-i18n="samplePrompter">Illustrative demo prescriptions (tap to preview):</h2>
             </div>
             <div class="card-body">
               <div id="scanner-sample-grid" class="sample-grid"></div>
               <hr class="divider">
               <div id="scan-dropzone" class="dropzone" role="button" tabindex="0" aria-controls="rx-file-input">
                 <span class="dropzone-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-upload"/></svg></span>
-                <strong data-i18n="dropzoneTitle">पर्ची की स्पष्ट तस्वीर चुनें या यहाँ छोड़ें</strong>
-                <span data-i18n="dropzoneSub">केवल JPEG, PNG या WebP फ़ाइल (अधिकतम 4 MB)</span>
-                <span class="btn btn-secondary btn-sm" data-i18n="dropzoneBtn">फ़ाइल चुनें</span>
+                <strong data-i18n="dropzoneTitle">Drop or choose a clear prescription image</strong>
+                <span data-i18n="dropzoneSub">JPEG, PNG, or WebP only (max 4 MB)</span>
+                <span class="btn btn-secondary btn-pill btn-sm" data-i18n="dropzoneBtn">Choose File</span>
                 <input type="file" id="rx-file-input" class="sr-only" accept="image/jpeg,image/png,image/webp">
               </div>
               <p class="form-hint">
                 <svg class="icon icon-xs" aria-hidden="true"><use href="#i-camera"/></svg>
-                <span data-i18n="dropzoneCameraHint">अच्छी रोशनी में सीधी तस्वीर लें ताकि दवा का नाम और मात्रा स्पष्ट दिखे।</span>
+                <span data-i18n="dropzoneCameraHint">Capture in good daylight, flat and focused, so drug names and strengths are legible.</span>
               </p>
             </div>
           </div>
@@ -536,30 +816,30 @@
           <!-- Right: Preview + Actions -->
           <div class="card scan-preview-card" data-reveal="right">
             <div class="card-header">
-              <h2 data-i18n="previewTitle">पर्ची पूर्वावलोकन</h2>
-              <span id="scan-preview-badge" class="badge badge-neutral" data-i18n="previewStatusReady">तैयार</span>
+              <h2 data-i18n="previewTitle">Prescription Preview</h2>
+              <span id="scan-preview-badge" class="badge badge-neutral" data-i18n="previewStatusReady">Ready</span>
             </div>
             <div class="card-body">
               <div class="scan-preview-frame">
                 <img id="scan-preview-img" class="scan-preview-img hidden" alt="Prescription preview">
-                <p id="scan-preview-empty" class="text-muted" data-i18n="previewPlaceholder">कोई तस्वीर नहीं चुनी गई — ऊपर से फ़ाइल चुनें या डेमो सैंपल लोड करें।</p>
+                <p id="scan-preview-empty" class="text-muted" data-i18n="previewPlaceholder">No image selected — upload a photo or pick a demo sample above.</p>
               </div>
               <div id="scan-status-box" class="scan-status" aria-live="polite">
                 <span id="scan-spinner" class="spinner spinner-sm hidden" aria-hidden="true"></span>
-                <span id="scan-status-text" data-i18n="previewStatusReady">तैयार</span>
+                <span id="scan-status-text" data-i18n="previewStatusReady">Ready</span>
               </div>
               <div class="cta-band-actions">
-                <button type="button" id="btn-start-scan" class="btn btn-primary">
+                <button type="button" id="btn-start-scan" class="btn btn-primary btn-pill">
                   <svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg>
-                  <span data-i18n="btnStartScan">पर्ची का विश्लेषण करें</span>
+                  <span data-i18n="btnStartScan">Analyze Prescription</span>
                 </button>
-                <button type="button" id="btn-show-sample-result" class="btn btn-secondary">
+                <button type="button" id="btn-show-sample-result" class="btn btn-secondary btn-pill">
                   <svg class="icon icon-sm" aria-hidden="true"><use href="#i-file-text"/></svg>
-                  <span data-i18n="btnShowSampleResult">डेमो परिणाम देखें</span>
+                  <span data-i18n="btnShowSampleResult">View Demo Output</span>
                 </button>
-                <button type="button" id="btn-reset-scan" class="btn btn-outline">
+                <button type="button" id="btn-reset-scan" class="btn btn-outline btn-pill">
                   <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg>
-                  <span data-i18n="btnResetScan">रीसेट</span>
+                  <span data-i18n="btnResetScan">Reset</span>
                 </button>
               </div>
             </div>
@@ -570,25 +850,25 @@
         <div id="scan-unconfigured-alert" class="alert alert-warn roadmap-table-wrap hidden no-print" role="alert">
           <svg class="icon icon-md" aria-hidden="true"><use href="#i-alert"/></svg>
           <div class="alert-content">
-            <strong class="alert-title" data-i18n="scanUnconfiguredTitle">लाइव पर्ची स्कैन अभी कॉन्फ़िगर नहीं है</strong>
-            <span id="scan-unconfigured-msg" data-i18n="scanUnconfiguredBody">इस सर्वर पर GEMINI_API_KEY उपलब्ध नहीं होने के कारण अपलोड की गई फ़ोटो का वास्तविक AI पठन नहीं किया गया। गलत जानकारी से बचने के लिए हम नकली OCR परिणाम नहीं दिखाते। आप नीचे दिए गए लेबलयुक्त डेमो सैंपल देख सकते हैं या पंजीकृत फार्मासिस्ट से सलाह ले सकते हैं।</span>
+            <strong class="alert-title" data-i18n="scanUnconfiguredTitle">Live Prescription Scanning Is Not Configured</strong>
+            <span id="scan-unconfigured-msg" data-i18n="scanUnconfiguredBody">Because GEMINI_API_KEY is not set on this server, your uploaded photo was not processed by AI. To protect safety, we never generate fake OCR prescriptions or made-up confidence scores. You can inspect the labeled demo samples or consult a registered pharmacist.</span>
           </div>
         </div>
 
         <!-- Scan Results Section -->
         <div id="scan-results-section" class="hidden">
           <div class="print-only">
-            <h2 data-i18n="printSlipTitle">आरोग्यमित्र एआई — संदर्भ जेनेरिक तुलना स्लिप</h2>
+            <h2 data-i18n="printSlipTitle">ArogyaMitra AI — Reference Generic Comparison Slip</h2>
             <p id="print-slip-meta"></p>
-            <p data-i18n="printSlipDisclaimer">यह डॉक्टर का नुस्खा नहीं है। दवा देने से पहले मूल पर्ची व MRP की पुष्टि पंजीकृत फार्मासिस्ट से कराएं।</p>
+            <p data-i18n="printSlipDisclaimer">This is NOT a doctor prescription. Verify the original prescription and MRP with a licensed pharmacist.</p>
           </div>
 
           <div class="page-header">
             <div class="page-header-copy">
-              <h2 data-i18n="scanResultsTitle">पर्ची विश्लेषण सारांश</h2>
+              <h2 data-i18n="scanResultsTitle">Prescription Summary</h2>
               <p id="scan-results-meta" class="page-subtitle"></p>
             </div>
-            <span id="scan-results-mode-badge" class="badge badge-demo" data-i18n="demoSamplePill">डेमो सैंपल</span>
+            <span id="scan-results-mode-badge" class="badge badge-demo" data-i18n="demoSamplePill">Demo Sample</span>
           </div>
 
           <div id="scan-results-warning" class="demo-banner roadmap-table-wrap">
@@ -598,44 +878,44 @@
 
           <div id="scan-savings-bar" class="savings-summary-bar">
             <div>
-              <div class="savings-stat-label" data-i18n="receiptMarket">ब्रांडेड संदर्भ कुल:</div>
+              <div class="savings-stat-label" data-i18n="receiptMarket">Branded Reference Total:</div>
               <div id="scan-total-mrp" class="savings-stat-value num">₹0.00</div>
             </div>
             <div>
-              <div class="savings-stat-label" data-i18n="receiptGeneric">जेनेरिक संदर्भ कुल:</div>
+              <div class="savings-stat-label" data-i18n="receiptGeneric">Generic Reference Total:</div>
               <div id="scan-total-generic" class="savings-stat-value num">₹0.00</div>
             </div>
             <div>
-              <div class="savings-stat-label" data-i18n="receiptNet">अनुमानित मूल्य अंतर:</div>
+              <div class="savings-stat-label" data-i18n="receiptNet">Estimated Price Difference:</div>
               <div id="scan-total-savings" class="savings-stat-value num">₹0.00</div>
             </div>
             <div>
-              <div class="savings-stat-label" data-i18n="receiptPctLabel">कुल अनुमानित अंतर</div>
+              <div class="savings-stat-label" data-i18n="receiptPctLabel">Total Est. Difference</div>
               <div id="scan-total-pct" class="savings-stat-value num">0%</div>
             </div>
           </div>
 
           <div id="scan-partial-price-note" class="alert alert-info roadmap-table-wrap hidden">
             <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
-            <span data-i18n="receiptEmptyNote">इस लाइव स्कैन में कुछ दवाओं के सटीक संदर्भ मूल्य सूची में उपलब्ध नहीं हैं — कृपया जन औषधि केंद्र पर MRP की पुष्टि करें।</span>
+            <span data-i18n="receiptEmptyNote">Some extracted items do not have an exact catalog reference price — please verify MRP at a Jan Aushadhi Kendra.</span>
           </div>
 
           <div class="scanner-results-actions no-print">
-            <button type="button" id="btn-voice-play" class="btn btn-secondary">
+            <button type="button" id="btn-voice-play" class="btn btn-secondary btn-pill">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#i-volume"/></svg>
-              <span data-i18n="btnVoiceGuide">ऑडियो सुनें</span>
+              <span data-i18n="btnVoiceGuide">Listen Audio</span>
             </button>
-            <button type="button" id="btn-voice-stop" class="btn btn-outline hidden">
+            <button type="button" id="btn-voice-stop" class="btn btn-outline btn-pill hidden">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#i-square"/></svg>
-              <span data-i18n="btnStopVoice">रोकें</span>
+              <span data-i18n="btnStopVoice">Stop</span>
             </button>
-            <button type="button" id="btn-whatsapp-share" class="btn btn-whatsapp">
+            <button type="button" id="btn-whatsapp-share" class="btn btn-whatsapp btn-pill">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#i-share"/></svg>
-              <span data-i18n="btnWhatsApp">WhatsApp शेयर</span>
+              <span data-i18n="btnWhatsApp">Share WhatsApp</span>
             </button>
-            <button type="button" id="btn-print-slip" class="btn btn-outline">
+            <button type="button" id="btn-print-slip" class="btn btn-outline btn-pill">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"/></svg>
-              <span data-i18n="btnPrintSlip">प्रिंट स्लिप</span>
+              <span data-i18n="btnPrintSlip">Print Slip</span>
             </button>
           </div>
 
@@ -643,15 +923,15 @@
             <table class="data-table table-cards">
               <thead>
                 <tr>
-                  <th data-i18n="thResBrand">लिखी गई ब्रांडेड दवा</th>
-                  <th data-i18n="thResSalt">सक्रिय साल्ट</th>
-                  <th data-i18n="thResGeneric">समान जेनेरिक विकल्प</th>
-                  <th data-i18n="thResPack">पैक साइज</th>
-                  <th class="col-num" data-i18n="thResMrp">ब्रांडेड MRP (₹)</th>
-                  <th class="col-num" data-i18n="thResJan">संदर्भ जेनेरिक (₹)</th>
-                  <th class="col-num" data-i18n="thResSavings">अंतर (%)</th>
-                  <th data-i18n="thResConfidence">स्पष्टता</th>
-                  <th data-i18n="thResDosage">खुराक / टिप्पणी</th>
+                  <th data-i18n="thResBrand">Prescribed Brand</th>
+                  <th data-i18n="thResSalt">Active Salt</th>
+                  <th data-i18n="thResGeneric">Equivalent Generic</th>
+                  <th data-i18n="thResPack">Pack Size</th>
+                  <th class="col-num" data-i18n="thResMrp">Branded MRP (₹)</th>
+                  <th class="col-num" data-i18n="thResJan">Ref Generic (₹)</th>
+                  <th class="col-num" data-i18n="thResSavings">Diff (%)</th>
+                  <th data-i18n="thResConfidence">Clarity</th>
+                  <th data-i18n="thResDosage">Dosage / Note</th>
                 </tr>
               </thead>
               <tbody id="scan-results-body"></tbody>
@@ -661,7 +941,7 @@
 
         <div class="disclaimer-bar sticky-disclaimer" role="note">
           <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>
-          <span data-i18n="scannerDisclaimer">चिकित्सा अस्वीकरण: यह टूल केवल सूचनात्मक सहायता के लिए है। किसी भी ब्रांडेड दवा को जेनेरिक से बदलने, शुरू करने या बंद करने से पहले अपने डॉक्टर या फार्मासिस्ट से परामर्श अवश्य करें।</span>
+          <span data-i18n="scannerDisclaimer">Medical Disclaimer: Informational tool only. Always ask your doctor or pharmacist before switching, starting, or stopping any medication.</span>
         </div>
       </div>
     </section>
@@ -671,28 +951,28 @@
       <div class="container">
         <div class="page-header">
           <div class="page-header-copy">
-            <span class="eyebrow" data-i18n="pharmaTag">फार्मासिस्ट समीक्षा (डेमो)</span>
-            <h1 id="pharma-heading" data-i18n="pharmaTitle">Human-in-the-Loop क्लिनिकल जांच डेस्क</h1>
-            <p class="page-subtitle" data-i18n="pharmaSub">कम स्पष्ट दवाओं की अलग पहचान और अनचेक्ड सुरक्षा चेकलिस्ट का इंटरैक्टिव डेमो। इसमें कोई वास्तविक रोगी डेटा नहीं है।</p>
+            <span class="eyebrow" data-i18n="pharmaTag">Pharmacist Review (Demo)</span>
+            <h1 id="pharma-heading" data-i18n="pharmaTitle">Human-in-the-Loop Clinical Verification Desk</h1>
+            <p class="page-subtitle" data-i18n="pharmaSub">Interactive demo showing low-confidence highlights and an unchecked verification checklist. Contains fictional demo cases only.</p>
           </div>
-          <span class="badge badge-demo" data-i18n="pharmaDemoBadge">डेमो कतार</span>
+          <span class="badge badge-demo" data-i18n="pharmaDemoBadge">Demo Queue</span>
         </div>
 
         <div class="kpi-grid pharmacist-kpis">
           <div class="kpi-card">
-            <span class="kpi-label" data-i18n="pharmaStatPending">समीक्षा लंबित</span>
+            <span class="kpi-label" data-i18n="pharmaStatPending">Pending Review</span>
             <span id="pharma-kpi-pending" class="kpi-value num">0</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label" data-i18n="pharmaStatApproved">सत्र में अनुमोदित</span>
+            <span class="kpi-label" data-i18n="pharmaStatApproved">Approved (Session)</span>
             <span id="pharma-kpi-approved" class="kpi-value num">0</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label" data-i18n="pharmaStatFlagged">पुनः जांच हेतु चिह्नित</span>
+            <span class="kpi-label" data-i18n="pharmaStatFlagged">Flagged for Clarification</span>
             <span id="pharma-kpi-flagged" class="kpi-value num">0</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label" data-i18n="pharmaCaseListTitle">डेमो केस चुनें</span>
+            <span class="kpi-label" data-i18n="pharmaCaseListTitle">Select Demo Case</span>
             <span id="pharma-kpi-total" class="kpi-value num">2</span>
           </div>
         </div>
@@ -705,20 +985,20 @@
             <div class="rx-viewer-toolbar">
               <div>
                 <strong id="pharma-viewer-title">RX-DEMO-101</strong>
-                <span id="pharma-case-status-badge" class="badge badge-warn">लंबित</span>
+                <span id="pharma-case-status-badge" class="badge badge-warn">Pending</span>
               </div>
               <div class="rx-viewer-controls">
-                <button type="button" id="btn-rx-zoom-out" class="btn btn-outline btn-sm" data-i18n-aria="btnZoomOut" aria-label="ज़ूम -">
+                <button type="button" id="btn-rx-zoom-out" class="btn btn-outline btn-sm" data-i18n-aria="btnZoomOut" aria-label="Zoom -">
                   <svg class="icon icon-xs" aria-hidden="true"><use href="#i-zoom-out"/></svg>
                 </button>
                 <span id="pharma-zoom-readout" class="badge badge-neutral num">100%</span>
-                <button type="button" id="btn-rx-zoom-in" class="btn btn-outline btn-sm" data-i18n-aria="btnZoomIn" aria-label="ज़ूम +">
+                <button type="button" id="btn-rx-zoom-in" class="btn btn-outline btn-sm" data-i18n-aria="btnZoomIn" aria-label="Zoom +">
                   <svg class="icon icon-xs" aria-hidden="true"><use href="#i-zoom-in"/></svg>
                 </button>
-                <button type="button" id="btn-rx-rotate" class="btn btn-outline btn-sm" data-i18n-aria="btnRotate" aria-label="घुमाएं">
+                <button type="button" id="btn-rx-rotate" class="btn btn-outline btn-sm" data-i18n-aria="btnRotate" aria-label="Rotate">
                   <svg class="icon icon-xs" aria-hidden="true"><use href="#i-rotate-cw"/></svg>
                 </button>
-                <button type="button" id="btn-rx-reset-view" class="btn btn-outline btn-sm" data-i18n-aria="btnResetScan" aria-label="रीसेट">
+                <button type="button" id="btn-rx-reset-view" class="btn btn-outline btn-sm" data-i18n-aria="btnResetScan" aria-label="Reset">
                   <svg class="icon icon-xs" aria-hidden="true"><use href="#i-refresh"/></svg>
                 </button>
               </div>
@@ -737,44 +1017,44 @@
               <div class="alert alert-info">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
                 <div class="alert-content">
-                  <strong class="alert-title" data-i18n="pharmaAllergyTitle">रोगी आयु व एलर्जी चेतावनी</strong>
+                  <strong class="alert-title" data-i18n="pharmaAllergyTitle">Patient Age &amp; Allergy Check</strong>
                   <span id="pharma-allergy-note"></span>
                 </div>
               </div>
 
               <div id="pharma-lowconf-banner" class="alert alert-warn hidden">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>
-                <span data-i18n="pharmaLowConfBanner">चेतावनी: कम स्पष्ट (Low Confidence) प्रविष्टि शामिल है — मूल पर्ची से मिलान बिना अनुमोदन न करें।</span>
+                <span data-i18n="pharmaLowConfBanner">Caution: Contains a Low Confidence item — verify directly against the original Rx image before approving.</span>
               </div>
 
-              <h3 data-i18n="pharmaItemsTitle">मिलान की गई दवाएं</h3>
+              <h3 data-i18n="pharmaItemsTitle">Matched Line Items</h3>
               <div id="pharma-med-list" class="rx-med-list"></div>
 
               <hr class="divider">
 
-              <h3 data-i18n="pharmaChecklistTitle">सक्रिय सुरक्षा चेकलिस्ट (सभी बिंदु स्वयं सत्यापित करें):</h3>
+              <h3 data-i18n="pharmaChecklistTitle">Active Verification Checklist (check each item manually):</h3>
               <div id="pharma-checklist" class="checklist-list"></div>
-              <p id="pharma-checklist-hint" class="form-hint" data-i18n="pharmaChecklistHint">अनुमोदित करने से पहले कृपया सभी चेकलिस्ट बिंदुओं की पुष्टि करें।</p>
+              <p id="pharma-checklist-hint" class="form-hint" data-i18n="pharmaChecklistHint">Confirm every checklist item before approving this demo case.</p>
 
               <div class="form-group">
-                <label for="pharma-notes" class="form-label" data-i18n="pharmaNotesLabel">फार्मासिस्ट टिप्पणी (वैकल्पिक)</label>
-                <textarea id="pharma-notes" class="form-textarea" data-i18n-placeholder="pharmaNotesPlaceholder" placeholder="स्पष्टीकरण या एलर्जी संबंधी नोट लिखें..."></textarea>
+                <label for="pharma-notes" class="form-label" data-i18n="pharmaNotesLabel">Pharmacist Note (Optional)</label>
+                <textarea id="pharma-notes" class="form-textarea" data-i18n-placeholder="pharmaNotesPlaceholder" placeholder="Add allergy note or clarification reason..."></textarea>
               </div>
 
               <div class="desk-actions">
-                <button type="button" id="btn-pharma-approve" class="btn btn-primary" aria-describedby="pharma-checklist-hint" disabled>
+                <button type="button" id="btn-pharma-approve" class="btn btn-primary btn-pill" aria-describedby="pharma-checklist-hint" disabled>
                   <svg class="icon icon-sm" aria-hidden="true"><use href="#i-check-circle"/></svg>
-                  <span data-i18n="btnApproveRx">केस अनुमोदित करें (डेमो)</span>
+                  <span data-i18n="btnApproveRx">Approve Case (Demo)</span>
                 </button>
-                <button type="button" id="btn-pharma-flag" class="btn btn-danger">
+                <button type="button" id="btn-pharma-flag" class="btn btn-danger btn-pill">
                   <svg class="icon icon-sm" aria-hidden="true"><use href="#i-flag"/></svg>
-                  <span data-i18n="btnFlagRx">स्पष्टीकरण हेतु चिह्नित करें</span>
+                  <span data-i18n="btnFlagRx">Flag for Clarification</span>
                 </button>
-                <button type="button" id="btn-pharma-clearer" class="btn btn-outline">
+                <button type="button" id="btn-pharma-clearer" class="btn btn-outline btn-pill">
                   <svg class="icon icon-sm" aria-hidden="true"><use href="#i-camera"/></svg>
-                  <span data-i18n="btnClearerPhoto">स्पष्ट फ़ोटो मांगें</span>
+                  <span data-i18n="btnClearerPhoto">Request Clearer Photo</span>
                 </button>
-                <button type="button" id="btn-pharma-reset" class="btn btn-ghost" data-i18n="pharmaResetCase">स्थिति रीसेट करें</button>
+                <button type="button" id="btn-pharma-reset" class="btn btn-ghost btn-pill" data-i18n="pharmaResetCase">Reset Case</button>
               </div>
             </div>
           </div>
@@ -782,7 +1062,7 @@
 
         <div class="disclaimer-bar" role="note">
           <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>
-          <span data-i18n="pharmaDisclaimer">यह फार्मासिस्ट डेस्क केवल वर्कफ़्लो प्रदर्शन (डेमो) के लिए है; वास्तविक डिस्पेंसिंग केवल पंजीकृत फार्मासिस्ट द्वारा मूल पर्ची के आधार पर ही होनी चाहिए।</span>
+          <span data-i18n="pharmaDisclaimer">This desk demonstrates workflow only. Real-world dispensing requires a licensed pharmacist verifying the original valid prescription.</span>
         </div>
       </div>
     </section>
@@ -792,21 +1072,21 @@
       <div class="container">
         <div class="page-header">
           <div class="page-header-copy">
-            <span class="eyebrow" data-i18n="catTag">जेनेरिक दवा संदर्भ सूची</span>
-            <h1 id="catalog-heading" data-i18n="catTitle">42 आम दवाओं के सक्रिय साल्ट और संदर्भ मूल्य</h1>
-            <p class="page-subtitle" data-i18n="catSub">समान साल्ट, सटीक पैक साइज और संदर्भ मूल्य देखें — किसी भी दवा में बदलाव से पहले डॉक्टर या फार्मासिस्ट से सलाह लें।</p>
+            <span class="eyebrow" data-i18n="catTag">Generic Reference Catalog</span>
+            <h1 id="catalog-heading" data-i18n="catTitle">42 Common Medicines — Active Salts &amp; Reference Prices</h1>
+            <p class="page-subtitle" data-i18n="catSub">Browse accurate pack sizes and indicative comparisons. Always consult your doctor or pharmacist before switching brands.</p>
           </div>
         </div>
 
         <div class="catalog-toolbar">
           <div class="input-group catalog-search">
             <svg class="icon icon-sm input-group-icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <label for="catalog-search-input" class="sr-only" data-i18n="catSearchPlaceholder">खोजें</label>
-            <input type="search" id="catalog-search-input" class="form-input" data-i18n-placeholder="catSearchPlaceholder" placeholder="ब्रांड, सक्रिय साल्ट या उपयोग खोजें...">
+            <label for="catalog-search-input" class="sr-only" data-i18n="catSearchPlaceholder">Search medicines</label>
+            <input type="search" id="catalog-search-input" class="form-input" data-i18n-placeholder="catSearchPlaceholder" placeholder="Search brand, active salt, or condition (e.g., Paracetamol, Amoxicillin, BP)...">
           </div>
           <div class="cta-band-actions">
-            <span id="catalog-count" class="catalog-count">42 <span data-i18n="catCountLabel">दवाएं मिलीं</span></span>
-            <button type="button" id="btn-reset-catalog" class="btn btn-outline btn-sm" data-i18n="btnResetSearch">फ़िल्टर हटाएं</button>
+            <span id="catalog-count" class="catalog-count">42 <span data-i18n="catCountLabel">medicines shown</span></span>
+            <button type="button" id="btn-reset-catalog" class="btn btn-outline btn-pill btn-sm" data-i18n="btnResetSearch">Clear Filters</button>
           </div>
         </div>
 
@@ -816,13 +1096,13 @@
           <table class="data-table table-cards catalog-table">
             <thead>
               <tr>
-                <th data-i18n="thMedBrand">प्रचलित ब्रांड</th>
-                <th data-i18n="thGenericName">समान जेनेरिक नाम</th>
-                <th data-i18n="thCatCol">श्रेणी</th>
-                <th data-i18n="thPackSize">पैक साइज</th>
-                <th class="col-num" data-i18n="thBrandedMrp">ब्रांडेड MRP (₹)</th>
-                <th class="col-num" data-i18n="thJanPrice">संदर्भ जेनेरिक (₹)</th>
-                <th class="col-num" data-i18n="thSavingsCol">अंतर (%)</th>
+                <th data-i18n="thMedBrand">Common Brand</th>
+                <th data-i18n="thGenericName">Generic Equivalent</th>
+                <th data-i18n="thCatCol">Category</th>
+                <th data-i18n="thPackSize">Pack Size</th>
+                <th class="col-num" data-i18n="thBrandedMrp">Branded MRP (₹)</th>
+                <th class="col-num" data-i18n="thJanPrice">Ref Generic (₹)</th>
+                <th class="col-num" data-i18n="thSavingsCol">Diff (%)</th>
               </tr>
             </thead>
             <tbody id="catalog-table-body"></tbody>
@@ -831,12 +1111,12 @@
 
         <div id="catalog-empty" class="empty-state roadmap-table-wrap hidden">
           <span class="empty-state-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-search"/></svg></span>
-          <p class="empty-state-title" data-i18n="catEmptyTitle">कोई दवा नहीं मिली</p>
-          <p class="empty-state-text" data-i18n="catEmptyDesc">कृपया अन्य नाम या सक्रिय साल्ट से खोजें, अथवा श्रेणी फ़िल्टर रीसेट करें।</p>
-          <button type="button" id="btn-reset-catalog-empty" class="btn btn-primary btn-sm" data-i18n="btnResetSearch">फ़िल्टर हटाएं</button>
+          <p class="empty-state-title" data-i18n="catEmptyTitle">No matching medicines found</p>
+          <p class="empty-state-text" data-i18n="catEmptyDesc">Try a different brand name, chemical salt, or clear the category filter.</p>
+          <button type="button" id="btn-reset-catalog-empty" class="btn btn-primary btn-pill btn-sm" data-i18n="btnResetSearch">Clear Filters</button>
         </div>
 
-        <p class="roadmap-footnote" data-i18n="catPriceFootnote">सूचना: ये संदर्भ मूल्य उदाहरणार्थ हैं, आधिकारिक लाइव PMBI दर सूची नहीं। सटीक कीमत, पैक और स्टॉक अपने निकटतम जन औषधि केंद्र या janaushadhi.gov.in पर जांचें।</p>
+        <p class="roadmap-footnote" data-i18n="catPriceFootnote">Notice: Reference prices are indicative only, not live official PMBI quotes. Verify exact MRP, pack count, and stock at a Jan Aushadhi Kendra or janaushadhi.gov.in.</p>
       </div>
     </section>
 
@@ -845,9 +1125,9 @@
       <div class="container">
         <div class="page-header">
           <div class="page-header-copy">
-            <span class="eyebrow" data-i18n="workTag">कार्यप्रणाली</span>
-            <h1 id="work-heading" data-i18n="workTitle">4-चरणीय सुरक्षित सूचना पाइपलाइन</h1>
-            <p class="page-subtitle" data-i18n="workSub">तस्वीर अपलोड करने से लेकर डॉक्टर/फार्मासिस्ट से पुष्टि तक की स्पष्ट प्रक्रिया।</p>
+            <span class="eyebrow" data-i18n="workTag">How It Works</span>
+            <h1 id="work-heading" data-i18n="workTitle">4-Step Safe Information Pipeline</h1>
+            <p class="page-subtitle" data-i18n="workSub">From image validation to human pharmacist verification — designed to flag uncertainty openly.</p>
           </div>
         </div>
 
@@ -855,9 +1135,9 @@
           <article class="pipeline-step" data-reveal="up" style="--reveal-delay:0ms">
             <span class="pipeline-num">01</span>
             <div class="pipeline-content">
-              <span class="eyebrow" data-i18n="workStep1Tag">चरण 1</span>
-              <h2 data-i18n="workStep1Title">पर्ची अपलोड व छवि जांच</h2>
-              <p data-i18n="workStep1Desc">फ़ाइल प्रकार (JPEG/PNG/WebP) और आकार सीमा (4 MB) की सुरक्षित जांच। लाइव कुंजी न होने पर कोई नकली परिणाम नहीं।</p>
+              <span class="eyebrow" data-i18n="workStep1Tag">Step 1</span>
+              <h2 data-i18n="workStep1Title">Upload &amp; Image Validation</h2>
+              <p data-i18n="workStep1Desc">Strict JPEG/PNG/WebP type, magic-byte, and 4 MB size checks. Never invents OCR output if the API key is missing.</p>
             </div>
             <span class="pipeline-meta">JPEG / PNG / WebP • 4 MB max</span>
           </article>
@@ -865,9 +1145,9 @@
           <article class="pipeline-step" data-reveal="up" style="--reveal-delay:80ms">
             <span class="pipeline-num">02</span>
             <div class="pipeline-content">
-              <span class="eyebrow" data-i18n="workStep2Tag">चरण 2</span>
-              <h2 data-i18n="workStep2Title">AI पठन व अस्पष्टता पहचान</h2>
-              <p data-i18n="workStep2Desc">सर्वर-साइड Gemini Vision प्रॉम्प्ट केवल दिखाई देने वाले पाठ को पढ़ता है और अस्पष्ट शब्दों को Low Confidence चिह्नित करता है।</p>
+              <span class="eyebrow" data-i18n="workStep2Tag">Step 2</span>
+              <h2 data-i18n="workStep2Title">AI Reading &amp; Uncertainty Tagging</h2>
+              <p data-i18n="workStep2Desc">Server-side Gemini Vision reads only visible text and labels ambiguous handwriting as Low Confidence.</p>
             </div>
             <span class="pipeline-meta">Gemini Vision • Confidence Tags</span>
           </article>
@@ -875,9 +1155,9 @@
           <article class="pipeline-step" data-reveal="up" style="--reveal-delay:160ms">
             <span class="pipeline-num">03</span>
             <div class="pipeline-content">
-              <span class="eyebrow" data-i18n="workStep3Tag">चरण 3</span>
-              <h2 data-i18n="workStep3Title">संदर्भ सूची मिलान व सुरक्षा नियम</h2>
-              <p data-i18n="workStep3Desc">सक्रिय साल्ट का संदर्भ दवा सूची से मिलान और आपातकालीन कीवर्ड पर तुरंत 112 चेतावनी लागू की जाती है।</p>
+              <span class="eyebrow" data-i18n="workStep3Tag">Step 3</span>
+              <h2 data-i18n="workStep3Title">Catalog Mapping &amp; Safety Rules</h2>
+              <p data-i18n="workStep3Desc">Matches active salts against the canonical catalog while enforcing immediate 112 red-flag detection on emergencies.</p>
             </div>
             <span class="pipeline-meta">42 Reference Salts • 112 Escalation</span>
           </article>
@@ -885,9 +1165,9 @@
           <article class="pipeline-step" data-reveal="up" style="--reveal-delay:240ms">
             <span class="pipeline-num">04</span>
             <div class="pipeline-content">
-              <span class="eyebrow" data-i18n="workStep4Tag">चरण 4</span>
-              <h2 data-i18n="workStep4Title">फार्मासिस्ट जांच व ऑडियो गाइड</h2>
-              <p data-i18n="workStep4Desc">अंतिम पुष्टि हमेशा पंजीकृत डॉक्टर/फार्मासिस्ट के पास रहती है; उपयोगकर्ता हिंदी ऑडियो और प्रिंट स्लिप प्राप्त कर सकते हैं।</p>
+              <span class="eyebrow" data-i18n="workStep4Tag">Step 4</span>
+              <h2 data-i18n="workStep4Title">Human Review &amp; Audio Output</h2>
+              <p data-i18n="workStep4Desc">Final confirmation always rests with a licensed doctor or pharmacist, paired with accessible Hindi/English audio readout.</p>
             </div>
             <span class="pipeline-meta">Doctor / Pharmacist Sign-off</span>
           </article>
@@ -900,11 +1180,11 @@
       <div class="container">
         <div class="page-header">
           <div class="page-header-copy">
-            <span class="eyebrow" data-i18n="roadTag">योजनाबद्ध रोडमैप</span>
-            <h1 id="roadmap-heading" data-i18n="roadTitle">5-वर्षीय विकास मॉडल एवं पायलट योजना</h1>
-            <p class="page-subtitle" data-i18n="roadSub">छोटे स्थानीय पायलट से शुरू कर सत्यापित डेटा के आधार पर चरणबद्ध विस्तार की योजना।</p>
+            <span class="eyebrow" data-i18n="roadTag">Planned Roadmap</span>
+            <h1 id="roadmap-heading" data-i18n="roadTitle">5-Year Scaling Plan &amp; Pilot Milestones</h1>
+            <p class="page-subtitle" data-i18n="roadSub">Phased growth starting with a small local pilot and measured prescription accuracy audits.</p>
           </div>
-          <span class="badge badge-demo" data-i18n="roadIllustrativeBadge">उदाहरणार्थ अनुमान</span>
+          <span class="badge badge-demo" data-i18n="roadIllustrativeBadge">Illustrative</span>
         </div>
 
         <div id="roadmap-summary-kpis" class="kpi-grid roadmap-summary" data-reveal="up"></div>
@@ -913,20 +1193,20 @@
           <table class="data-table table-cards">
             <thead>
               <tr>
-                <th data-i18n="thYear">वर्ष / चरण</th>
-                <th class="col-num" data-i18n="thFamilies">लक्षित परिवार*</th>
-                <th class="col-num" data-i18n="thScans">अनुमानित स्कैन*</th>
-                <th class="col-num" data-i18n="thKendras">लक्षित केंद्र*</th>
-                <th class="col-num" data-i18n="thCitizenSavings">अनुमानित बचत*</th>
-                <th class="col-num" data-i18n="thRevenue">योजनाबद्ध राजस्व*</th>
-                <th data-i18n="thFocus">मुख्य प्राथमिकता</th>
+                <th data-i18n="thYear">Year / Phase</th>
+                <th class="col-num" data-i18n="thFamilies">Target Families*</th>
+                <th class="col-num" data-i18n="thScans">Est. Scans*</th>
+                <th class="col-num" data-i18n="thKendras">Target Kendras*</th>
+                <th class="col-num" data-i18n="thCitizenSavings">Est. Savings*</th>
+                <th class="col-num" data-i18n="thRevenue">Planned Revenue*</th>
+                <th data-i18n="thFocus">Key Milestone</th>
               </tr>
             </thead>
             <tbody id="roadmap-table-body"></tbody>
           </table>
         </div>
 
-        <p id="roadmap-footnote" class="roadmap-footnote" data-i18n="roadFootnote">अस्वीकरण: ये केवल पायलट बिजनेस मॉडल मान्यताओं पर आधारित उदाहरणार्थ योजनाबद्ध अनुमान हैं — ऑडिट किए गए वास्तविक आंकड़े, निवेश सलाह या गारंटीकृत परिणाम नहीं।</p>
+        <p id="roadmap-footnote" class="roadmap-footnote" data-i18n="roadFootnote">Disclaimer: Illustrative projections based on early planning assumptions — NOT audited actuals, guaranteed outcomes, or financial advice.</p>
       </div>
     </section>
 
@@ -935,67 +1215,67 @@
       <div class="container">
         <div class="page-header">
           <div class="page-header-copy">
-            <span class="eyebrow" data-i18n="aboutTag">मिशन, सुरक्षा एवं गोपनीयता</span>
-            <h1 id="about-heading" data-i18n="aboutTitle">ArogyaMitra AI: ज़िम्मेदार स्वास्थ्य सूचना के सिद्धांत</h1>
-            <p class="page-subtitle" data-i18n="aboutSub">हमारा लक्ष्य आम परिवारों तक सरल भाषा में दवा साक्षरता और जेनेरिक विकल्पों की स्पष्ट जानकारी पहुँचाना है।</p>
+            <span class="eyebrow" data-i18n="aboutTag">Mission, Safety &amp; Privacy</span>
+            <h1 id="about-heading" data-i18n="aboutTitle">ArogyaMitra AI: Responsible Health Information Principles</h1>
+            <p class="page-subtitle" data-i18n="aboutSub">Helping families read prescriptions clearly and discover affordable generic options safely.</p>
           </div>
         </div>
 
         <div class="about-grid">
           <article class="card about-card" data-reveal="left">
-            <h2 data-i18n="aboutMissionTitle">हमारा मिशन</h2>
-            <p data-i18n="aboutMissionP1">भारत में कई परिवारों के लिए डॉक्टर की पर्ची और दवाओं के नाम समझना कठिन होता है, जिससे उन्हें समान सक्रिय साल्ट वाले किफायती जेनेरिक विकल्पों की जानकारी नहीं मिल पाती।</p>
-            <p data-i18n="aboutMissionP2">ArogyaMitra AI एक सूचनात्मक सहायक है जो केवल जागरूकता और संदर्भ तुलना देता है। यह किसी सरकारी मंत्रालय, अस्पताल या नियामक संस्था का आधिकारिक प्रतिस्थापन नहीं है।</p>
+            <h2 data-i18n="aboutMissionTitle">Our Mission</h2>
+            <p data-i18n="aboutMissionP1">Many families struggle to decipher handwritten prescriptions and remain unaware that equivalent generic medicines exist under the same active salt.</p>
+            <p data-i18n="aboutMissionP2">ArogyaMitra AI is an informational prototype focused on awareness and comparison. It is not a government portal, hospital, or substitute for clinical care.</p>
           </article>
 
           <article class="card about-card" data-reveal="right">
-            <h2 data-i18n="aboutSafetyTitle">क्लिनिकल सुरक्षा नियम</h2>
+            <h2 data-i18n="aboutSafetyTitle">Clinical Safety Principles</h2>
             <ul>
-              <li data-i18n="aboutSafetyL1">यह ऐप किसी बीमारी का निदान (diagnosis) नहीं करता और न ही दवा निर्धारित (prescribe) करता है।</li>
-              <li data-i18n="aboutSafetyL2">कोई भी दवा शुरू करने, बंद करने या ब्रांडेड से जेनेरिक में बदलने से पहले पंजीकृत डॉक्टर या फार्मासिस्ट से सलाह अनिवार्य है।</li>
-              <li data-i18n="aboutSafetyL3">जहाँ जानकारी अस्पष्ट या अधूरी हो, वहाँ AI अपनी सीमा स्पष्ट रूप से बताता है।</li>
+              <li data-i18n="aboutSafetyL1">This app never diagnoses diseases, interprets emergencies as routine issues, or prescribes treatment.</li>
+              <li data-i18n="aboutSafetyL2">Always consult a registered medical practitioner or licensed pharmacist before starting, stopping, or switching any medicine.</li>
+              <li data-i18n="aboutSafetyL3">Whenever handwriting or data is ambiguous, uncertainty is explicitly highlighted.</li>
             </ul>
           </article>
 
           <article class="redflag-box about-card-wide" data-reveal="up">
-            <h2 data-i18n="aboutRedFlagTitle">आपातकालीन रेड-फ़्लैग प्रोटोकॉल (112)</h2>
-            <p data-i18n="aboutRedFlagDesc">नीचे दिए किसी भी लक्षण में ऐप चैट पर निर्भर न रहें — तुरंत आपातकालीन नंबर 112 पर कॉल करें या निकटतम अस्पताल जाएं:</p>
+            <h2 data-i18n="aboutRedFlagTitle">Emergency Red-Flag Protocol (112)</h2>
+            <p data-i18n="aboutRedFlagDesc">Do NOT wait on an AI chat for any of the following warning signs — call 112 immediately or go to the nearest emergency room:</p>
             <ul>
-              <li data-i18n="aboutRedFlagL1">सीने में दर्द, जकड़न, या बाएं हाथ/जबड़े तक फैलता दर्द</li>
-              <li data-i18n="aboutRedFlagL2">सांस लेने में गंभीर तकलीफ, दम घुटना या होंठ नीले पड़ना</li>
-              <li data-i18n="aboutRedFlagL3">बेहोशी, चेहरा टेढ़ा होना, बोलने में दिक्कत या दौरा पड़ना</li>
-              <li data-i18n="aboutRedFlagL4">गंभीर रक्तस्राव, ज़हर/ओवरडोज़ या चेहरे/गले में अचानक सूजन</li>
+              <li data-i18n="aboutRedFlagL1">Chest pain, pressure, tightness, or pain spreading to arm/jaw</li>
+              <li data-i18n="aboutRedFlagL2">Severe breathing difficulty, choking, or bluish lips</li>
+              <li data-i18n="aboutRedFlagL3">Unconsciousness, facial droop, slurred speech, paralysis, or seizure</li>
+              <li data-i18n="aboutRedFlagL4">Severe bleeding, poisoning/overdose, or sudden throat/face swelling</li>
             </ul>
-            <p data-i18n="aboutRedFlagMental">मानसिक संकट या खुद को नुकसान पहुँचाने के विचार हों तो तुरंत 112 या भारत सरकार की नि:शुल्क Tele-MANAS हेल्पलाइन 14416 पर कॉल करें।</p>
+            <p data-i18n="aboutRedFlagMental">For mental health crisis or self-harm thoughts, call 112 or India’s free 24/7 Tele-MANAS helpline at 14416.</p>
             <div class="cta-band-actions">
-              <a class="btn btn-danger btn-sm" href="tel:112">
+              <a class="btn btn-danger btn-pill btn-sm" href="tel:112">
                 <svg class="icon icon-xs" aria-hidden="true"><use href="#i-phone"/></svg>
-                <span data-i18n="footerEmergencyLine">राष्ट्रीय आपातकाल: 112</span>
+                <span data-i18n="footerEmergencyLine">National Emergency: 112</span>
               </a>
-              <a class="btn btn-outline btn-sm" href="tel:14416">
+              <a class="btn btn-outline btn-pill btn-sm" href="tel:14416">
                 <svg class="icon icon-xs" aria-hidden="true"><use href="#i-heart-pulse"/></svg>
-                <span data-i18n="footerTeleManas">मानसिक सहायता (Tele-MANAS): 14416</span>
+                <span data-i18n="footerTeleManas">Mental Health (Tele-MANAS): 14416</span>
               </a>
             </div>
           </article>
 
           <article id="privacy" class="card about-card legal-section" data-reveal="left">
-            <h2 data-i18n="aboutDpdpTitle">गोपनीयता सूचना (DPDP Act 2023 अनुरूप सिद्धांत)</h2>
+            <h2 data-i18n="aboutDpdpTitle">Privacy Notice (DPDP Act 2023 Principles)</h2>
             <ul class="dpdp-list">
-              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="aboutDpdpL1">केवल न्यूनतम आवश्यक जानकारी: डेमो खाता नाम/शहर केवल आपके ब्राउज़र के localStorage में सेव रहता है, किसी बाहरी डेटाबेस में नहीं।</span></li>
-              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg><span data-i18n="aboutDpdpL2">तृतीय-पक्ष AI प्रोसेसिंग: लाइव मोड में उपयोगकर्ता द्वारा भेजा गया चैट संदेश या पर्ची की तस्वीर केवल अनुरोध पूरा करने के लिए सर्वर प्रॉक्सी के माध्यम से Gemini API को भेजी जाती है।</span></li>
-              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-i18n="aboutDpdpL3">डेटा न बेचना: हम उपयोगकर्ता डेटा का विज्ञापन या बिक्री नहीं करते। इस डेमो सर्वर पर पर्चियां स्थायी रूप से संग्रहीत नहीं की जातीं।</span></li>
-              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="aboutDpdpL4">सहमति व हटाने का अधिकार: आप कभी भी लॉगआउट कर ब्राउज़र से अपना स्थानीय डेमो डेटा मिटा सकते हैं।</span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="aboutDpdpL1">Minimal local data: Demo account name and city remain solely in your browser localStorage — no external user database.</span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg><span data-i18n="aboutDpdpL2">Third-party AI processing: In live mode, your submitted chat prompt or uploaded image is forwarded via server proxy to Gemini API solely to fulfill the request.</span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-i18n="aboutDpdpL3">No ads or data selling: We do not sell user information or run health-targeted advertising. Uploaded images are not stored permanently by this demo server.</span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="aboutDpdpL4">Consent &amp; erasure rights: You can log out anytime to clear local demo state from your browser.</span></li>
             </ul>
           </article>
 
           <article id="terms" class="card about-card legal-section" data-reveal="right">
-            <h2 data-i18n="aboutTermsTitle">उपयोग की शर्तें (संक्षिप्त)</h2>
-            <p data-i18n="aboutTermsP1">इस वेब ऐप की सभी संदर्भ कीमतें, डेमो पर्चियां और विकास अनुमान केवल सूचनात्मक एवं शैक्षणिक उद्देश्य हेतु हैं। उपयोगकर्ता किसी भी स्वास्थ्य निर्णय से पहले योग्य चिकित्सक की सलाह के लिए स्वयं उत्तरदायी हैं। आधिकारिक जानकारी हेतु janaushadhi.gov.in, cdsco.gov.in और esanjeevani.mohfw.gov.in देखें।</p>
+            <h2 data-i18n="aboutTermsTitle">Terms of Use (Summary)</h2>
+            <p data-i18n="aboutTermsP1">All reference prices, demo prescriptions, and roadmap projections are provided strictly for informational and educational evaluation. Always verify medical guidance with a qualified professional and official sources (janaushadhi.gov.in, cdsco.gov.in, esanjeevani.mohfw.gov.in).</p>
             <hr class="divider">
             <ul class="footer-links">
-              <li><a href="https://janaushadhi.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="footerLinkPmbjp">PMBJP जन औषधि पोर्टल</span> <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"/></svg></a></li>
-              <li><a href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="footerLinkEsanjeevani">eSanjeevani (नि:शुल्क टेली-कंसल्ट)</span> <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"/></svg></a></li>
+              <li><a href="https://janaushadhi.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="footerLinkPmbjp">PMBJP Jan Aushadhi Portal</span> <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"/></svg></a></li>
+              <li><a href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="footerLinkEsanjeevani">eSanjeevani (Free Tele-consult)</span> <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"/></svg></a></li>
               <li><a href="https://cdsco.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="footerLinkCdsco">CDSCO</span> <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"/></svg></a></li>
             </ul>
           </article>
@@ -1004,7 +1284,7 @@
     </section>
   </main>
 
-  <!-- 3-Column Civic Footer -->
+  <!-- 3-Column Editorial Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -1016,27 +1296,27 @@
               <span class="brand-sub" data-i18n="brandNameHi">आरोग्यमित्र एआई</span>
             </span>
           </a>
-          <p data-i18n="footerDesc">ArogyaMitra AI — भारतीय परिवारों के लिए सरल हिंदी-अंग्रेजी जेनेरिक दवा जागरूकता और पर्ची व्याख्या सहायक।</p>
+          <p data-i18n="footerDesc">ArogyaMitra AI — Bilingual generic medicine awareness and prescription explanation helper for families.</p>
         </div>
 
         <div>
-          <h3 class="footer-heading" data-i18n="footerNavTitle">त्वरित लिंक</h3>
+          <h3 class="footer-heading" data-i18n="footerNavTitle">Quick Links</h3>
           <ul class="footer-links">
-            <li><a href="#home" data-route="home" data-i18n="navHome">होम</a></li>
-            <li><a href="#scanner" data-route="scanner" data-i18n="navScanner">पर्ची स्कैन</a></li>
-            <li><a href="#catalog" data-route="catalog" data-i18n="navCatalog">दवा सूची</a></li>
-            <li><a href="#pharmacist" data-route="pharmacist" data-i18n="navPharmacist">फार्मासिस्ट</a></li>
-            <li><a href="#work" data-route="work" data-i18n="navHowItWorks">कार्यप्रणाली</a></li>
-            <li><a href="#roadmap" data-route="roadmap" data-i18n="navRoadmap">रोडमैप</a></li>
-            <li><a href="#about" data-route="about" data-i18n="navAbout">सुरक्षा व गोपनीयता</a></li>
+            <li><a href="#home" data-route="home" data-i18n="navHome">Home</a></li>
+            <li><a href="#scanner" data-route="scanner" data-i18n="navScanner">Scanner</a></li>
+            <li><a href="#catalog" data-route="catalog" data-i18n="navCatalog">Medicines</a></li>
+            <li><a href="#pharmacist" data-route="pharmacist" data-i18n="navPharmacist">Pharmacist</a></li>
+            <li><a href="#work" data-route="work" data-i18n="navHowItWorks">How It Works</a></li>
+            <li><a href="#roadmap" data-route="roadmap" data-i18n="navRoadmap">5-Year Vision</a></li>
+            <li><a href="#about" data-route="about" data-i18n="navAbout">Safety &amp; Privacy</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="footer-heading" data-i18n="footerGovtTitle">आधिकारिक पोर्टल</h3>
+          <h3 class="footer-heading" data-i18n="footerGovtTitle">Official Portals</h3>
           <ul class="footer-links">
-            <li><a href="https://janaushadhi.gov.in/" target="_blank" rel="noopener noreferrer" data-i18n="footerLinkPmbjp">PMBJP जन औषधि पोर्टल</a></li>
-            <li><a href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener noreferrer" data-i18n="footerLinkEsanjeevani">eSanjeevani (नि:शुल्क टेली-कंसल्ट)</a></li>
+            <li><a href="https://janaushadhi.gov.in/" target="_blank" rel="noopener noreferrer" data-i18n="footerLinkPmbjp">PMBJP Jan Aushadhi Portal</a></li>
+            <li><a href="https://esanjeevani.mohfw.gov.in/" target="_blank" rel="noopener noreferrer" data-i18n="footerLinkEsanjeevani">eSanjeevani (Free Tele-consult)</a></li>
             <li><a href="https://cdsco.gov.in/" target="_blank" rel="noopener noreferrer" data-i18n="footerLinkCdsco">CDSCO</a></li>
             <li><a href="https://abdm.gov.in/" target="_blank" rel="noopener noreferrer" data-i18n="footerLinkAbdm">ABDM / ABHA</a></li>
           </ul>
@@ -1045,15 +1325,15 @@
 
       <div class="disclaimer-bar footer-disclaimer" role="note">
         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>
-        <span data-i18n="footerDisclaimer">अस्वीकरण: यह प्लेटफॉर्म केवल सूचनात्मक एवं शैक्षणिक है, किसी सरकारी संस्था का आधिकारिक पोर्टल नहीं। दवा संबंधी किसी भी निर्णय से पहले पंजीकृत डॉक्टर या फार्मासिस्ट से परामर्श करें।</span>
+        <span data-i18n="footerDisclaimer">Disclaimer: Informational and educational prototype only — not an official government portal. Consult a registered doctor or pharmacist for all medication decisions.</span>
       </div>
 
       <div class="footer-bottom">
         <span data-i18n="footerCopyright">© 2026 ArogyaMitra AI</span>
         <span>
-          <a href="tel:112" data-i18n="footerEmergencyLine">राष्ट्रीय आपातकाल: 112</a>
+          <a href="tel:112" data-i18n="footerEmergencyLine">National Emergency: 112</a>
           &nbsp;|&nbsp;
-          <a href="tel:14416" data-i18n="footerTeleManas">मानसिक सहायता (Tele-MANAS): 14416</a>
+          <a href="tel:14416" data-i18n="footerTeleManas">Mental Health (Tele-MANAS): 14416</a>
         </span>
       </div>
     </div>
@@ -1063,78 +1343,78 @@
   <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
     <a href="#home" class="bottom-nav-item" data-route="home">
       <svg class="icon icon-md" aria-hidden="true"><use href="#i-home"/></svg>
-      <span class="bottom-nav-label" data-i18n="mNavHome">होम</span>
+      <span class="bottom-nav-label" data-i18n="mNavHome">Home</span>
     </a>
     <a href="#scanner" class="bottom-nav-item" data-route="scanner">
       <svg class="icon icon-md" aria-hidden="true"><use href="#i-scan"/></svg>
-      <span class="bottom-nav-label" data-i18n="mNavScan">स्कैन</span>
+      <span class="bottom-nav-label" data-i18n="mNavScan">Scan</span>
     </a>
     <a href="#catalog" class="bottom-nav-item" data-route="catalog">
       <svg class="icon icon-md" aria-hidden="true"><use href="#i-pill"/></svg>
-      <span class="bottom-nav-label" data-i18n="mNavCatalog">दवाएं</span>
+      <span class="bottom-nav-label" data-i18n="mNavCatalog">Catalog</span>
     </a>
     <button type="button" class="bottom-nav-item" data-open-chat>
       <svg class="icon icon-md" aria-hidden="true"><use href="#i-message-circle"/></svg>
-      <span class="bottom-nav-label" data-i18n="mNavAi">AI मदद</span>
+      <span class="bottom-nav-label" data-i18n="mNavAi">AI Help</span>
     </button>
   </nav>
 
   <!-- Desktop Floating AI Help Button (> 960px only) -->
-  <button type="button" id="desktop-ai-fab" class="desktop-ai-fab" data-open-chat data-i18n-aria="openChatAria" aria-label="AI स्वास्थ्य सहायक खोलें">
+  <button type="button" id="desktop-ai-fab" class="desktop-ai-fab" data-open-chat data-i18n-aria="openChatAria" aria-label="Open AI health assistant">
     <span class="fab-dot" aria-hidden="true"></span>
     <svg class="icon icon-sm" aria-hidden="true"><use href="#i-sparkles"/></svg>
-    <span data-i18n="fabAiLabel">AI सहायक</span>
+    <span data-i18n="fabAiLabel">AI Assistant</span>
   </button>
 
   <!-- Mobile Slide-Over Drawer -->
   <div id="mobile-drawer-overlay" class="mobile-drawer-overlay" aria-hidden="true"></div>
   <aside id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-labelledby="mobile-drawer-title" aria-hidden="true">
     <div class="mobile-drawer-header">
-      <strong id="mobile-drawer-title" data-i18n="mobileDrawerTitle">आरोग्यमित्र मेनू</strong>
-      <button type="button" id="btn-close-drawer" class="modal-close" data-i18n-aria="closeMenuAria" aria-label="मेनू बंद करें">
+      <strong id="mobile-drawer-title" data-i18n="mobileDrawerTitle">ArogyaMitra Menu</strong>
+      <button type="button" id="btn-close-drawer" class="modal-close" data-i18n-aria="closeMenuAria" aria-label="Close menu">
         <svg class="icon icon-md" aria-hidden="true"><use href="#i-x"/></svg>
       </button>
     </div>
     <div class="mobile-drawer-body">
       <nav aria-label="Drawer navigation">
         <ul class="mobile-drawer-nav">
-          <li><a href="#landing" class="mobile-drawer-link" data-route="landing"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="navPurpose">परिचय</span></a></li>
-          <li><a href="#home" class="mobile-drawer-link" data-route="home"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="navHome">होम</span></a></li>
-          <li><a href="#scanner" class="mobile-drawer-link" data-route="scanner"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg><span data-i18n="navScanner">पर्ची स्कैन</span></a></li>
-          <li><a href="#catalog" class="mobile-drawer-link" data-route="catalog"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pill"/></svg><span data-i18n="navCatalog">दवा सूची</span></a></li>
-          <li><a href="#pharmacist" class="mobile-drawer-link" data-route="pharmacist"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clipboard-check"/></svg><span data-i18n="navPharmacist">फार्मासिस्ट</span></a></li>
-          <li><a href="#work" class="mobile-drawer-link" data-route="work"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-workflow"/></svg><span data-i18n="navHowItWorks">कार्यप्रणाली</span></a></li>
-          <li><a href="#roadmap" class="mobile-drawer-link" data-route="roadmap"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trending-up"/></svg><span data-i18n="navRoadmap">रोडमैप</span></a></li>
-          <li><a href="#about" class="mobile-drawer-link" data-route="about"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg><span data-i18n="navAbout">सुरक्षा व गोपनीयता</span></a></li>
-          <li><button type="button" class="mobile-drawer-link" data-open-chat><svg class="icon icon-sm" aria-hidden="true"><use href="#i-message-circle"/></svg><span data-i18n="navAiHelp">AI सहायता</span></button></li>
+          <li><a href="#landing" class="mobile-drawer-link" data-route="landing"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="navPurpose">Overview</span></a></li>
+          <li><a href="#home" class="mobile-drawer-link" data-route="home"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="navHome">Home</span></a></li>
+          <li><a href="#scanner" class="mobile-drawer-link" data-route="scanner"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg><span data-i18n="navScanner">Scanner</span></a></li>
+          <li><a href="#catalog" class="mobile-drawer-link" data-route="catalog"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pill"/></svg><span data-i18n="navCatalog">Medicines</span></a></li>
+          <li><a href="#pharmacist" class="mobile-drawer-link" data-route="pharmacist"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clipboard-check"/></svg><span data-i18n="navPharmacist">Pharmacist</span></a></li>
+          <li><a href="#work" class="mobile-drawer-link" data-route="work"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-workflow"/></svg><span data-i18n="navHowItWorks">How It Works</span></a></li>
+          <li><a href="#roadmap" class="mobile-drawer-link" data-route="roadmap"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trending-up"/></svg><span data-i18n="navRoadmap">5-Year Vision</span></a></li>
+          <li><a href="#about" class="mobile-drawer-link" data-route="about"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg><span data-i18n="navAbout">Safety &amp; Privacy</span></a></li>
+          <li><button type="button" class="mobile-drawer-link" data-open-chat><svg class="icon icon-sm" aria-hidden="true"><use href="#i-message-circle"/></svg><span data-i18n="navAiHelp">AI Help</span></button></li>
         </ul>
       </nav>
 
       <div>
-        <div class="mobile-drawer-section-title" data-i18n="mobileDrawerLanguage">भाषा चुनें</div>
+        <div class="mobile-drawer-section-title" data-i18n="mobileDrawerLanguage">Language</div>
         <div class="cta-band-actions">
           <div class="lang-toggle" role="group" aria-label="Drawer language switch">
             <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
             <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">HI</button>
           </div>
-          <button type="button" id="btn-drawer-theme" class="btn btn-outline btn-sm">
+          <button type="button" id="btn-drawer-theme" class="btn btn-outline btn-pill btn-sm">
             <svg class="icon icon-xs" aria-hidden="true"><use id="drawer-theme-icon-use" href="#i-moon"/></svg>
-            <span data-i18n="toggleThemeAria">थीम बदलें</span>
+            <span data-i18n="toggleThemeAria">Toggle color theme</span>
           </button>
         </div>
       </div>
 
       <div class="mobile-drawer-auth">
-        <button type="button" id="btn-drawer-login" class="btn btn-primary btn-block" data-open-auth="login" data-i18n="btnLogin">लॉग इन</button>
-        <button type="button" id="btn-drawer-register" class="btn btn-outline btn-block" data-open-auth="register" data-i18n="btnRegister">रजिस्टर करें</button>
+        <button type="button" id="btn-drawer-login" class="btn btn-primary btn-pill btn-block" data-open-auth="login" data-i18n="btnLogin">Log In</button>
+        <button type="button" id="btn-drawer-register" class="btn btn-outline btn-pill btn-block" data-open-auth="register" data-i18n="btnRegister">Register</button>
         <div id="drawer-user-card" class="card-muted card-body hidden">
           <span id="drawer-user-name" class="badge badge-demo"></span>
-          <button type="button" id="btn-drawer-logout" class="btn btn-outline btn-sm btn-block" data-i18n="btnLogout">लॉगआउट</button>
+          <button type="button" id="btn-drawer-logout" class="btn btn-outline btn-pill btn-sm btn-block" data-i18n="btnLogout">Logout</button>
         </div>
       </div>
     </div>
     <div class="mobile-drawer-footer">
-      <a href="tel:112" data-i18n="mobileDrawerEmergency">आपातकाल: 112 | मानसिक सहायता: 14416</a>
+      <a href="tel:112" data-i18n="mobileDrawerEmergency">Emergency: 112 | Mental Health: 14416</a>
     </div>
   </aside>
 
@@ -1142,50 +1422,50 @@
   <div id="auth-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" aria-hidden="true">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="auth-modal-title" class="modal-title" data-i18n="authTitleLogin">लॉग इन (स्थानीय डेमो)</h2>
-        <button type="button" id="btn-close-auth" class="modal-close" data-i18n-aria="closeModalAria" aria-label="मोडल बंद करें">
+        <h2 id="auth-modal-title" class="modal-title" data-i18n="authTitleLogin">Log In (Local Demo)</h2>
+        <button type="button" id="btn-close-auth" class="modal-close" data-i18n-aria="closeModalAria" aria-label="Close modal">
           <svg class="icon icon-md" aria-hidden="true"><use href="#i-x"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div class="auth-tabs" role="tablist">
-          <button type="button" id="auth-tab-login" class="auth-tab active" role="tab" aria-selected="true" data-auth-tab="login" data-i18n="authTabLogin">लॉग इन</button>
-          <button type="button" id="auth-tab-register" class="auth-tab" role="tab" aria-selected="false" data-auth-tab="register" data-i18n="authTabRegister">नया खाता</button>
+          <button type="button" id="auth-tab-login" class="auth-tab active" role="tab" aria-selected="true" data-auth-tab="login" data-i18n="authTabLogin">Log In</button>
+          <button type="button" id="auth-tab-register" class="auth-tab" role="tab" aria-selected="false" data-auth-tab="register" data-i18n="authTabRegister">Register</button>
         </div>
 
         <div class="alert alert-info">
           <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>
-          <span data-i18n="authDemoWarning">सुरक्षा सूचना: यह प्रोटोटाइप केवल आपके ब्राउज़र (localStorage) में डेमो प्रोफ़ाइल सहेजता है। इसमें वास्तविक OTP या सर्वर पासवर्ड प्रमाणीकरण नहीं है — वास्तविक पासवर्ड या संवेदनशील जानकारी न डालें।</span>
+          <span data-i18n="authDemoWarning">Security notice: This prototype stores a local demo profile inside your browser (localStorage) only. There is no live OTP or backend password authentication — do not enter real passwords or sensitive data.</span>
         </div>
 
         <form id="auth-form" class="card-body" novalidate>
           <div id="auth-login-fields" class="form-group">
-            <label for="auth-identifier" class="form-label" data-i18n="labelIdentifier">नाम या मोबाइल (डेमो)</label>
-            <input type="text" id="auth-identifier" class="form-input" autocomplete="off" data-i18n-placeholder="placeholderIdentifier" placeholder="जैसे: आरती शर्मा">
+            <label for="auth-identifier" class="form-label" data-i18n="labelIdentifier">Name or Mobile (Demo)</label>
+            <input type="text" id="auth-identifier" class="form-input" autocomplete="off" data-i18n-placeholder="placeholderIdentifier" placeholder="e.g. Aarti Sharma">
             <span id="auth-identifier-err" class="form-error" aria-live="polite"></span>
           </div>
 
           <div id="auth-register-fields" class="card-body hidden">
             <div class="form-group">
-              <label for="auth-full-name" class="form-label" data-i18n="labelFullName">पूरा नाम</label>
-              <input type="text" id="auth-full-name" class="form-input" autocomplete="off" data-i18n-placeholder="placeholderFullName" placeholder="अपना नाम लिखें">
+              <label for="auth-full-name" class="form-label" data-i18n="labelFullName">Full Name</label>
+              <input type="text" id="auth-full-name" class="form-input" autocomplete="off" data-i18n-placeholder="placeholderFullName" placeholder="Enter your name">
               <span id="auth-name-err" class="form-error" aria-live="polite"></span>
             </div>
             <div class="form-group">
-              <label for="auth-city" class="form-label" data-i18n="labelCity">शहर / जिला (वैकल्पिक)</label>
-              <input type="text" id="auth-city" class="form-input" autocomplete="off" data-i18n-placeholder="placeholderCity" placeholder="जैसे: गोरखपुर">
+              <label for="auth-city" class="form-label" data-i18n="labelCity">City / District (Optional)</label>
+              <input type="text" id="auth-city" class="form-input" autocomplete="off" data-i18n-placeholder="placeholderCity" placeholder="e.g. Gorakhpur">
             </div>
             <div class="form-group">
               <label class="checkbox-row" for="auth-consent">
                 <input type="checkbox" id="auth-consent">
-                <span data-i18n="authConsentText">मैं समझता/समझती हूँ कि यह एक सूचनात्मक डेमो है, डेटा केवल मेरे ब्राउज़र में स्थानीय रूप से सेव होगा (DPDP Act 2023 सूचना पढ़ी), और यह चिकित्सा निदान सेवा नहीं है।</span>
+                <span data-i18n="authConsentText">I understand this is an informational demo, data stays locally in my browser (I have read the DPDP Act 2023 privacy notice), and this is not a medical diagnosis service.</span>
               </label>
               <span id="auth-consent-err" class="form-error" aria-live="polite"></span>
             </div>
           </div>
 
           <div class="form-group">
-            <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block" data-i18n="btnSubmitLogin">डेमो लॉग इन करें</button>
+            <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-pill btn-block" data-i18n="btnSubmitLogin">Continue to Demo</button>
           </div>
         </form>
       </div>
@@ -1196,18 +1476,18 @@
   <div id="global-search-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="search-modal-title" aria-hidden="true">
     <div class="modal modal-lg">
       <div class="modal-header">
-        <h2 id="search-modal-title" class="modal-title" data-i18n="searchModalTitle">दवा या पेज खोजें</h2>
-        <button type="button" id="btn-close-search" class="modal-close" data-i18n-aria="closeModalAria" aria-label="मोडल बंद करें">
+        <h2 id="search-modal-title" class="modal-title" data-i18n="searchModalTitle">Search Medicines or Pages</h2>
+        <button type="button" id="btn-close-search" class="modal-close" data-i18n-aria="closeModalAria" aria-label="Close modal">
           <svg class="icon icon-md" aria-hidden="true"><use href="#i-x"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div class="input-group">
           <svg class="icon icon-sm input-group-icon" aria-hidden="true"><use href="#i-search"/></svg>
-          <label for="global-search-input" class="sr-only" data-i18n="searchModalPlaceholder">खोजें</label>
-          <input type="search" id="global-search-input" class="form-input" data-i18n-placeholder="searchModalPlaceholder" placeholder="दवा का नाम, साल्ट या बीमारी लिखें...">
+          <label for="global-search-input" class="sr-only" data-i18n="searchModalPlaceholder">Search medicines</label>
+          <input type="search" id="global-search-input" class="form-input" data-i18n-placeholder="searchModalPlaceholder" placeholder="Type a medicine name, salt, or condition...">
         </div>
-        <p id="global-search-hint" class="form-hint" data-i18n="searchPrompt">खोजने के लिए टाइप करें या त्वरित लिंक चुनें:</p>
+        <p id="global-search-hint" class="form-hint" data-i18n="searchPrompt">Start typing to search or jump to a section:</p>
         <div id="global-search-results" class="search-results"></div>
       </div>
     </div>
@@ -1220,33 +1500,33 @@
       <div class="chat-header-info">
         <svg class="icon icon-md" aria-hidden="true"><use href="#i-sparkles"/></svg>
         <div>
-          <div id="chat-drawer-title" class="chat-title" data-i18n="chatTitle">ArogyaMitra AI सहायक</div>
+          <div id="chat-drawer-title" class="chat-title" data-i18n="chatTitle">ArogyaMitra AI Assistant</div>
           <div class="chat-subtitle">
-            <span id="chat-mode-badge" class="badge badge-neutral" data-i18n="chatBadgeChecking">सूचनात्मक</span>
+            <span id="chat-mode-badge" class="badge badge-neutral" data-i18n="chatBadgeChecking">Informational</span>
           </div>
         </div>
       </div>
       <div class="cta-band-actions">
-        <button type="button" id="btn-chat-clear" class="btn btn-sm btn-outline" data-i18n="chatClearBtn">नया चैट</button>
-        <button type="button" id="btn-close-chat" class="modal-close" data-i18n-aria="closeChatAria" aria-label="AI सहायक बंद करें">
+        <button type="button" id="btn-chat-clear" class="btn btn-sm btn-outline btn-pill" data-i18n="chatClearBtn">New Chat</button>
+        <button type="button" id="btn-close-chat" class="modal-close" data-i18n-aria="closeChatAria" aria-label="Close AI assistant">
           <svg class="icon icon-md" aria-hidden="true"><use href="#i-x"/></svg>
         </button>
       </div>
     </div>
     <div class="chat-disclaimer">
       <svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>
-      <span data-i18n="chatDisclaimer">केवल दवा व जेनेरिक जागरूकता हेतु — निदान/नुस्खा नहीं। आपातकाल में 112 पर कॉल करें।</span>
+      <span data-i18n="chatDisclaimer">Generic awareness only — no diagnosis or prescriptions. Call 112 for emergencies.</span>
     </div>
     <div id="chat-body" class="chat-body" aria-live="polite"></div>
     <div id="chat-presets" class="chat-presets">
-      <button type="button" class="chat-preset-btn" data-preset="1" data-i18n="chatPreset1">Paracetamol की सावधानियां?</button>
-      <button type="button" class="chat-preset-btn" data-preset="2" data-i18n="chatPreset2">Metformin संदर्भ मूल्य?</button>
-      <button type="button" class="chat-preset-btn" data-preset="3" data-i18n="chatPreset3">जन औषधि केंद्र कैसे खोजें?</button>
+      <button type="button" class="chat-preset-btn" data-preset="1" data-i18n="chatPreset1">Paracetamol precautions?</button>
+      <button type="button" class="chat-preset-btn" data-preset="2" data-i18n="chatPreset2">Metformin ref price?</button>
+      <button type="button" class="chat-preset-btn" data-preset="3" data-i18n="chatPreset3">Find Jan Aushadhi stores?</button>
     </div>
     <form id="chat-form" class="chat-composer" novalidate>
-      <label for="chat-input" class="sr-only" data-i18n="chatInputPlaceholder">सवाल लिखें</label>
-      <textarea id="chat-input" class="chat-input" rows="1" maxlength="1500" data-i18n-placeholder="chatInputPlaceholder" placeholder="दवा या जेनेरिक विकल्प से जुड़ा सवाल लिखें..."></textarea>
-      <button type="submit" id="btn-chat-send" class="btn btn-primary" data-i18n-aria="btnSendChat" aria-label="भेजें">
+      <label for="chat-input" class="sr-only" data-i18n="chatInputPlaceholder">Ask a medicine or generic salt question...</label>
+      <textarea id="chat-input" class="chat-input" rows="1" maxlength="1500" data-i18n-placeholder="chatInputPlaceholder" placeholder="Ask a medicine or generic salt question..."></textarea>
+      <button type="submit" id="btn-chat-send" class="btn btn-primary btn-pill" data-i18n-aria="btnSendChat" aria-label="Send">
         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-send"/></svg>
       </button>
     </form>
