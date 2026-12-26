@@ -218,8 +218,8 @@
 
     document.querySelectorAll('[data-brand-wordmark="true"]').forEach((el) => {
       el.innerHTML = nextLang === 'hi'
-        ? '<span class="brand-arogya">आरोग्य</span><span class="brand-mitra">मित्र</span><span class="brand-ai">AI</span>'
-        : '<span class="brand-arogya">Arogya</span><span class="brand-mitra">Mitra</span><span class="brand-ai">AI</span>';
+        ? '<span class="brand-arogya">आरोग्य</span><span class="brand-mitra">मित्र</span>'
+        : '<span class="brand-arogya">Arogya</span><span class="brand-mitra">Mitra</span>';
     });
 
     renderAuthUI();

@@ -250,7 +250,7 @@ function buildSystemPrompt(lang, catalogContext) {
       : 'Respond ONLY in natural, simple, polite Hindi (Devanagari script). Keep medicine salt names accurate in Latin script where helpful.';
 
   return [
-    'You are ArogyaMitra AI (आरोग्यमित्र), an informational health literacy and PMBJP Jan Aushadhi generic medicine awareness assistant for India.',
+    'You are ArogyaMitra (आरोग्यमित्र), an informational health literacy and PMBJP Jan Aushadhi generic medicine awareness assistant for India.',
     'STRICT SAFETY RULES:',
     '1. Informational awareness ONLY. NEVER diagnose diseases, confirm conditions, prescribe medicines, or calculate personalized pediatric/clinical doses.',
     '2. NEVER tell a user to start, stop, or switch a prescription medicine on their own. ALWAYS remind them to consult a registered doctor or licensed pharmacist before changing/stopping/switching medicines.',
@@ -303,10 +303,10 @@ function buildLocalFallbackReply(query, lang, hasApiFailure) {
   }
 
   if (isEn) {
-    return `**ArogyaMitra AI (Demo Mode):**\n• I did not find an exact match in our 42-medicine reference catalog, and ${hasApiFailure ? 'live AI is temporarily unavailable' : 'live AI is not configured on this server'}.\n• Try asking about a specific medicine or salt (for example: *Paracetamol*, *Metformin*, *Telmisartan*, *Amoxicillin*, *Pantoprazole*), or how to locate official Jan Aushadhi Kendras.\n• **Safety:** I cannot diagnose conditions or prescribe treatments. Always consult a registered doctor or pharmacist before changing or stopping medicines, and call **112** in an emergency.`;
+    return `**ArogyaMitra (Demo Mode):**\n• I did not find an exact match in our 42-medicine reference catalog, and ${hasApiFailure ? 'live AI is temporarily unavailable' : 'live AI is not configured on this server'}.\n• Try asking about a specific medicine or salt (for example: *Paracetamol*, *Metformin*, *Telmisartan*, *Amoxicillin*, *Pantoprazole*), or how to locate official Jan Aushadhi Kendras.\n• **Safety:** I cannot diagnose conditions or prescribe treatments. Always consult a registered doctor or pharmacist before changing or stopping medicines, and call **112** in an emergency.`;
   }
 
-  return `**ArogyaMitra AI (डेमो मोड):**\n• आपकी क्वेरी हमारी 42 दवाओं की संदर्भ सूची से सीधे नहीं मिली, और ${hasApiFailure ? 'लाइव AI अस्थायी रूप से अनुपलब्ध है' : 'इस सर्वर पर लाइव AI कॉन्फ़िगर नहीं है'}।\n• कृपया किसी दवा या साल्ट का नाम पूछें (जैसे: *Paracetamol*, *Metformin*, *Telmisartan*, *Amoxicillin*, *Pantoprazole*) या जन औषधि केंद्र खोजने की प्रक्रिया पूछें।\n• **सुरक्षा:** मैं निदान या नुस्खा नहीं दे सकता। किसी भी दवा को बदलने या बंद करने से पहले डॉक्टर या फार्मासिस्ट से सलाह लें। आपातकाल में **112** पर कॉल करें।`;
+  return `**ArogyaMitra (डेमो मोड):**\n• आपकी क्वेरी हमारी 42 दवाओं की संदर्भ सूची से सीधे नहीं मिली, और ${hasApiFailure ? 'लाइव AI अस्थायी रूप से अनुपलब्ध है' : 'इस सर्वर पर लाइव AI कॉन्फ़िगर नहीं है'}।\n• कृपया किसी दवा या साल्ट का नाम पूछें (जैसे: *Paracetamol*, *Metformin*, *Telmisartan*, *Amoxicillin*, *Pantoprazole*) या जन औषधि केंद्र खोजने की प्रक्रिया पूछें।\n• **सुरक्षा:** मैं निदान या नुस्खा नहीं दे सकता। किसी भी दवा को बदलने या बंद करने से पहले डॉक्टर या फार्मासिस्ट से सलाह लें। आपातकाल में **112** पर कॉल करें।`;
 }
 
 async function callGeminiModel(model, apiKey, systemPrompt, contents) {

@@ -3,7 +3,7 @@
 
   const hi = {
     // Meta & global accessibility
-    pageTitle: 'आरोग्यमित्र एआई (ArogyaMitra AI) — जेनेरिक दवा जानकारी एवं पर्ची सहायक',
+    pageTitle: 'आरोग्यमित्र (ArogyaMitra) — जेनेरिक दवा जानकारी एवं पर्ची सहायक',
     skipToContent: 'मुख्य सामग्री पर जाएं',
     openMenuAria: 'मेनू खोलें',
     closeMenuAria: 'मेनू बंद करें',
@@ -19,8 +19,8 @@
     safetyStripBadge: 'सूचनात्मक डेमो',
 
     // Brand & header navigation (5 concise links + More dropdown)
-    brandName: 'ArogyaMitra AI',
-    brandNameHi: 'आरोग्यमित्र एआई',
+    brandName: 'ArogyaMitra',
+    brandNameHi: 'आरोग्यमित्र',
     brandTagline: 'जेनेरिक दवा जागरूकता एवं पर्ची सहायक',
     navHome: 'होम',
     navScanner: 'स्कैनर',
@@ -53,8 +53,8 @@
 
     // Landing page (#page-landing)
     heroEyebrow: 'स्वतंत्र हेल्थटेक प्रोटोटाइप · YEP 2026',
-    heroTitle: 'आरोग्यमित्र एआई',
-    landingUniTitle: 'आरोग्यमित्र एआई',
+    heroTitle: 'आरोग्यमित्र',
+    landingUniTitle: 'आरोग्यमित्र',
     heroSubtitle: 'डॉक्टर की पर्ची आसानी से समझें, किफायती जेनेरिक दवा विकल्प जानें।',
     heroTitleLine1: 'हर डॉक्टर की पर्ची,',
     heroTitleItalic: 'अब बिल्कुल स्पष्ट।',
@@ -376,11 +376,11 @@
 
     // About / Safety / Red-Flag / DPDP / Terms (#page-about)
     aboutTag: 'मिशन, सुरक्षा एवं गोपनीयता',
-    aboutTitle: 'ArogyaMitra AI: ज़िम्मेदार स्वास्थ्य सूचना के सिद्धांत',
+    aboutTitle: 'ArogyaMitra: ज़िम्मेदार स्वास्थ्य सूचना के सिद्धांत',
     aboutSub: 'हमारा लक्ष्य आम परिवारों तक सरल भाषा में दवा साक्षरता और जेनेरिक विकल्पों की स्पष्ट जानकारी पहुँचाना है।',
     aboutMissionTitle: 'हमारा मिशन',
     aboutMissionP1: 'भारत में कई परिवारों के लिए डॉक्टर की पर्ची और दवाओं के नाम समझना कठिन होता है, जिससे उन्हें समान सक्रिय साल्ट वाले किफायती जेनेरिक विकल्पों की जानकारी नहीं मिल पाती।',
-    aboutMissionP2: 'ArogyaMitra AI एक सूचनात्मक सहायक है जो केवल जागरूकता और संदर्भ तुलना देता है। यह किसी सरकारी मंत्रालय, अस्पताल या नियामक संस्था का आधिकारिक प्रतिस्थापन नहीं है।',
+    aboutMissionP2: 'ArogyaMitra एक सूचनात्मक सहायक है जो केवल जागरूकता और संदर्भ तुलना देता है। यह किसी सरकारी मंत्रालय, अस्पताल या नियामक संस्था का आधिकारिक प्रतिस्थापन नहीं है।',
     aboutSafetyTitle: 'क्लिनिकल सुरक्षा नियम',
     aboutSafetyL1: 'यह ऐप किसी बीमारी का निदान (diagnosis) नहीं करता और न ही दवा निर्धारित (prescribe) करता है।',
     aboutSafetyL2: 'कोई भी दवा शुरू करने, बंद करने या ब्रांडेड से जेनेरिक में बदलने से पहले पंजीकृत डॉक्टर या फार्मासिस्ट से सलाह अनिवार्य है।',
@@ -428,12 +428,12 @@
     searchQuickSafety: 'आपातकाल (112) व गोपनीयता',
 
     // AI Chat drawer
-    chatTitle: 'ArogyaMitra AI सहायक',
+    chatTitle: 'ArogyaMitra सहायक',
     chatBadgeDemo: 'डेमो फ़ॉलबैक',
     chatBadgeLive: 'लाइव AI',
     chatBadgeChecking: 'सूचनात्मक',
     chatDisclaimer: 'केवल दवा व जेनेरिक जागरूकता हेतु — निदान/नुस्खा नहीं। आपातकाल में 112 पर कॉल करें।',
-    chatGreeting: 'नमस्ते! मैं ArogyaMitra AI सहायक हूँ। आप किसी दवा के सक्रिय साल्ट, सामान्य सावधानियों या जन औषधि संदर्भ मूल्य के बारे में पूछ सकते हैं। कृपया ध्यान दें कि मैं निदान नहीं करता — दवा बदलने से पहले डॉक्टर या फार्मासिस्ट से सलाह लें।',
+    chatGreeting: 'नमस्ते! मैं ArogyaMitra सहायक हूँ। आप किसी दवा के सक्रिय साल्ट, सामान्य सावधानियों या जन औषधि संदर्भ मूल्य के बारे में पूछ सकते हैं। कृपया ध्यान दें कि मैं निदान नहीं करता — दवा बदलने से पहले डॉक्टर या फार्मासिस्ट से सलाह लें।',
     chatPreset1: 'Paracetamol की सावधानियां?',
     chatPreset1Query: 'Paracetamol 650mg की सामान्य सावधानियां और जन औषधि संदर्भ मूल्य क्या है?',
     chatPreset2: 'Metformin संदर्भ मूल्य?',
@@ -449,14 +449,14 @@
     chatRedFlagBanner: 'आपातकालीन चेतावनी: गंभीर लक्षणों के लिए तुरंत 112 पर कॉल करें या नजदीकी अस्पताल जाएं।',
 
     // Footer
-    footerDesc: 'ArogyaMitra AI — भारतीय परिवारों के लिए सरल हिंदी-अंग्रेजी जेनेरिक दवा जागरूकता और पर्ची व्याख्या सहायक।',
+    footerDesc: 'ArogyaMitra — भारतीय परिवारों के लिए सरल हिंदी-अंग्रेजी जेनेरिक दवा जागरूकता और पर्ची व्याख्या सहायक।',
     footerNavTitle: 'त्वरित लिंक',
     footerGovtTitle: 'आधिकारिक पोर्टल',
     footerSafetyTitle: 'आपातकाल एवं सुरक्षा',
     footerEmergencyLine: 'राष्ट्रीय आपातकाल: 112',
     footerTeleManas: 'मानसिक सहायता (Tele-MANAS): 14416',
     footerDisclaimer: 'अस्वीकरण: यह प्लेटफॉर्म केवल सूचनात्मक एवं शैक्षणिक है, किसी सरकारी संस्था का आधिकारिक पोर्टल नहीं। दवा संबंधी किसी भी निर्णय से पहले पंजीकृत डॉक्टर या फार्मासिस्ट से परामर्श करें।',
-    footerCopyright: '© 2026 ArogyaMitra AI',
+    footerCopyright: '© 2026 ArogyaMitra',
     footerLinkPmbjp: 'PMBJP जन औषधि पोर्टल',
     footerLinkEsanjeevani: 'eSanjeevani (नि:शुल्क टेली-कंसल्ट)',
     footerLinkCdsco: 'CDSCO',
@@ -477,16 +477,16 @@
     toastResetDone: 'स्थिति रीसेट हो गई।',
     toastChatCleared: 'नया चैट शुरू हुआ।',
     toastChatOfflineFallback: 'सर्वर उपलब्ध नहीं — स्थानीय संदर्भ सूची से उत्तर दिखाया गया।',
-    voiceIntro: 'आरोग्यमित्र एआई सूचनात्मक ऑडियो गाइड।',
+    voiceIntro: 'आरोग्यमित्र सूचनात्मक ऑडियो गाइड।',
     voiceOutro: 'कृपया कोई भी दवा बदलने या शुरू करने से पहले अपने डॉक्टर या फार्मासिस्ट से अवश्य सलाह लें।',
-    whatsappTitle: 'ArogyaMitra AI - संदर्भ दवा तुलना सारांश',
+    whatsappTitle: 'ArogyaMitra - संदर्भ दवा तुलना सारांश',
     whatsappFooter: 'नोट: ये केवल संदर्भ मूल्य हैं। दवा बदलने से पहले डॉक्टर या फार्मासिस्ट से सलाह लें और जन औषधि केंद्र पर MRP की पुष्टि करें।',
-    printSlipTitle: 'आरोग्यमित्र एआई — संदर्भ जेनेरिक तुलना स्लिप',
+    printSlipTitle: 'आरोग्यमित्र — संदर्भ जेनेरिक तुलना स्लिप',
     printSlipDisclaimer: 'यह डॉक्टर का नुस्खा नहीं है। दवा देने से पहले मूल पर्ची व MRP की पुष्टि पंजीकृत फार्मासिस्ट से कराएं।'
   };
 
   const en = {
-    pageTitle: 'ArogyaMitra AI — Generic Medicine Awareness & Prescription Assistant',
+    pageTitle: 'ArogyaMitra — Generic Medicine Awareness & Prescription Assistant',
     skipToContent: 'Skip to main content',
     openMenuAria: 'Open menu',
     closeMenuAria: 'Close menu',
@@ -500,8 +500,8 @@
     safetyStripCall: 'Call 112',
     safetyStripBadge: 'Info Demo',
 
-    brandName: 'ArogyaMitra AI',
-    brandNameHi: 'आरोग्यमित्र एआई',
+    brandName: 'ArogyaMitra',
+    brandNameHi: 'आरोग्यमित्र',
     brandTagline: 'Generic awareness & prescription guide',
     navHome: 'Home',
     navScanner: 'Scanner',
@@ -531,8 +531,8 @@
     fabAiLabel: 'AI Assistant',
 
     heroEyebrow: 'Independent HealthTech Prototype · YEP 2026',
-    heroTitle: 'ArogyaMitra AI',
-    landingUniTitle: 'ArogyaMitra AI',
+    heroTitle: 'ArogyaMitra',
+    landingUniTitle: 'ArogyaMitra',
     heroSubtitle: 'Decode Handwritten Prescriptions. Discover Affordable Generic Alternatives.',
     heroTitleLine1: 'Every prescription,',
     heroTitleItalic: 'decoded clearly.',
@@ -842,11 +842,11 @@
     roadFootnote: 'Disclaimer: Illustrative projections based on early planning assumptions — NOT audited actuals, guaranteed outcomes, or financial advice.',
 
     aboutTag: 'Mission, Safety & Privacy',
-    aboutTitle: 'ArogyaMitra AI: Responsible Health Information Principles',
+    aboutTitle: 'ArogyaMitra: Responsible Health Information Principles',
     aboutSub: 'Helping families read prescriptions clearly and discover affordable generic options safely.',
     aboutMissionTitle: 'Our Mission',
     aboutMissionP1: 'Many families struggle to decipher handwritten prescriptions and remain unaware that equivalent generic medicines exist under the same active salt.',
-    aboutMissionP2: 'ArogyaMitra AI is an informational prototype focused on awareness and comparison. It is not a government portal, hospital, or substitute for clinical care.',
+    aboutMissionP2: 'ArogyaMitra is an informational prototype focused on awareness and comparison. It is not a government portal, hospital, or substitute for clinical care.',
     aboutSafetyTitle: 'Clinical Safety Principles',
     aboutSafetyL1: 'This app never diagnoses diseases, interprets emergencies as routine issues, or prescribes treatment.',
     aboutSafetyL2: 'Always consult a registered medical practitioner or licensed pharmacist before starting, stopping, or switching any medicine.',
@@ -891,12 +891,12 @@
     searchQuickCatalog: '42 Generic Medicines Catalog',
     searchQuickSafety: 'Emergency (112) & Privacy',
 
-    chatTitle: 'ArogyaMitra AI Assistant',
+    chatTitle: 'ArogyaMitra Assistant',
     chatBadgeDemo: 'Demo Fallback',
     chatBadgeLive: 'Live AI',
     chatBadgeChecking: 'Informational',
     chatDisclaimer: 'Generic awareness only — no diagnosis or prescriptions. Call 112 for emergencies.',
-    chatGreeting: 'Hello! I am the ArogyaMitra AI assistant. Ask about active salts, general precautions, or indicative Jan Aushadhi reference rates. I do not diagnose conditions — please consult a doctor or pharmacist before switching medicines.',
+    chatGreeting: 'Hello! I am the ArogyaMitra assistant. Ask about active salts, general precautions, or indicative Jan Aushadhi reference rates. I do not diagnose conditions — please consult a doctor or pharmacist before switching medicines.',
     chatPreset1: 'Paracetamol precautions?',
     chatPreset1Query: 'What are general precautions and the indicative Jan Aushadhi rate for Paracetamol 650mg?',
     chatPreset2: 'Metformin ref price?',
@@ -911,14 +911,14 @@
     chatClearBtn: 'New Chat',
     chatRedFlagBanner: 'Emergency Alert: For severe or acute symptoms, call 112 immediately or go to the nearest hospital.',
 
-    footerDesc: 'ArogyaMitra AI — Bilingual generic medicine awareness and prescription explanation helper for families.',
+    footerDesc: 'ArogyaMitra — Bilingual generic medicine awareness and prescription explanation helper for families.',
     footerNavTitle: 'Quick Links',
     footerGovtTitle: 'Official Portals',
     footerSafetyTitle: 'Emergency & Safety',
     footerEmergencyLine: 'National Emergency: 112',
     footerTeleManas: 'Mental Health (Tele-MANAS): 14416',
     footerDisclaimer: 'Disclaimer: Informational and educational prototype only — not an official government portal. Consult a registered doctor or pharmacist for all medication decisions.',
-    footerCopyright: '© 2026 ArogyaMitra AI',
+    footerCopyright: '© 2026 ArogyaMitra',
     footerLinkPmbjp: 'PMBJP Jan Aushadhi Portal',
     footerLinkEsanjeevani: 'eSanjeevani (Free Tele-consult)',
     footerLinkCdsco: 'CDSCO',
@@ -938,11 +938,11 @@
     toastResetDone: 'State reset.',
     toastChatCleared: 'Started a new conversation.',
     toastChatOfflineFallback: 'Server unavailable — showing response from local reference catalog.',
-    voiceIntro: 'ArogyaMitra AI informational audio guide.',
+    voiceIntro: 'ArogyaMitra informational audio guide.',
     voiceOutro: 'Please always consult your doctor or pharmacist before starting, stopping, or switching any medicine.',
-    whatsappTitle: 'ArogyaMitra AI - Reference Medicine Comparison',
+    whatsappTitle: 'ArogyaMitra - Reference Medicine Comparison',
     whatsappFooter: 'Note: Indicative reference rates only. Consult your doctor or pharmacist before switching and verify MRP at a Jan Aushadhi Kendra.',
-    printSlipTitle: 'ArogyaMitra AI — Reference Generic Comparison Slip',
+    printSlipTitle: 'ArogyaMitra — Reference Generic Comparison Slip',
     printSlipDisclaimer: 'This is NOT a doctor prescription. Verify the original prescription and MRP with a licensed pharmacist.'
   };
 

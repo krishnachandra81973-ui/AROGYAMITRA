@@ -181,7 +181,7 @@ function findCatalogMatch(brandName, genericSalt) {
 function buildVisionPrompt(lang) {
   const langLabel = lang === 'en' ? 'English' : 'Hindi (Devanagari where natural, keeping drug/salt names accurate in Latin script)';
   return [
-    'You are an optical prescription transcription assistant for ArogyaMitra AI.',
+    'You are an optical prescription transcription assistant for ArogyaMitra.',
     'Read ONLY text visibly written in the uploaded image. NEVER guess, autocomplete, or fabricate unreadable drugs, strengths, dosages, doctors, or patient details.',
     'If text is illegible or ambiguous, write "" or describe the uncertainty plainly and set confidence to "low".',
     'If the image does NOT look like a medical prescription, set isPrescription to false and leave medicines empty.',

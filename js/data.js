@@ -2,8 +2,8 @@
   'use strict';
 
   const META = {
-    brandName: 'ArogyaMitra AI',
-    brandNameHi: 'आरोग्यमित्र एआई',
+    brandName: 'ArogyaMitra',
+    brandNameHi: 'आरोग्यमित्र',
     version: '2.0.0',
     emergencyNumber: '112',
     teleManasNumber: '14416',
