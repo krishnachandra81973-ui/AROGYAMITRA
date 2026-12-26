@@ -96,27 +96,42 @@
 .hero-mesh-1 {
   top: -160px;
   left: -120px;
-  width: 540px;
-  height: 540px;
-  background: radial-gradient(circle, rgba(15, 118, 110, 0.14) 0%, rgba(15, 118, 110, 0) 72%);
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, rgba(13, 93, 108, 0.15) 0%, rgba(13, 93, 108, 0) 72%);
   transform: translate3d(0, calc(var(--scroll-y, 0) * 0.12px), 0);
 }
 
 .hero-mesh-2 {
   top: 40px;
   right: -130px;
-  width: 520px;
-  height: 520px;
-  background: radial-gradient(circle, rgba(200, 90, 50, 0.13) 0%, rgba(200, 90, 50, 0) 72%);
+  width: 540px;
+  height: 540px;
+  background: radial-gradient(circle, rgba(61, 169, 120, 0.16) 0%, rgba(61, 169, 120, 0) 72%);
   transform: translate3d(0, calc(var(--scroll-y, 0) * -0.09px), 0);
 }
 
 [data-theme="dark"] .hero-mesh-1 {
-  background: radial-gradient(circle, rgba(45, 212, 191, 0.12) 0%, rgba(45, 212, 191, 0) 72%);
+  background: radial-gradient(circle, rgba(36, 154, 154, 0.18) 0%, rgba(36, 154, 154, 0) 72%);
 }
 
 [data-theme="dark"] .hero-mesh-2 {
-  background: radial-gradient(circle, rgba(240, 149, 114, 0.10) 0%, rgba(240, 149, 114, 0) 72%);
+  background: radial-gradient(circle, rgba(82, 196, 136, 0.14) 0%, rgba(82, 196, 136, 0) 72%);
+}
+
+.hero-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.hero-brand-badge {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: var(--r-full);
+  object-fit: contain;
+  box-shadow: var(--shadow-sm);
 }
 
 .editorial-hero-grid {
@@ -174,13 +189,25 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 400;
-  color: var(--terracotta);
+  background: linear-gradient(125deg, #0D5D6C 0%, #1E948C 52%, #2D9C6E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   display: inline-block;
+  padding-right: 0.08em;
+}
+
+[data-theme="dark"] .hero-editorial-title em {
+  background: linear-gradient(125deg, #67DCE3 0%, #56CFC9 50%, #6EE7B7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 html[lang="hi"] .hero-editorial-title em {
   font-style: normal;
-  color: var(--terracotta-text);
+  background: none;
+  color: var(--logo-mitra);
 }
 
 .hero-lead {
@@ -264,15 +291,15 @@ html[lang="hi"] .hero-editorial-title em {
 }
 
 .rx-window-dots span:first-child {
-  background-color: #E07A52;
+  background-color: #0D5D6C;
 }
 
 .rx-window-dots span:nth-child(2) {
-  background-color: #E9C46A;
+  background-color: #249A9A;
 }
 
 .rx-window-dots span:last-child {
-  background-color: #2A9D8F;
+  background-color: #4EB27A;
 }
 
 .rx-live-pill {
@@ -365,12 +392,12 @@ html[lang="hi"] .hero-editorial-title em {
   height: 28%;
   background: linear-gradient(
     180deg,
-    rgba(15, 118, 110, 0) 0%,
-    rgba(15, 118, 110, 0.14) 72%,
-    rgba(94, 234, 212, 0.75) 97%,
-    rgba(15, 118, 110, 0.95) 100%
+    rgba(13, 93, 108, 0) 0%,
+    rgba(36, 154, 154, 0.14) 70%,
+    rgba(78, 178, 122, 0.65) 97%,
+    rgba(13, 93, 108, 0.95) 100%
   );
-  border-bottom: 2px solid #5EEAD4;
+  border-bottom: 2px solid #4EB27A;
   pointer-events: none;
   animation: scanBeam 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
   will-change: transform, opacity;
@@ -750,8 +777,8 @@ html[lang="hi"] .hero-editorial-title em {
   color: var(--botanical-mint);
 }
 
-.bento-dark .eyebrow::before {
-  background-color: #F09572;
+.bento-card.bento-dark .eyebrow::before {
+  background-color: #6EE7B7;
 }
 
 .bento-dark .editorial-italic,
@@ -1295,15 +1322,15 @@ html[lang="hi"] .hero-editorial-title em {
 }
 
 .pricing-card-featured .btn-primary {
-  background-color: #FAF7F0;
-  border-color: #FAF7F0;
-  color: #0E403B;
+  background-color: #F6FAF7;
+  border-color: #F6FAF7;
+  color: #083A44;
 }
 
 .pricing-card-featured .btn-primary:hover:not(:disabled) {
   background-color: #FFFFFF;
   border-color: #FFFFFF;
-  color: #0A2F2B;
+  color: #072F38;
 }
 
 .pricing-head {
@@ -1412,15 +1439,15 @@ html[lang="hi"] .hero-editorial-title em {
 
 .closing-cta .btn-hero-primary,
 .cta-band .btn-hero-primary {
-  background-color: #FAF7F0;
-  border-color: #FAF7F0;
-  color: #0E403B;
+  background-color: #F6FAF7;
+  border-color: #F6FAF7;
+  color: #083A44;
 }
 
 .closing-cta .btn-hero-primary:hover,
 .cta-band .btn-hero-primary:hover {
   background-color: #FFFFFF;
-  color: #0A2F2B;
+  color: #072F38;
 }
 
 .closing-cta .btn-outline,
@@ -2588,7 +2615,7 @@ html[lang="hi"] .hero-editorial-title em {
     display: block;
     margin-bottom: 12pt;
     padding-bottom: 8pt;
-    border-bottom: 2px solid #0E403B;
+    border-bottom: 2px solid #0D5D6C;
   }
 
   .portal-page {

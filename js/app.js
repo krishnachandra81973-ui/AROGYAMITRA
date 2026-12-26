@@ -197,7 +197,7 @@
     if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(state.theme === 'dark'));
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#0A0E0D' : '#0E403B');
+    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#071316' : '#0D5D6C');
   }
 
   function applyLanguage(lang) {
@@ -214,6 +214,12 @@
       const active = btn.getAttribute('data-lang') === nextLang;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
+    });
+
+    document.querySelectorAll('[data-brand-wordmark="true"]').forEach((el) => {
+      el.innerHTML = nextLang === 'hi'
+        ? '<span class="brand-arogya">आरोग्य</span><span class="brand-mitra">मित्र</span><span class="brand-ai">AI</span>'
+        : '<span class="brand-arogya">Arogya</span><span class="brand-mitra">Mitra</span><span class="brand-ai">AI</span>';
     });
 
     renderAuthUI();
