@@ -9,46 +9,46 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces & neutrals (Logo Warm Ivory Light) */
-  --bg: #F8F8F2;
+  /* Surfaces & neutrals (Richer Logo Sage-Ivory Light) */
+  --bg: #ECF2EF;
   --bg-elevated: #FFFFFF;
-  --surface: #FFFFFF;
-  --surface-muted: #EFF5F2;
-  --surface-subtle: #E3EEE9;
-  --border: #D0DFD9;
-  --border-light: #E2ECE7;
-  --border-strong: #A9C4BA;
+  --surface: #F7FAF8;
+  --surface-muted: #DFE9E5;
+  --surface-subtle: #D2E0DA;
+  --border: #B8CCC5;
+  --border-light: #CBDAD4;
+  --border-strong: #8FAEA3;
 
-  /* Text (Light — Deep Ocean-Teal Ink) */
-  --text: #0B282E;          /* 14.52:1 on --bg */
-  --text-muted: #3D5558;    /*  7.47:1 on --bg, 7.21:1 on --surface-muted */
-  --text-soft: #4B6366;     /*  6.01:1 on --bg, 5.80:1 on --surface-muted, 5.39:1 on --surface-subtle */
+  /* Text (Light — Deeper Ocean-Teal Ink) */
+  --text: #071F24;
+  --text-muted: #2F474A;
+  --text-soft: #425B5E;
 
-  /* Brand Primary — "Arogya" Ocean Teal */
-  --primary: #0D5D6C;       /*  7.50:1 with #FFFFFF */
-  --primary-bright: #1B8A94;/* Logo aqua transition (decorative/borders/gradients) */
-  --primary-hover: #094753; /* 10.31:1 with #FFFFFF */
+  /* Brand Primary — Deeper "Arogya" Ocean Teal */
+  --primary: #08434E;
+  --primary-bright: #14747E;
+  --primary-hover: #06313A;
   --primary-fg: #FFFFFF;
-  --primary-soft: #E3F2F3;
-  --primary-text: #0B5665;  /*  7.21:1 on --primary-soft */
-  --primary-border: #94C5CB;
-  --accent-mark: #229699;
+  --primary-soft: #D3EAEB;
+  --primary-text: #073F4A;
+  --primary-border: #7EB3B9;
+  --accent-mark: #1B8085;
 
   /* Brand Wordmark Dual-Tone */
-  --logo-arogya: #0D5D6C;   /* 7.50:1 on #FFFFFF */
-  --logo-mitra: #1D7F5C;    /* 4.95:1 on #FFFFFF, 4.64:1 on #F8F8F2 */
-  --brand-aqua: #249A9A;
-  --brand-leaf: #52A663;
-  --brand-gradient: linear-gradient(135deg, #0D5D6C 0%, #229699 52%, #3DA978 100%);
+  --logo-arogya: #08434E;
+  --logo-mitra: #146346;
+  --brand-aqua: #1C8585;
+  --brand-leaf: #3E8E52;
+  --brand-gradient: linear-gradient(135deg, #08434E 0%, #1C8585 52%, #2E8E64 100%);
 
-  /* Secondary Brand Accent — "Mitra" Herbal Emerald (mapped onto --terracotta* aliases for zero broken refs) */
-  --terracotta: #24936C;         /* Decorative / large >=24px display italics */
-  --terracotta-btn: #1B7654;     /* 5.58:1 with #FFFFFF for solid buttons/badges */
-  --terracotta-hover: #155F43;   /* 7.62:1 with #FFFFFF */
+  /* Secondary Brand Accent — Deeper "Mitra" Herbal Emerald */
+  --terracotta: #1B7A58;
+  --terracotta-btn: #146044;
+  --terracotta-hover: #0F4B35;
   --terracotta-fg: #FFFFFF;
-  --terracotta-soft: #E4F5EC;
-  --terracotta-text: #166547;    /* 6.22:1 on #E4F5EC, 6.60:1 on --bg */
-  --terracotta-border: #95D2B7;
+  --terracotta-soft: #D6EFE2;
+  --terracotta-text: #11543B;
+  --terracotta-border: #7DC4A4;
 
   /* Multi-pillar editorial accents (Light, logo-harmonized) */
   --accent-sky: #1B8A94;
@@ -60,22 +60,22 @@
   --accent-indigo-bg: #E0F2F5;
 
   /* Civic safety & CTA strips (Light) */
-  --safety-bg: #072F38;          /* 13.52:1 with #F5FAF8 */
+  --safety-bg: #052229;
   --safety-fg: #F5FAF8;
-  --emergency-bg: #B91C1C;       /*  6.47:1 with #FFFFFF (kept crimson for 112 life safety) */
+  --emergency-bg: #B91C1C;
   --emergency-fg: #FFFFFF;
-  --whatsapp-bg: #146C43;        /*  6.45:1 with #FFFFFF */
+  --whatsapp-bg: #146C43;
   --whatsapp: #146C43;
   --whatsapp-hover: #0F5132;
   --whatsapp-fg: #FFFFFF;
 
   /* Featured dark ocean-teal surface (Ticker / Voice Band / Featured Annual Pass) */
-  --botanical-bg: #083A44;
-  --botanical-surface: #0C4B57;
-  --botanical-border: rgba(110, 231, 183, 0.22);
-  --botanical-fg: #F6FAF7;       /* 11.73:1 on #083A44 */
-  --botanical-muted: #C8E1DC;    /*  8.98:1 on #083A44 */
-  --botanical-mint: #6EE7B7;     /*  8.11:1 on #083A44 */
+  --botanical-bg: #062B33;
+  --botanical-surface: #0A3E49;
+  --botanical-border: rgba(110, 231, 183, 0.24);
+  --botanical-fg: #F6FAF7;
+  --botanical-muted: #C8E1DC;
+  --botanical-mint: #6EE7B7;
 
   /* Semantic feedback (Light) */
   --success: #166534;            /* 6.49:1 on #DCFCE7 */
@@ -97,12 +97,12 @@
   --btn-danger-fg: #FFFFFF;
 
   /* Focus, cursor spotlight & overlays */
-  --focus-ring: #1B8A94;
-  --header-bg: rgba(248, 248, 242, 0.86);
-  --overlay-bg: rgba(7, 47, 56, 0.48);
-  --spotlight-color: rgba(34, 150, 153, 0.16);
-  --skeleton-base: #E3EEE9;
-  --skeleton-sheen: #F3F8F5;
+  --focus-ring: #14747E;
+  --header-bg: rgba(236, 242, 239, 0.90);
+  --overlay-bg: rgba(5, 34, 41, 0.56);
+  --spotlight-color: rgba(20, 116, 126, 0.20);
+  --skeleton-base: #D2E0DA;
+  --skeleton-sheen: #E6F0EC;
 
   /* Typography */
   --font-display: "Instrument Serif", "Noto Sans Devanagari", Georgia, serif;
