@@ -2292,13 +2292,17 @@
     if ($('btn-reset-catalog-empty')) $('btn-reset-catalog-empty').addEventListener('click', resetCatalogFilters);
 
     document.addEventListener('keydown', (ev) => {
+      const key = String(ev.key || '').toLowerCase();
       if (ev.key === 'Escape') {
         closeAllOverlays();
-      } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+      } else if ((ev.ctrlKey || ev.metaKey) && key === 'k') {
         ev.preventDefault();
         openSearchModal();
+      } else if (((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && key === 'u') || (ev.metaKey && ev.altKey && key === 'u')) {
+        ev.preventDefault();
+        ev.stopPropagation();
       }
-    });
+    }, true);
 
     window.addEventListener('resize', () => {
       if (window.innerWidth > 960) {
