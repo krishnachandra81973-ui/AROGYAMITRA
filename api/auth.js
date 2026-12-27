@@ -2,6 +2,7 @@
 
 const auth = require('../lib/auth');
 const otp = require('../lib/otp');
+const { getClientIp, checkRateLimit } = require('../lib/rate-limit');
 const {
   applyCors,
   parseQuery,
@@ -10,6 +11,10 @@ const {
 } = require('../lib/http');
 
 const MAX_BODY_BYTES = 16 * 1024;
+const OTP_SEND_WINDOW_MS = 15 * 60 * 1000;
+const OTP_SEND_MAX_PER_EMAIL = 5;
+const OTP_SEND_MAX_PER_IP = 15;
+const OTP_VERIFY_MAX_PER_IP = 25;
 
 module.exports = async function handler(req, res) {
   if (!applyCors(req, res)) {
@@ -65,6 +70,34 @@ module.exports = async function handler(req, res) {
         res.setHeader('Allow', 'POST');
         return sendJson(res, 405, { error: 'Method not allowed. Use POST.' });
       }
+      const clientIp = getClientIp(req);
+      const normEmail = otp.normalizeEmail(body.email);
+      const ipLimit = checkRateLimit(`send-otp:ip:${clientIp}`, {
+        max: OTP_SEND_MAX_PER_IP,
+        windowMs: OTP_SEND_WINDOW_MS
+      });
+      if (!ipLimit.allowed) {
+        return sendJson(
+          res,
+          429,
+          { error: 'Too many OTP requests from this network. Please try again later.' },
+          { 'Retry-After': String(ipLimit.retryAfterSec) }
+        );
+      }
+      if (normEmail) {
+        const emailLimit = checkRateLimit(`send-otp:email:${normEmail}`, {
+          max: OTP_SEND_MAX_PER_EMAIL,
+          windowMs: OTP_SEND_WINDOW_MS
+        });
+        if (!emailLimit.allowed) {
+          return sendJson(
+            res,
+            429,
+            { error: 'Too many OTP requests for this Gmail address. Please wait before retrying.' },
+            { 'Retry-After': String(emailLimit.retryAfterSec) }
+          );
+        }
+      }
       const lang = body.lang === 'hi' ? 'hi' : 'en';
       const result = await otp.issueOtp({
         name: body.name || body.fullName || body.full_name,
@@ -88,6 +121,19 @@ module.exports = async function handler(req, res) {
       if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST');
         return sendJson(res, 405, { error: 'Method not allowed. Use POST.' });
+      }
+      const clientIp = getClientIp(req);
+      const verifyLimit = checkRateLimit(`verify-otp:ip:${clientIp}`, {
+        max: OTP_VERIFY_MAX_PER_IP,
+        windowMs: OTP_SEND_WINDOW_MS
+      });
+      if (!verifyLimit.allowed) {
+        return sendJson(
+          res,
+          429,
+          { error: 'Too many OTP verification attempts. Please try again later.' },
+          { 'Retry-After': String(verifyLimit.retryAfterSec) }
+        );
       }
       const { user } = await otp.verifyOtp({
         email: body.email,

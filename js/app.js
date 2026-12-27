@@ -6,10 +6,19 @@
 
   const STORAGE_KEYS = {
     lang: 'arogyamitra_lang_v2',
-    theme: 'arogyamitra_theme_v3',
-    legacyTheme: 'arogyamitra_theme_v2',
-    legacyUser: 'arogyamitra_user'
+    theme: 'arogyamitra_theme_v3'
   };
+  const LEGACY_STORAGE_KEYS = [
+    'dosemitra_user',
+    'dosemitra_lang',
+    'dosemitra_theme',
+    'dosemitra_token',
+    'arogyamitra_user',
+    'arogyamitra_token',
+    'arogyamitra_theme',
+    'arogyamitra_theme_v2',
+    'arogyamitra_lang'
+  ];
 
   const VALID_ROUTES = [
     'landing',
@@ -67,7 +76,6 @@
     lang: 'en',
     theme: 'light',
     user: null,
-    authToken: '',
     route: 'landing',
     heroShowcaseIdx: 0,
     scrollyActiveIdx: 0,
@@ -2301,10 +2309,15 @@
     });
   }
 
+  function cleanupLegacyStorage() {
+    LEGACY_STORAGE_KEYS.forEach((key) => {
+      safeStorageRemove(key);
+    });
+  }
+
   function init() {
-    // Clear legacy unverified profile & light-mode override
-    safeStorageRemove(STORAGE_KEYS.legacyUser);
-    safeStorageRemove(STORAGE_KEYS.legacyTheme);
+    // Clear legacy/stale user, token, language & theme keys from older versions
+    cleanupLegacyStorage();
 
     const savedTheme = safeStorageGet(STORAGE_KEYS.theme);
     const savedLang = safeStorageGet(STORAGE_KEYS.lang);

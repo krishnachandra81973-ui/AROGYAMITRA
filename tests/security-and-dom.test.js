@@ -127,6 +127,14 @@ describe('Security, Dark-Theme DOM, Dataset Sync & Static Contracts (R1, R3, R4,
 
     const appJs = readText('js/app.js');
     assert.match(appJs, /theme\s*:\s*['"]light['"]/, 'js/app.js must default state.theme to light');
+    assert.ok(appJs.includes('dosemitra_user'), 'js/app.js must clean up legacy dosemitra_user key');
+    assert.ok(appJs.includes('dosemitra_lang'), 'js/app.js must clean up legacy dosemitra_lang key');
+    assert.ok(appJs.includes('arogyamitra_theme_v2'), 'js/app.js must clean up legacy arogyamitra_theme_v2 key');
+    assert.equal(appJs.includes('authToken'), false, 'js/app.js must not store session authToken in client state');
+
+    const platformJs = readText('js/platform.js');
+    assert.equal(platformJs.includes('res.token'), false, 'js/platform.js must rely on HttpOnly cookie instead of storing res.token');
+    assert.equal(platformJs.includes('localStorage'), false, 'js/platform.js must not write auth/user data to localStorage');
   });
 
   it('keeps data/govt_medicines_dataset.json, medicines_data.json, and js/data.js in strict sync (>= 85 medicines)', () => {

@@ -34,6 +34,7 @@ applyTestEnv();
 const { startServer } = require('../dev-server');
 const db = require('../lib/db');
 const mailer = require('../lib/mailer');
+const { resetRateLimits } = require('../lib/rate-limit');
 
 // 1x1 transparent PNG (valid PNG header + IHDR + IDAT + IEND)
 const BLANK_1X1_PNG_BASE64 =
@@ -43,6 +44,7 @@ async function startTestServer() {
   applyTestEnv();
   db.resetMemoryStore();
   mailer.clearMockOutbox();
+  resetRateLimits();
   const { server, port, host } = await startServer({ port: 0, host: '127.0.0.1' });
   const baseUrl = `http://${host}:${port}`;
   return {
@@ -58,6 +60,7 @@ function resetState() {
   applyTestEnv();
   db.resetMemoryStore();
   mailer.clearMockOutbox();
+  resetRateLimits();
 }
 
 function extractCookiesFromResponse(res) {

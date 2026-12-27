@@ -189,4 +189,36 @@ describe('Auth & Gmail OTP Flow (R3)', () => {
     assert.equal(loggedOutSession.status, 200);
     assert.equal(loggedOutSession.data.authenticated, false);
   });
+
+  it('enforces strict rate limiting (429 + Retry-After) on /api/auth/send-otp and sets HttpOnly+Secure+SameSite cookie over HTTPS', async () => {
+    for (let i = 1; i <= 5; i++) {
+      const r = await apiRequest(srv.baseUrl, '/api/auth/send-otp', {
+        method: 'POST',
+        body: { name: 'Rate Test', phone: '9876501234', email: 'ratelimit.user@gmail.com' }
+      });
+      assert.equal(r.status, 200, `Request ${i} should succeed`);
+    }
+
+    const sixth = await apiRequest(srv.baseUrl, '/api/auth/send-otp', {
+      method: 'POST',
+      body: { name: 'Rate Test', phone: '9876501234', email: 'ratelimit.user@gmail.com' }
+    });
+    assert.equal(sixth.status, 429, '6th OTP send in 15 min window must return 429');
+    assert.ok(Number(sixth.headers.get('retry-after')) >= 1, '429 must include Retry-After header');
+
+    const latestOtp = mailer.getMockOutbox()[mailer.getMockOutbox().length - 1].otp;
+    const verifyHttps = await apiRequest(srv.baseUrl, '/api/auth/verify-otp', {
+      method: 'POST',
+      headers: { 'X-Forwarded-Proto': 'https' },
+      body: { email: 'ratelimit.user@gmail.com', otp: latestOtp }
+    });
+    assert.equal(verifyHttps.status, 200);
+    const setCookies = typeof verifyHttps.headers.getSetCookie === 'function'
+      ? verifyHttps.headers.getSetCookie()
+      : [verifyHttps.headers.get('set-cookie') || ''];
+    const sessionCookie = setCookies.find((c) => c.startsWith('am_session=')) || '';
+    assert.match(sessionCookie, /;\s*HttpOnly\b/i, 'am_session cookie must be HttpOnly');
+    assert.match(sessionCookie, /;\s*Secure\b/i, 'am_session cookie must be Secure over HTTPS');
+    assert.match(sessionCookie, /;\s*SameSite=Lax\b/i, 'am_session cookie must be SameSite=Lax');
+  });
 });

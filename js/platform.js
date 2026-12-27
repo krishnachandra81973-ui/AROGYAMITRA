@@ -189,7 +189,6 @@
         body: { email, otp: otpCode }
       });
       state.user = res.user;
-      state.authToken = res.token || '';
       App.renderAuthUI();
       showAuthDetailsStep();
       closeAuthModal(false);
@@ -224,7 +223,6 @@
       /* ignore */
     }
     state.user = null;
-    state.authToken = '';
     pState.notifications = [];
     pState.unreadCount = 0;
     pState.triage.consultations = [];
