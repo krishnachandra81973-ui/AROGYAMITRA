@@ -210,7 +210,7 @@
     if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(state.theme === 'dark'));
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#061114' : '#F4F7F5');
+    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#061114' : '#D5E2DD');
   }
 
   function updateDynamicDatasetCounts() {

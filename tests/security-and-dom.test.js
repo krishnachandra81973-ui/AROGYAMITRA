@@ -43,8 +43,8 @@ describe('Security, Dark-Theme DOM, Dataset Sync & Static Contracts (R1, R3, R4,
     assert.match(html, /<html[^>]*data-theme=["']light["']/i, '<html> must default to data-theme="light"');
     assert.match(
       html,
-      /<meta[^>]*name=["']theme-color["'][^>]*content=["']#F4F7F5["']/i,
-      'theme-color meta must be #F4F7F5'
+      /<meta[^>]*name=["']theme-color["'][^>]*content=["']#D5E2DD["']/i,
+      'theme-color meta must be #D5E2DD'
     );
 
     const requiredIds = [
@@ -107,8 +107,8 @@ describe('Security, Dark-Theme DOM, Dataset Sync & Static Contracts (R1, R3, R4,
   it('css/tokens.css uses light daylight canvas with deep dark accent tokens, keeps dark mode option, and includes responsive media queries', () => {
     const tokens = readText('css/tokens.css');
     assert.match(tokens, /color-scheme\s*:\s*light/i);
-    assert.match(tokens, /--bg\s*:\s*#f4f7f5/i);
-    assert.match(tokens, /--primary\s*:\s*#063943/i);
+    assert.match(tokens, /--bg\s*:\s*#d5e2dd/i);
+    assert.match(tokens, /--primary\s*:\s*#042e37/i);
     assert.match(tokens, /\[data-theme="dark"\]/i, 'Optional dark theme override must remain defined');
 
     const cssDir = path.join(ROOT_DIR, 'css');

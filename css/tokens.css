@@ -1,7 +1,7 @@
-/* ArogyaMitra — Daylight Editorial Clinical Luxury Design Tokens
- * Light warm-alabaster canvas (#F4F7F5) & crisp pure-white cards (#FFFFFF),
- * paired with deep rich ocean-teal (#063943), deep forest-emerald (#0B4A34),
- * warm editorial terracotta (#A8442A), and midnight-teal anchor bands (#05262E).
+/* ArogyaMitra — Deepened Sage-Teal Editorial Design Tokens
+ * Rich muted eucalyptus-sage canvas (#D5E2DD) & soft sage-ivory cards (#E7F0EC),
+ * paired with deep midnight ocean-teal (#042E37), deep forest-emerald (#09452F),
+ * deep editorial copper (#94371F), and midnight-teal anchor bands (#041E24).
  * Matched to the official ArogyaMitra logo with WCAG AA/AAA ink contrast.
  */
 
@@ -9,101 +9,101 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Light daylight surfaces with clear layered depth */
-  --bg: #F4F7F5;
-  --bg-elevated: #FFFFFF;
-  --surface: #FFFFFF;
-  --surface-muted: #E8EFEC;
-  --surface-subtle: #DBE6E1;
-  --border: #C7D7D1;
-  --border-light: #DCE7E2;
-  --border-strong: #8AA79E;
+  /* Rich softened sage-teal surfaces with clear layered depth (no stark white glare) */
+  --bg: #D5E2DD;
+  --bg-elevated: #EAF2EE;
+  --surface: #E7F0EC;
+  --surface-muted: #C2D4CE;
+  --surface-subtle: #B2C7C0;
+  --border: #94B0A7;
+  --border-light: #B0C6BE;
+  --border-strong: #6A8B81;
 
-  /* Deep rich dark typography (WCAG AAA on light surfaces) */
-  --text: #061C22;
-  --text-muted: #213C43;
-  --text-soft: #415D63;
+  /* Deep rich dark typography (WCAG AA/AAA on sage surfaces) */
+  --text: #04161B;
+  --text-muted: #183238;
+  --text-soft: #2E4A50;
 
   /* Brand Primary — Deep Ocean Teal (logo-matched) */
-  --primary: #063943;
-  --primary-bright: #0E6E6B;
-  --primary-hover: #042830;
+  --primary: #042E37;
+  --primary-bright: #0A5E5B;
+  --primary-hover: #032127;
   --primary-fg: #FFFFFF;
-  --primary-soft: #D7ECEA;
-  --primary-text: #053640;
-  --primary-border: #7FB3B1;
-  --accent-mark: #0E6E6B;
+  --primary-soft: #BCDAD7;
+  --primary-text: #042E37;
+  --primary-border: #629A97;
+  --accent-mark: #0A5E5B;
 
   /* Brand Wordmark Dual-Tone */
-  --logo-arogya: #063943;
-  --logo-mitra: #0B4A34;
-  --brand-aqua: #0E6E6B;
-  --brand-leaf: #136B4B;
-  --brand-gradient: linear-gradient(135deg, #063943 0%, #0E6E6B 52%, #0B4A34 100%);
+  --logo-arogya: #042E37;
+  --logo-mitra: #09452F;
+  --brand-aqua: #0A5E5B;
+  --brand-leaf: #0E5A3E;
+  --brand-gradient: linear-gradient(135deg, #042E37 0%, #0A5E5B 52%, #09452F 100%);
 
-  /* Secondary Brand Accent — Deep Forest Emerald + Warm Editorial Copper */
-  --terracotta: #A8442A;
-  --terracotta-btn: #0D563C;
-  --terracotta-hover: #083D2A;
+  /* Secondary Brand Accent — Deep Forest Emerald + Deep Editorial Copper */
+  --terracotta: #94371F;
+  --terracotta-btn: #09452F;
+  --terracotta-hover: #063222;
   --terracotta-fg: #FFFFFF;
-  --terracotta-soft: #D7EFE3;
-  --terracotta-text: #0B4A34;
-  --terracotta-border: #74B699;
-  --accent-warm: #A8442A;
-  --accent-warm-soft: #F9EAE4;
-  --accent-warm-border: #E5B4A3;
+  --terracotta-soft: #BBDCCB;
+  --terracotta-text: #083D29;
+  --terracotta-border: #5FA286;
+  --accent-warm: #94371F;
+  --accent-warm-soft: #ECD6CE;
+  --accent-warm-border: #CA927E;
 
   /* Multi-pillar editorial accents */
-  --accent-sky: #063943;
-  --accent-emerald: #0B4A34;
-  --accent-emerald-bg: #D7EFE3;
-  --accent-amber: #8A3F09;
-  --accent-amber-bg: #FCEFD8;
-  --accent-indigo: #063943;
-  --accent-indigo-bg: #D7ECEA;
+  --accent-sky: #042E37;
+  --accent-emerald: #083D29;
+  --accent-emerald-bg: #BBDCCB;
+  --accent-amber: #7A3706;
+  --accent-amber-bg: #EFE0C1;
+  --accent-indigo: #042E37;
+  --accent-indigo-bg: #BCDAD7;
 
   /* Civic emergency & sharing actions */
-  --emergency-bg: #B91C1C;
+  --emergency-bg: #A91919;
   --emergency-fg: #FFFFFF;
-  --whatsapp-bg: #0D5B37;
-  --whatsapp: #0D5B37;
-  --whatsapp-hover: #084127;
+  --whatsapp-bg: #0B4E2F;
+  --whatsapp: #0B4E2F;
+  --whatsapp-hover: #073922;
   --whatsapp-fg: #FFFFFF;
 
   /* High-contrast deep midnight-teal anchor bands (Ticker, Triage bento, Featured card, CTA) */
-  --botanical-bg: #05262E;
-  --botanical-surface: #0A3842;
-  --botanical-border: rgba(110, 231, 183, 0.24);
-  --botanical-fg: #F5FBF9;
-  --botanical-muted: #C2D9D4;
+  --botanical-bg: #041E24;
+  --botanical-surface: #083039;
+  --botanical-border: rgba(110, 231, 183, 0.28);
+  --botanical-fg: #F0F8F5;
+  --botanical-muted: #B9D3CD;
   --botanical-mint: #6EE7B7;
 
   /* Semantic feedback */
-  --success: #0C5532;
-  --success-bg: #DCF2E7;
+  --success: #094729;
+  --success-bg: #C1E2D0;
   --success-fg: #FFFFFF;
-  --success-border: #7DC4A0;
+  --success-border: #5EA784;
 
-  --warn: #8A3F09;
-  --warn-bg: #FDF0DB;
+  --warn: #763305;
+  --warn-bg: #F1DFBE;
   --warn-fg: #2B1702;
-  --warn-border: #E6B56A;
+  --warn-border: #D09A49;
 
-  --danger: #9F1D1D;
-  --danger-bg: #FDE9E8;
+  --danger: #8E1818;
+  --danger-bg: #F1D3D2;
   --danger-fg: #FFFFFF;
-  --danger-border: #EEACAC;
-  --btn-danger-bg: #B91C1C;
-  --btn-danger-hover: #991B1B;
+  --danger-border: #D68B8B;
+  --btn-danger-bg: #A91919;
+  --btn-danger-hover: #8B1313;
   --btn-danger-fg: #FFFFFF;
 
   /* Focus, cursor spotlight & overlays */
-  --focus-ring: #0E6E6B;
-  --header-bg: rgba(244, 247, 245, 0.86);
-  --overlay-bg: rgba(4, 24, 30, 0.56);
-  --spotlight-color: rgba(6, 57, 67, 0.08);
-  --skeleton-base: #DBE6E1;
-  --skeleton-sheen: #EDF3F0;
+  --focus-ring: #042E37;
+  --header-bg: rgba(203, 219, 213, 0.90);
+  --overlay-bg: rgba(3, 18, 22, 0.62);
+  --spotlight-color: rgba(4, 46, 55, 0.10);
+  --skeleton-base: #B9CEC7;
+  --skeleton-sheen: #D7E4DF;
 
   /* Editorial Typography Pairing (with native Devanagari harmony) */
   --font-display: "Fraunces", "Anek Devanagari", "Noto Sans Devanagari", Georgia, serif;
