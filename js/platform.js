@@ -506,7 +506,15 @@
 
     const docs = pState.triage.doctors || [];
     if (!docs.length) {
-      grid.innerHTML = '<p class="text-muted">' + escapeHtml(t('triageNoDoctors')) + '</p>';
+      grid.innerHTML =
+        '<div class="card-muted" style="grid-column:1 / -1;display:flex;flex-direction:column;gap:0.45rem;">' +
+          '<strong>' + escapeHtml(t('triageNoDoctors')) + '</strong>' +
+          '<span class="text-soft" style="font-size:var(--text-xs);">' +
+            (state.lang === 'hi'
+              ? 'पार्टनर डॉक्टर सूची लोड करने के लिए बैकएंड डेटाबेस (Supabase) कनेक्शन सेटअप करें या एडमिन पैनल से डॉक्टर जोड़ें।'
+              : 'Partner doctor listings will appear once the backend Supabase directory is connected or doctors are added in Admin.') +
+          '</span>' +
+        '</div>';
       return;
     }
 
@@ -773,8 +781,21 @@
         pState.orders.selectedLabId = pState.orders.labs[0].id;
       }
       renderPartnersForOrders();
-    } catch (err) {
-      showToast(err.message, 'error');
+    } catch (_) {
+      pState.orders.stores = [];
+      pState.orders.labs = [];
+      renderPartnersForOrders();
+      const emptyMsg = state.lang === 'hi'
+        ? 'पार्टनर स्टोर और पैथोलॉजी लैब सूची अभी उपलब्ध नहीं है — Supabase डेटाबेस कनेक्ट होते ही यहां नजदीकी विकल्प दिखेंगे।'
+        : 'Partner medical stores and pathology labs are temporarily unavailable. Connect the Supabase directory in deployment settings to load live partner listings.';
+      const storesGrid = $('orders-stores-grid');
+      if (storesGrid) {
+        storesGrid.innerHTML = '<div class="card-muted" style="grid-column:1 / -1;font-size:var(--text-sm);color:var(--text-muted);">' + escapeHtml(emptyMsg) + '</div>';
+      }
+      const labsGrid = $('orders-labs-grid');
+      if (labsGrid) {
+        labsGrid.innerHTML = '<div class="card-muted" style="grid-column:1 / -1;font-size:var(--text-sm);color:var(--text-muted);">' + escapeHtml(emptyMsg) + '</div>';
+      }
     }
   }
 

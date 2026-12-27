@@ -6,8 +6,8 @@
 
   const STORAGE_KEYS = {
     lang: 'arogyamitra_lang_v2',
-    theme: 'arogyamitra_theme_v2',
-    legacyTheme: 'arogyamitra_theme',
+    theme: 'arogyamitra_theme_v3',
+    legacyTheme: 'arogyamitra_theme_v2',
     legacyUser: 'arogyamitra_user'
   };
 
@@ -48,16 +48,24 @@
   ];
 
   const HERO_SHOWCASE_META = {
-    23: { image: 'samples/sample1.jpg', conf: 96, tabLabel: 'Januvia 100' },
-    14: { image: 'samples/sample2.jpg', conf: 94, tabLabel: 'Telma-H' },
-    25: { image: 'samples/media_1791218841325.jpg', conf: 93, tabLabel: 'Rosuvas 10' },
-    26: { image: 'samples/sample3.jpg', conf: 82, tabLabel: 'Augmentin' }
+    23: { image: 'assets/hero-rx-1.svg', conf: 96, tabLabel: 'Januvia 100' },
+    14: { image: 'assets/hero-rx-2.svg', conf: 94, tabLabel: 'Telma-H' },
+    25: { image: 'assets/hero-rx-3.svg', conf: 93, tabLabel: 'Rosuvas 10' },
+    26: { image: 'assets/hero-rx-4.svg', conf: 82, tabLabel: 'Augmentin' }
+  };
+  const SAMPLE_PREVIEW_MAP = {
+    sample1: 'assets/hero-rx-1.svg',
+    sample2: 'assets/hero-rx-2.svg',
+    sample3: 'assets/hero-rx-4.svg',
+    sample4: 'assets/hero-rx-2.svg',
+    media_1791218841325: 'assets/hero-rx-3.svg',
+    sample5: 'assets/hero-rx-3.svg'
   };
   const TICKER_MEDICINE_IDS = [23, 22, 14, 25, 26, 8, 11, 31, 40, 19];
 
   const state = {
     lang: 'en',
-    theme: 'dark',
+    theme: 'light',
     user: null,
     authToken: '',
     route: 'landing',
@@ -190,7 +198,7 @@
    * Theme & Language
    * ------------------------------------------------------------------------ */
   function applyTheme(theme) {
-    state.theme = theme === 'light' ? 'light' : 'dark';
+    state.theme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', state.theme);
     safeStorageSet(STORAGE_KEYS.theme, state.theme);
 
@@ -202,7 +210,7 @@
     if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(state.theme === 'dark'));
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#061114' : '#08434E');
+    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#061114' : '#F4F7F5');
   }
 
   function updateDynamicDatasetCounts() {
@@ -661,7 +669,7 @@
     const items = DATA.LANDING_COMPARISON || [];
     return items.slice(0, 4).map((m) => {
       const meta = HERO_SHOWCASE_META[m.id] || {
-        image: 'samples/sample1.jpg',
+        image: 'assets/hero-rx-1.svg',
         conf: 92,
         tabLabel: m.brand_name
       };
@@ -1011,9 +1019,10 @@
         const selected = state.selectedSampleId === s.id;
         const label = state.lang === 'en' ? s.label_en : s.label_hi;
         const countText = (s.medicines || []).length + ' Rx';
+        const thumbSrc = SAMPLE_PREVIEW_MAP[s.id] || s.image;
         return (
           '<button type="button" class="sample-card' + (selected ? ' selected' : '') + '" data-sample-id="' + escapeHtml(s.id) + '" aria-pressed="' + String(selected) + '">' +
-            '<img class="sample-thumb" src="' + escapeHtml(s.image) + '" alt="' + escapeHtml(label) + '" loading="lazy">' +
+            '<img class="sample-thumb" src="' + escapeHtml(thumbSrc) + '" alt="' + escapeHtml(label) + '" loading="lazy">' +
             '<span class="sample-card-title">' + escapeHtml(label) + '</span>' +
             '<span class="sample-card-meta">' +
               '<span class="badge badge-primary">' + escapeHtml(t('demoSamplePill')) + '</span>' +
@@ -1124,7 +1133,7 @@
 
     hideScanUnconfigured();
     renderScannerSamples();
-    setPreviewImage(sample.image, state.lang === 'en' ? sample.label_en : sample.label_hi);
+    setPreviewImage(SAMPLE_PREVIEW_MAP[sampleId] || sample.image, state.lang === 'en' ? sample.label_en : sample.label_hi);
     updateScannerStatusUI('previewStatusScanning', 'badge-primary');
 
     // Load actual sample image bytes so submission & hashing match server 1:1
@@ -2300,7 +2309,7 @@
     const savedTheme = safeStorageGet(STORAGE_KEYS.theme);
     const savedLang = safeStorageGet(STORAGE_KEYS.lang);
 
-    applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+    applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
     resetChat();
     bindEvents();
     applyLanguage(savedLang === 'hi' ? 'hi' : 'en');

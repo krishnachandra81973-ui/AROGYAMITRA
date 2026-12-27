@@ -11,9 +11,14 @@
   top: 0;
   z-index: var(--z-header);
   background-color: var(--header-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(6, 28, 34, 0.02);
+}
+
+.site-header .brand-sub {
+  display: none;
 }
 
 .header-inner {
@@ -441,22 +446,22 @@
  * -------------------------------------------------------------------------- */
 .desktop-ai-fab {
   position: fixed;
-  right: var(--sp-6);
-  bottom: var(--sp-6);
+  right: 20px;
+  bottom: 20px;
   z-index: var(--z-fab);
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.48rem 1.05rem 0.48rem 0.5rem;
-  border: 1px solid rgba(94, 234, 212, 0.28);
+  gap: 0.5rem;
+  padding: 0.38rem 0.92rem 0.38rem 0.42rem;
+  border: 1px solid rgba(110, 231, 183, 0.34);
   border-radius: var(--r-full);
-  background-color: var(--primary);
+  background: linear-gradient(135deg, #063943 0%, #0B4A34 100%);
   color: #FFFFFF;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: -0.01em;
-  box-shadow: var(--shadow-lg);
-  transition: transform var(--t-fast) ease, background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+  box-shadow: 0 12px 28px -6px rgba(6, 28, 34, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  transition: transform var(--t-fast) ease, filter var(--t-fast) ease, box-shadow var(--t-fast) ease;
 }
 
 .fab-logo {
@@ -465,14 +470,14 @@
   border-radius: var(--r-full);
   object-fit: cover;
   background-color: #FFFFFF;
-  box-shadow: 0 0 0 2px rgba(94, 234, 212, 0.35);
+  box-shadow: 0 0 0 2px rgba(110, 231, 183, 0.42);
   flex-shrink: 0;
 }
 
 .desktop-ai-fab:hover {
-  background-color: var(--primary-hover);
+  filter: brightness(1.08);
   transform: translate3d(0, -2px, 0);
-  box-shadow: var(--shadow-glow), var(--shadow-lg);
+  box-shadow: 0 18px 38px -6px rgba(6, 28, 34, 0.46), 0 0 0 2px rgba(110, 231, 183, 0.25);
 }
 
 .fab-dot {

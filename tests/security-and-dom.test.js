@@ -37,14 +37,14 @@ describe('Security, Dark-Theme DOM, Dataset Sync & Static Contracts (R1, R3, R4,
     await srv.close();
   });
 
-  it('index.html enforces dark theme default, required platform views, branding, logo assets, and language toggle', () => {
+  it('index.html enforces light theme default with deep dark brand colors, required platform views, branding, logo assets, and language toggle', () => {
     const html = readText('index.html');
 
-    assert.match(html, /<html[^>]*data-theme=["']dark["']/i, '<html> must default to data-theme="dark"');
+    assert.match(html, /<html[^>]*data-theme=["']light["']/i, '<html> must default to data-theme="light"');
     assert.match(
       html,
-      /<meta[^>]*name=["']theme-color["'][^>]*content=["']#061114["']/i,
-      'theme-color meta must be #061114'
+      /<meta[^>]*name=["']theme-color["'][^>]*content=["']#F4F7F5["']/i,
+      'theme-color meta must be #F4F7F5'
     );
 
     const requiredIds = [
@@ -104,11 +104,12 @@ describe('Security, Dark-Theme DOM, Dataset Sync & Static Contracts (R1, R3, R4,
     }
   });
 
-  it('css/tokens.css uses dark tokens and css/*.css includes responsive media queries', () => {
+  it('css/tokens.css uses light daylight canvas with deep dark accent tokens, keeps dark mode option, and includes responsive media queries', () => {
     const tokens = readText('css/tokens.css');
-    assert.match(tokens, /color-scheme\s*:\s*dark/i);
-    assert.match(tokens, /--bg\s*:\s*#061114/i);
-    assert.match(tokens, /--surface\s*:\s*#0f2329/i);
+    assert.match(tokens, /color-scheme\s*:\s*light/i);
+    assert.match(tokens, /--bg\s*:\s*#f4f7f5/i);
+    assert.match(tokens, /--primary\s*:\s*#063943/i);
+    assert.match(tokens, /\[data-theme="dark"\]/i, 'Optional dark theme override must remain defined');
 
     const cssDir = path.join(ROOT_DIR, 'css');
     const allCss = fs
@@ -119,13 +120,13 @@ describe('Security, Dark-Theme DOM, Dataset Sync & Static Contracts (R1, R3, R4,
     assert.match(allCss, /@media\s*\(/i, 'CSS must include responsive @media queries');
   });
 
-  it('js/i18n.js preserves arogyamitra_lang_v2 and DEFAULT_LANG="en", and js/app.js defaults theme to dark', () => {
+  it('js/i18n.js preserves arogyamitra_lang_v2 and DEFAULT_LANG="en", and js/app.js defaults theme to light', () => {
     const i18n = readText('js/i18n.js');
     assert.ok(i18n.includes('arogyamitra_lang_v2'), 'js/i18n.js must use arogyamitra_lang_v2');
     assert.match(i18n, /DEFAULT_LANG\s*=\s*['"]en['"]/, 'DEFAULT_LANG must be en');
 
     const appJs = readText('js/app.js');
-    assert.match(appJs, /theme\s*:\s*['"]dark['"]/, 'js/app.js must default state.theme to dark');
+    assert.match(appJs, /theme\s*:\s*['"]light['"]/, 'js/app.js must default state.theme to light');
   });
 
   it('keeps data/govt_medicines_dataset.json, medicines_data.json, and js/data.js in strict sync (>= 85 medicines)', () => {

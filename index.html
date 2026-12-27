@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ArogyaMitra (आरोग्यमित्र) — Integrated Healthcare, Rx Scanner &amp; Home Care Platform</title>
   <meta name="description" content="ArogyaMitra — Interactive symptom triage and doctor consultations, official Indian govt medicine &amp; salt prescription scanner, 100% partner medical-store verification, and home COD medicine &amp; pathology ordering.">
-  <meta name="theme-color" content="#061114">
+  <meta name="theme-color" content="#F4F7F5">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -136,8 +136,8 @@
           <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">HI</button>
         </div>
 
-        <button type="button" id="btn-theme-toggle" class="icon-btn header-desktop-only hidden" data-i18n-aria="toggleThemeAria" aria-label="Toggle color theme" aria-pressed="true">
-          <svg class="icon icon-sm" aria-hidden="true"><use id="theme-icon-use" href="#i-sun"/></svg>
+        <button type="button" id="btn-theme-toggle" class="icon-btn header-desktop-only" data-i18n-aria="toggleThemeAria" aria-label="Toggle color theme" aria-pressed="false" title="Toggle Light / Dark theme">
+          <svg class="icon icon-sm" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
         </button>
 
         <div class="nav-auth-group">
@@ -184,12 +184,13 @@
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-stethoscope"/></svg>
                 <span data-i18n="heroCtaTriage">Check Symptoms &amp; Book Doctor</span>
               </a>
-              <a href="#scanner" class="btn btn-hero-sky btn-lg" data-route="scanner">
+              <a href="#scanner" class="btn btn-hero-outline btn-lg" data-route="scanner">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg>
                 <span data-i18n="heroCtaPrimary">Scan Prescription</span>
               </a>
-              <button type="button" class="btn btn-hero-outline btn-lg" data-open-auth="login">
+              <button type="button" class="btn btn-ghost btn-pill btn-sm" data-open-auth="login">
                 <span data-i18n="heroCtaDemo">Sign In via Gmail OTP</span>
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
             </div>
             <div class="hero-trust-inline">
@@ -226,7 +227,7 @@
               </div>
 
               <div class="rx-preview-box">
-                <img id="rx-showcase-img" src="samples/sample1.jpg" alt="Sample prescription preview for Januvia 100" width="420" height="236">
+                <img id="rx-showcase-img" src="assets/hero-rx-1.svg" alt="Sample prescription preview for Januvia 100" width="640" height="360">
                 <div class="scan-beam" aria-hidden="true"></div>
               </div>
 
@@ -441,7 +442,7 @@
                 <div class="scrolly-visual" data-scrolly-visual="1">
                   <span class="eyebrow" data-i18n="scrollyStage2Label">02 · Rx Scan (%)</span>
                   <div class="scrolly-visual-stage">
-                    <img src="samples/sample1.jpg" alt="Sample prescription scan preview" loading="lazy" style="max-height: 195px;">
+                    <img src="assets/hero-rx-1.svg" alt="Sample prescription scan preview" loading="lazy" width="640" height="360" style="max-height: 225px; width: 100%;">
                   </div>
                   <div class="rx-decoded-meta" id="scrolly-cap-1">PMBJP / NLEM-2022 / CDSCO matching with numeric % confidence</div>
                 </div>
