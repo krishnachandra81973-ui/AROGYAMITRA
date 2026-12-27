@@ -1,0 +1,118 @@
+'use strict';
+
+const auth = require('../lib/auth');
+const otp = require('../lib/otp');
+const {
+  applyCors,
+  parseQuery,
+  readJsonBody,
+  sendJson
+} = require('../lib/http');
+
+const MAX_BODY_BYTES = 16 * 1024;
+
+module.exports = async function handler(req, res) {
+  if (!applyCors(req, res)) {
+    return sendJson(res, 403, { error: 'Origin not allowed.' });
+  }
+  if (req.method === 'OPTIONS') {
+    res.statusCode = 204;
+    return res.end();
+  }
+
+  const query = parseQuery(req);
+  let body = {};
+  if (req.method === 'POST' || req.method === 'PATCH') {
+    try {
+      body = await readJsonBody(req, MAX_BODY_BYTES);
+    } catch (err) {
+      return sendJson(res, Number(err && err.statusCode) || 400, {
+        error: (err && err.message) || 'Invalid JSON body.'
+      });
+    }
+  }
+
+  const action = String(query.action || (body && body.action) || 'session').trim().toLowerCase();
+
+  try {
+    if (action === 'session') {
+      if (req.method !== 'GET') {
+        res.setHeader('Allow', 'GET');
+        return sendJson(res, 405, { error: 'Method not allowed. Use GET.' });
+      }
+      const session = auth.getPatientSession(req);
+      return sendJson(res, 200, {
+        authenticated: Boolean(session),
+        user: session ? session.user : null
+      });
+    }
+
+    if (action === 'logout') {
+      if (req.method !== 'POST' && req.method !== 'GET') {
+        res.setHeader('Allow', 'POST, GET');
+        return sendJson(res, 405, { error: 'Method not allowed.' });
+      }
+      auth.clearSessionCookie(res, req, auth.SESSION_COOKIE);
+      return sendJson(res, 200, {
+        ok: true,
+        authenticated: false,
+        user: null
+      });
+    }
+
+    if (action === 'send-otp') {
+      if (req.method !== 'POST') {
+        res.setHeader('Allow', 'POST');
+        return sendJson(res, 405, { error: 'Method not allowed. Use POST.' });
+      }
+      const lang = body.lang === 'hi' ? 'hi' : 'en';
+      const result = await otp.issueOtp({
+        name: body.name || body.fullName || body.full_name,
+        phone: body.phone,
+        email: body.email,
+        lang
+      });
+      return sendJson(res, 200, {
+        ok: true,
+        email: result.email,
+        expiresAt: result.expiresAt,
+        transport: result.transport,
+        message:
+          lang === 'hi'
+            ? `${result.email} पर 6 अंकों का सत्यापन OTP भेजा गया है।`
+            : `A 6-digit verification OTP has been sent to ${result.email}.`
+      });
+    }
+
+    if (action === 'verify-otp') {
+      if (req.method !== 'POST') {
+        res.setHeader('Allow', 'POST');
+        return sendJson(res, 405, { error: 'Method not allowed. Use POST.' });
+      }
+      const { user } = await otp.verifyOtp({
+        email: body.email,
+        otp: body.otp
+      });
+      const session = auth.issuePatientSession(res, req, user);
+      return sendJson(res, 200, {
+        ok: true,
+        authenticated: true,
+        token: session.token,
+        user: {
+          id: user.id,
+          full_name: user.full_name,
+          phone: user.phone,
+          email: user.email,
+          role: user.role || 'patient',
+          email_verified: Boolean(user.email_verified)
+        }
+      });
+    }
+
+    return sendJson(res, 400, { error: `Unknown auth action: ${action}` });
+  } catch (err) {
+    return sendJson(res, Number(err && err.statusCode) || 500, {
+      error: (err && err.message) || 'Authentication request failed.'
+    });
+  }
+};

@@ -12,8 +12,10 @@ env/
 *.sqlite
 *.sqlite3
 
-# Shell scripts & local tooling
+# Shell scripts, local dev server & automated tests
 *.sh
+dev-server.js
+tests/
 .vscode/
 .idea/
 .vercel/
@@ -28,4 +30,4 @@ env/
 uploads/
 *.pdf
 
-# Note: Keep medicines_data.json deployed because api/chat.js and api/scan.js require it.
+# Note: Keep lib/, data/, and medicines_data.json deployed because api/*.js require them.

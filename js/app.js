@@ -6,12 +6,25 @@
 
   const STORAGE_KEYS = {
     lang: 'arogyamitra_lang_v2',
-    theme: 'arogyamitra_theme',
-    user: 'arogyamitra_user'
+    theme: 'arogyamitra_theme_v2',
+    legacyTheme: 'arogyamitra_theme',
+    legacyUser: 'arogyamitra_user'
   };
 
-  const VALID_ROUTES = ['landing', 'home', 'scanner', 'pharmacist', 'catalog', 'work', 'roadmap', 'about'];
-  const MORE_ROUTES = new Set(['work', 'roadmap', 'about']);
+  const VALID_ROUTES = [
+    'landing',
+    'home',
+    'triage',
+    'scanner',
+    'store-confirm',
+    'catalog',
+    'orders',
+    'admin',
+    'work',
+    'roadmap',
+    'about'
+  ];
+  const MORE_ROUTES = new Set(['store-confirm', 'admin', 'work', 'roadmap', 'about']);
   const ALLOWED_UPLOAD_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
   const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
   const MAX_CHAT_LENGTH = 1500;
@@ -35,33 +48,31 @@
   ];
 
   const HERO_SHOWCASE_META = {
-    23: { image: 'assets/demo-rx-1.svg', conf: 96, tabLabel: 'Januvia 100' },
-    14: { image: 'assets/demo-rx-2.svg', conf: 94, tabLabel: 'Telma-H' },
-    25: { image: 'assets/demo-rx-4.svg', conf: 92, tabLabel: 'Rosuvas 10' },
-    26: { image: 'assets/demo-rx-3.svg', conf: 78, tabLabel: 'Augmentin' }
+    23: { image: 'samples/sample1.jpg', conf: 96, tabLabel: 'Januvia 100' },
+    14: { image: 'samples/sample2.jpg', conf: 94, tabLabel: 'Telma-H' },
+    25: { image: 'samples/media_1791218841325.jpg', conf: 93, tabLabel: 'Rosuvas 10' },
+    26: { image: 'samples/sample3.jpg', conf: 82, tabLabel: 'Augmentin' }
   };
   const TICKER_MEDICINE_IDS = [23, 22, 14, 25, 26, 8, 11, 31, 40, 19];
 
   const state = {
     lang: 'en',
-    theme: 'light',
+    theme: 'dark',
     user: null,
+    authToken: '',
     route: 'landing',
-    authMode: 'login',
     heroShowcaseIdx: 0,
     scrollyActiveIdx: 0,
     selectedCategory: 'all',
     catalogQuery: '',
     selectedSampleId: null,
     uploadedFile: null, // { dataUrl, mimeType, name, size }
-    currentScanResult: null, // { source: 'demo'|'live', sampleId?, title, meta, warning, items, totals, hasMissingPrices }
+    currentScanResult: null,
     scanLoading: false,
-    pharmacistCaseId: null,
-    pharmacistCasesState: {},
-    pharmaZoom: 1,
-    pharmaRotate: 0,
-    chatMessages: [], // { role: 'user'|'model', text, redFlag?, redFlagNotice?, isError?, isGreeting? }
-    chatMode: 'checking', // 'checking'|'live'|'demo'
+    chatMessages: [],
+    chatTriageContext: {},
+    chatFollowUpQuestions: [],
+    chatMode: 'checking',
     chatLoading: false,
     lastFocusEl: null,
     speechActive: false
@@ -119,7 +130,7 @@
     try {
       localStorage.setItem(key, val);
     } catch (_) {
-      /* ignore quota/private mode */
+      /* ignore */
     }
   }
 
@@ -143,12 +154,8 @@
   }
 
   function buildLocalRedFlagNotice(selfHarm) {
-    if (state.lang === 'en') {
-      const base = t('chatRedFlagBanner');
-      return selfHarm ? base + ' Tele-MANAS (free, 24x7): 14416.' : base;
-    }
-    const baseHi = t('chatRedFlagBanner');
-    return selfHarm ? baseHi + ' मानसिक सहायता (Tele-MANAS 24x7): 14416।' : baseHi;
+    const base = t('chatRedFlagBanner');
+    return selfHarm ? base + ' Tele-MANAS (24x7): 14416.' : base;
   }
 
   function showToast(message, type) {
@@ -183,25 +190,45 @@
    * Theme & Language
    * ------------------------------------------------------------------------ */
   function applyTheme(theme) {
-    state.theme = theme === 'dark' ? 'dark' : 'light';
+    state.theme = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', state.theme);
     safeStorageSet(STORAGE_KEYS.theme, state.theme);
 
     const iconHref = state.theme === 'dark' ? '#i-sun' : '#i-moon';
     const mainIcon = $('theme-icon-use');
-    const drawerIcon = $('drawer-theme-icon-use');
     if (mainIcon) mainIcon.setAttribute('href', iconHref);
-    if (drawerIcon) drawerIcon.setAttribute('href', iconHref);
 
     const toggleBtn = $('btn-theme-toggle');
     if (toggleBtn) toggleBtn.setAttribute('aria-pressed', String(state.theme === 'dark'));
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#071316' : '#0D5D6C');
+    if (metaTheme) metaTheme.setAttribute('content', state.theme === 'dark' ? '#061114' : '#08434E');
+  }
+
+  function updateDynamicDatasetCounts() {
+    const total = (DATA.MEDICINES_DATA || []).length || 90;
+    const isEn = state.lang === 'en';
+    const heroTrust = $('hero-trust-med-count');
+    if (heroTrust) {
+      heroTrust.textContent = isEn ? total + ' Govt Salt Medicines' : total + ' सरकारी साल्ट दवाएं';
+    }
+    const kpiMedCount = $('kpi-med-count');
+    if (kpiMedCount) kpiMedCount.textContent = String(total);
+
+    const impactCount = $('impact-med-count');
+    if (impactCount) {
+      impactCount.setAttribute('data-count-to', String(total));
+      impactCount.textContent = String(total);
+    }
+
+    const kpiSamples = $('kpi-sample-count');
+    if (kpiSamples) {
+      kpiSamples.textContent = String(Object.keys(DATA.SAMPLES_DATA || {}).length || 5);
+    }
   }
 
   function applyLanguage(lang) {
-    const nextLang = lang === 'en' ? 'en' : 'hi';
+    const nextLang = lang === 'hi' ? 'hi' : 'en';
     state.lang = nextLang;
     if (typeof I18N.applyTranslations === 'function') {
       I18N.applyTranslations(nextLang);
@@ -222,23 +249,22 @@
         : '<span class="brand-arogya">Arogya</span><span class="brand-mitra">Mitra</span>';
     });
 
+    updateDynamicDatasetCounts();
     renderAuthUI();
     renderLandingDynamic();
     renderScannerSamples();
     updateScannerStatusUI();
     if (state.currentScanResult) {
-      if (state.currentScanResult.source === 'demo' && state.currentScanResult.sampleId) {
-        buildAndRenderDemoSampleResult(state.currentScanResult.sampleId, true);
-      } else {
-        renderScanResultsTable(state.currentScanResult);
-      }
+      renderScanResultsTable(state.currentScanResult);
     }
-    renderPharmacistDesk();
     renderCatalogPills();
     renderCatalogTable();
     renderRoadmap();
     syncChatLanguage();
-    updateAuthModalTexts();
+
+    if (window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.onLanguageChange === 'function') {
+      window.ArogyaMitraPlatform.onLanguageChange(nextLang);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -249,6 +275,9 @@
     if (raw === 'privacy' || raw === 'terms') {
       return { route: 'about', scrollTarget: raw };
     }
+    if (raw === 'pharmacist') {
+      return { route: 'store-confirm', scrollTarget: null };
+    }
     if (VALID_ROUTES.includes(raw)) {
       return { route: raw, scrollTarget: null };
     }
@@ -256,7 +285,8 @@
   }
 
   function navigateTo(route, updateHash) {
-    const target = VALID_ROUTES.includes(route) ? route : 'landing';
+    const normalized = route === 'pharmacist' ? 'store-confirm' : route;
+    const target = VALID_ROUTES.includes(normalized) ? normalized : 'landing';
     state.route = target;
 
     document.querySelectorAll('.portal-page').forEach((sec) => {
@@ -304,10 +334,14 @@
     if (target !== 'scanner') stopSpeech();
     window.scrollTo({ top: 0, behavior: 'auto' });
     refreshRevealsForActivePage();
+
+    if (window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.onRouteChange === 'function') {
+      window.ArogyaMitraPlatform.onRouteChange(target);
+    }
   }
 
   /* ------------------------------------------------------------------------
-   * 2D Scroll Motion Engine (progress bar, orb parallax, IntersectionObserver)
+   * 2D Scroll Motion Engine
    * ------------------------------------------------------------------------ */
   let revealObserver = null;
   let scrollRafId = 0;
@@ -390,7 +424,7 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Overlays, Drawers, Dropdown & Scroll Lock
+   * Overlays, Drawers & Dropdowns
    * ------------------------------------------------------------------------ */
   function syncBodyScrollLock() {
     const anyOpen = Boolean(
@@ -468,20 +502,18 @@
     if (wasOpen && shouldRestoreFocus !== false) restoreFocus();
   }
 
-  function openAuthModal(mode) {
+  function openAuthModal() {
     closeMobileDrawer(false);
     closeNavMore();
     closeSearchModal(false);
     rememberFocus();
-    setAuthMode(mode === 'register' ? 'register' : 'login');
-    clearAuthErrors();
     const modal = $('auth-modal');
     if (modal) {
       modal.classList.add('active');
       modal.setAttribute('aria-hidden', 'false');
     }
     syncBodyScrollLock();
-    const focusEl = mode === 'register' ? $('auth-full-name') : $('auth-identifier');
+    const focusEl = $('auth-full-name');
     if (focusEl) window.setTimeout(() => focusEl.focus(), 40);
   }
 
@@ -572,119 +604,12 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Auth (Local Demo Profile — DPDP consent required on Register)
+   * Auth UI Rendering (backed by server session via js/platform.js)
    * ------------------------------------------------------------------------ */
-  function loadSavedUser() {
-    const raw = safeStorageGet(STORAGE_KEYS.user);
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.name === 'string' && parsed.name.trim().length >= 2) {
-        return {
-          name: parsed.name.trim().slice(0, 60),
-          city: typeof parsed.city === 'string' ? parsed.city.trim().slice(0, 60) : '',
-          mode: 'demo'
-        };
-      }
-    } catch (_) {
-      /* ignore corrupt storage */
-    }
-    return null;
-  }
-
-  function updateAuthModalTexts() {
-    const isReg = state.authMode === 'register';
-    const title = $('auth-modal-title');
-    const submit = $('auth-submit-btn');
-    if (title) title.textContent = isReg ? t('authTitleRegister') : t('authTitleLogin');
-    if (submit) submit.textContent = isReg ? t('btnSubmitRegister') : t('btnSubmitLogin');
-  }
-
-  function setAuthMode(mode) {
-    state.authMode = mode === 'register' ? 'register' : 'login';
-    const isReg = state.authMode === 'register';
-    const loginTab = $('auth-tab-login');
-    const regTab = $('auth-tab-register');
-    const loginFields = $('auth-login-fields');
-    const regFields = $('auth-register-fields');
-
-    if (loginTab) {
-      loginTab.classList.toggle('active', !isReg);
-      loginTab.setAttribute('aria-selected', String(!isReg));
-    }
-    if (regTab) {
-      regTab.classList.toggle('active', isReg);
-      regTab.setAttribute('aria-selected', String(isReg));
-    }
-    if (loginFields) loginFields.classList.toggle('hidden', isReg);
-    if (regFields) regFields.classList.toggle('hidden', !isReg);
-    updateAuthModalTexts();
-    clearAuthErrors();
-  }
-
-  function clearAuthErrors() {
-    ['auth-identifier-err', 'auth-name-err', 'auth-consent-err'].forEach((id) => {
-      const el = $(id);
-      if (el) el.textContent = '';
-    });
-    ['auth-identifier', 'auth-full-name'].forEach((id) => {
-      const el = $(id);
-      if (el) el.removeAttribute('aria-invalid');
-    });
-  }
-
-  function handleAuthSubmit(ev) {
-    ev.preventDefault();
-    clearAuthErrors();
-
-    if (state.authMode === 'register') {
-      const nameInput = $('auth-full-name');
-      const cityInput = $('auth-city');
-      const consentInput = $('auth-consent');
-      const nameVal = nameInput ? nameInput.value.trim() : '';
-      const cityVal = cityInput ? cityInput.value.trim() : '';
-      let valid = true;
-
-      if (nameVal.length < 2) {
-        if ($('auth-name-err')) $('auth-name-err').textContent = t('authErrName');
-        if (nameInput) nameInput.setAttribute('aria-invalid', 'true');
-        valid = false;
-      }
-      if (!consentInput || !consentInput.checked) {
-        if ($('auth-consent-err')) $('auth-consent-err').textContent = t('authErrConsent');
-        valid = false;
-      }
-      if (!valid) return;
-
-      state.user = { name: nameVal.slice(0, 60), city: cityVal.slice(0, 60), mode: 'demo' };
-    } else {
-      const idInput = $('auth-identifier');
-      const idVal = idInput ? idInput.value.trim() : '';
-      if (idVal.length < 2) {
-        if ($('auth-identifier-err')) $('auth-identifier-err').textContent = t('authErrName');
-        if (idInput) idInput.setAttribute('aria-invalid', 'true');
-        return;
-      }
-      state.user = { name: idVal.slice(0, 60), city: '', mode: 'demo' };
-    }
-
-    safeStorageSet(STORAGE_KEYS.user, JSON.stringify(state.user));
-    renderAuthUI();
-    closeAuthModal(false);
-    showToast(t('toastLoggedIn'), 'success');
-    navigateTo('home');
-  }
-
-  function handleLogout() {
-    state.user = null;
-    safeStorageRemove(STORAGE_KEYS.user);
-    renderAuthUI();
-    closeMobileDrawer(false);
-    showToast(t('toastLoggedOut'), 'info');
-  }
-
   function renderAuthUI() {
-    const signedIn = Boolean(state.user);
+    const signedIn = Boolean(state.user && state.user.email);
+    const displayName = signedIn ? (state.user.full_name || state.user.name || state.user.email) : t('dashDefaultName');
+
     const headerLogin = $('btn-header-login');
     const headerChip = $('header-user-chip');
     const headerUserName = $('header-user-name');
@@ -699,31 +624,45 @@
     if (headerLogin) headerLogin.classList.toggle('hidden', signedIn);
     if (headerChip) headerChip.classList.toggle('hidden', !signedIn);
     if (headerLogout) headerLogout.classList.toggle('hidden', !signedIn);
-    if (headerUserName && signedIn) headerUserName.textContent = state.user.name;
+    if (headerUserName && signedIn) headerUserName.textContent = displayName;
 
     if (drawerLogin) drawerLogin.classList.toggle('hidden', signedIn);
     if (drawerRegister) drawerRegister.classList.toggle('hidden', signedIn);
     if (drawerUserCard) drawerUserCard.classList.toggle('hidden', !signedIn);
     if (drawerUserName && signedIn) {
-      drawerUserName.textContent = state.user.name + ' · ' + t('dashBadgeSignedIn');
+      drawerUserName.textContent = displayName + ' · ' + t('dashBadgeSignedIn');
     }
 
-    if (dashName) dashName.textContent = signedIn ? state.user.name : t('dashDefaultName');
+    if (dashName) dashName.textContent = displayName;
     if (dashBadge) {
       dashBadge.textContent = signedIn ? t('dashBadgeSignedIn') : t('dashBadgeDemo');
-      dashBadge.className = 'badge ' + (signedIn ? 'badge-primary' : 'badge-demo');
+      dashBadge.className = 'badge ' + (signedIn ? 'badge-success' : 'badge-neutral');
+    }
+  }
+
+  function updateHeaderNotifBadge(unreadCount) {
+    const count = Math.max(0, Number(unreadCount || 0));
+    const headerBadge = $('header-notif-badge');
+    const homeBadge = $('home-notif-unread-badge');
+    if (headerBadge) {
+      headerBadge.textContent = String(count);
+      headerBadge.classList.toggle('hidden', count === 0);
+    }
+    if (homeBadge) {
+      homeBadge.textContent = String(count);
+      homeBadge.classList.toggle('hidden', count === 0);
     }
   }
 
   /* ------------------------------------------------------------------------
-   * Landing Dynamic Views (v3 Editorial Showcase, Marquee, Bento, Scrolly, Table)
+   * Landing Dynamic Views
    * ------------------------------------------------------------------------ */
   function getHeroShowcaseItems() {
     const items = DATA.LANDING_COMPARISON || [];
     return items.slice(0, 4).map((m) => {
       const meta = HERO_SHOWCASE_META[m.id] || {
-        image: 'assets/demo-rx-1.svg',
-        conf: 90,
+        image: 'samples/sample1.jpg',
+        conf: 92,
         tabLabel: m.brand_name
       };
       return {
@@ -760,13 +699,13 @@
     const img = $('rx-showcase-img');
     if (img) {
       img.src = active.image;
-      img.alt = (isEn ? 'Illustrative demo prescription preview for ' : 'उदाहरणार्थ डेमो पर्ची झलक: ') + m.brand_name;
+      img.alt = (isEn ? 'Sample prescription preview for ' : 'सैंपल पर्ची झलक: ') + m.brand_name;
     }
 
     const demoTag = $('rx-showcase-demo-tag');
     if (demoTag) {
-      demoTag.textContent = isEn ? 'Demo preview' : 'डेमो झलक';
-      demoTag.className = 'badge ' + (active.conf < 85 ? 'badge-warn' : 'badge-demo');
+      demoTag.textContent = m.source_registry || 'PMBJP / NLEM';
+      demoTag.className = 'badge badge-primary';
     }
 
     const saltEl = $('rx-showcase-salt');
@@ -876,29 +815,24 @@
       if (el) el.textContent = text;
     };
 
-    setText('bento-mock-high', t('confHigh'));
-    setText('bento-mock-low', t('confLow'));
-    setText('bento-mock-med', t('confMedium'));
-    setText('bento-mock-warn-sub', isEn ? 'Verify 1mg vs 2mg with pharmacist' : 'फार्मासिस्ट से 1mg बनाम 2mg जांचें');
+    setText('bento-mock-warn-sub', isEn ? 'Verify 1mg vs 2mg at partner medical store' : 'पार्टनर मेडिकल स्टोर से 1mg बनाम 2mg सत्यापित कराएं');
     setText('bento-bar-brand-label', isEn ? 'Januvia 100 (MRP)' : 'Januvia 100 (ब्रांडेड MRP)');
-    setText('bento-bar-gen-label', isEn ? 'Sitagliptin 100mg (Ref)' : 'Sitagliptin 100mg (संदर्भ)');
-    setText('bento-chk-1', isEn ? 'Original Rx strength matched' : 'मूल पर्ची पर स्ट्रेंथ का मिलान');
-    setText('bento-chk-2', isEn ? 'Allergy history re-confirmed' : 'एलर्जी इतिहास की पुनः पुष्टि');
-    setText('bento-chk-3', isEn ? 'Pack size & active salt verified' : 'पैक साइज व सक्रिय साल्ट सत्यापित');
+    setText('bento-bar-gen-label', isEn ? 'Sitagliptin 100mg (PMBJP)' : 'Sitagliptin 100mg (जन औषधि)');
+    setText('bento-chk-1', isEn ? 'Original Rx image inspected by store' : 'मेडिकल स्टोर द्वारा मूल पर्ची की जांच');
+    setText('bento-chk-2', isEn ? '100% exact medicine & salt confirmed' : '100% सटीक दवा व सक्रिय साल्ट की पुष्टि');
+    setText('bento-chk-3', isEn ? 'Patient notified + scanner accuracy trained' : 'मरीज़ को सूचना व स्कैनर सटीकता अपडेट');
 
-    setText('scrolly-low-hint', isEn ? '1mg vs 2mg ambiguous' : '1mg बनाम 2mg अस्पष्ट');
-    setText('scrolly-redflag-pill', isEn ? '112 emergency guard active' : '112 आपातकालीन सुरक्षा सक्रिय');
-    setText('scrolly-sign-1', isEn ? 'Pharmacist checklist confirmed' : 'फार्मासिस्ट चेकलिस्ट सत्यापित');
-    setText('scrolly-sign-2', isEn ? 'Bilingual audio guide ready' : 'द्विभाषी ऑडियो गाइड तैयार');
-    setText('scrolly-sign-3', isEn ? 'WhatsApp summary & print slip' : 'WhatsApp सारांश एवं प्रिंट स्लिप');
-    setText('scrolly-cap-0', isEn ? 'JPEG / PNG / WebP · Max 4 MB · Magic-byte checked' : 'JPEG / PNG / WebP · अधिकतम 4 MB · सुरक्षित जांच');
-    setText('scrolly-cap-1', isEn ? 'No fake OCR when GEMINI_API_KEY is unconfigured' : 'API कुंजी न होने पर कोई नकली OCR परिणाम नहीं');
-    setText('scrolly-cap-2', isEn ? '42 active-salt reference entries · Verify MRP at Kendra' : '42 साल्ट संदर्भ प्रविष्टियां · केंद्र पर MRP जांचें');
-    setText('scrolly-cap-3', isEn ? 'Final dispensing rests with a licensed pharmacist' : 'अंतिम पुष्टि पंजीकृत फार्मासिस्ट द्वारा अनिवार्य');
+    setText('scrolly-sign-1', isEn ? 'Admin routes Rx to partner store' : 'एडमिन द्वारा पार्टनर स्टोर को रूटिंग');
+    setText('scrolly-sign-2', isEn ? 'Store confirms 100% medicine & salt' : 'स्टोर द्वारा 100% दवा व साल्ट पुष्टि');
+    setText('scrolly-sign-3', isEn ? 'Patient notification & scanner feedback saved' : 'मरीज़ को सूचना व फीडबैक सुरक्षित');
+    setText('scrolly-cap-0', isEn ? '112 Emergency Guardrail + Partner Doctor Booking' : '112 आपात सुरक्षा + पार्टनर डॉक्टर बुकिंग');
+    setText('scrolly-cap-1', isEn ? 'PMBJP / NLEM-2022 / CDSCO matching with numeric % confidence' : 'PMBJP / NLEM-2022 / CDSCO मिलान व (%) सटीकता स्कोर');
+    setText('scrolly-cap-2', isEn ? '100% verified prescriptions appear in patient notifications' : '100% पुष्ट पर्चियां मरीज़ की सूचनाओं में दिखती हैं');
+    setText('scrolly-cap-3', isEn ? 'Cash-on-Delivery checkout for medicines & home lab tests' : 'दवा व होम लैब टेस्ट के लिए कैश ऑन डिलीवरी (COD)');
 
     setText('impact-sub-1', isEn ? '9 therapeutic categories' : '9 प्रमुख उपचार श्रेणियां');
-    setText('impact-sub-2', isEn ? 'Januvia 100 · Featured benchmark' : 'Januvia 100 · प्रमुख उदाहरण');
-    setText('impact-sub-3', isEn ? 'Januvia 100 · 10 Tablets / Strip' : 'Januvia 100 · 10 गोलियां / स्ट्रिप');
+    setText('impact-sub-2', isEn ? 'PMBJP / NLEM-2022 benchmark' : 'PMBJP / NLEM-2022 मानक');
+    setText('impact-sub-3', isEn ? 'Partner medical-store verification' : 'पार्टनर मेडिकल स्टोर सत्यापन');
   }
 
   function initSpotlightCards() {
@@ -1005,7 +939,7 @@
       if (el.dataset.counted === 'true') return;
       el.dataset.counted = 'true';
       const target = Number(el.getAttribute('data-count-to')) || 0;
-      const duration = 1050;
+      const duration = 900;
       const startTime = performance.now();
 
       const step = (now) => {
@@ -1040,28 +974,6 @@
     renderEditorialVisualLabels();
 
     const items = DATA.LANDING_COMPARISON || [];
-    const previewList = $('landing-savings-preview-list');
-    if (previewList) {
-      previewList.innerHTML = items
-        .map((m) => {
-          const pack = state.lang === 'en' ? m.pack_size_en : m.pack_size_hi;
-          return (
-            '<a href="#catalog" class="savings-preview-row" data-route="catalog" style="text-decoration:none;color:inherit;">' +
-              '<div>' +
-                '<div class="savings-preview-med">' + escapeHtml(m.brand_name) + '</div>' +
-                '<div class="savings-preview-salt">' + escapeHtml(m.chemical_salt) + ' · ' + escapeHtml(pack) + '</div>' +
-              '</div>' +
-              '<div class="savings-preview-prices">' +
-                '<span class="price-mrp">' + escapeHtml(formatMoney(m.branded_mrp)) + '</span>' +
-                '<span class="price-pmbjp">' + escapeHtml(formatMoney(m.jan_aushadhi_rate)) + '</span>' +
-                '<span class="price-save">-' + escapeHtml(m.savings_pct) + '%</span>' +
-              '</div>' +
-            '</a>'
-          );
-        })
-        .join('');
-    }
-
     const tbody = $('landing-comparison-body');
     if (tbody) {
       tbody.innerHTML = items
@@ -1085,7 +997,7 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Prescription Scanner (Demo Samples + Live /api/scan)
+   * Upgraded Prescription Scanner (/api/scan + Govt Salt Dataset + Submit)
    * ------------------------------------------------------------------------ */
   function renderScannerSamples() {
     const grid = $('scanner-sample-grid');
@@ -1104,7 +1016,7 @@
             '<img class="sample-thumb" src="' + escapeHtml(s.image) + '" alt="' + escapeHtml(label) + '" loading="lazy">' +
             '<span class="sample-card-title">' + escapeHtml(label) + '</span>' +
             '<span class="sample-card-meta">' +
-              '<span class="badge badge-demo">' + escapeHtml(t('demoSamplePill')) + '</span>' +
+              '<span class="badge badge-primary">' + escapeHtml(t('demoSamplePill')) + '</span>' +
               '<span>' + escapeHtml(countText) + '</span>' +
             '</span>' +
           '</button>'
@@ -1114,7 +1026,7 @@
 
     grid.querySelectorAll('.sample-card[data-sample-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selectDemoSample(btn.getAttribute('data-sample-id'));
+        selectAndScanSample(btn.getAttribute('data-sample-id'));
       });
     });
   }
@@ -1134,7 +1046,7 @@
       if (state.scanLoading) {
         key = 'previewStatusScanning';
         bClass = 'badge-primary';
-      } else if (state.currentScanResult && state.currentScanResult.source === 'live') {
+      } else if (state.currentScanResult) {
         key = 'previewStatusLiveDone';
         bClass = 'badge-success';
       } else if (state.uploadedFile) {
@@ -1142,7 +1054,7 @@
         bClass = 'badge-primary';
       } else if (state.selectedSampleId) {
         key = 'previewStatusSample';
-        bClass = 'badge-demo';
+        bClass = 'badge-primary';
       }
     }
 
@@ -1152,9 +1064,9 @@
       previewBadge.className = 'badge ' + bClass;
     }
     if (modeBadge) {
-      const isLive = Boolean(state.currentScanResult && state.currentScanResult.source === 'live');
+      const isLive = Boolean(state.currentScanResult && state.currentScanResult.ocrSource === 'gemini-vision');
       modeBadge.textContent = isLive ? t('scanModeLive') : t('scanModeDemo');
-      modeBadge.className = 'badge ' + (isLive ? 'badge-success' : 'badge-demo');
+      modeBadge.className = 'badge ' + (isLive ? 'badge-success' : 'badge-primary');
     }
   }
 
@@ -1190,7 +1102,16 @@
     updateScannerStatusUI('previewStatusNotConfigured', 'badge-warn');
   }
 
-  function selectDemoSample(sampleId) {
+  async function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => reject(new Error('read_failed'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function selectAndScanSample(sampleId) {
     const samplesObj = DATA.SAMPLES_DATA || {};
     const sample = samplesObj[sampleId];
     if (!sample) return;
@@ -1204,44 +1125,34 @@
     hideScanUnconfigured();
     renderScannerSamples();
     setPreviewImage(sample.image, state.lang === 'en' ? sample.label_en : sample.label_hi);
-    buildAndRenderDemoSampleResult(sampleId, false);
-    updateScannerStatusUI('previewStatusSample', 'badge-demo');
-  }
+    updateScannerStatusUI('previewStatusScanning', 'badge-primary');
 
-  function buildAndRenderDemoSampleResult(sampleId, silentScroll) {
-    const sample = (DATA.SAMPLES_DATA || {})[sampleId];
-    if (!sample) return;
-
-    const items = (sample.medicines || []).map((m) => ({
-      brand: m.brand,
-      salt: m.salt,
-      generic: state.lang === 'en' ? m.pmbjp : (m.pmbjp_hi || m.pmbjp),
-      pack: state.lang === 'en' ? m.pack_size_en : m.pack_size_hi,
-      mrp: m.mrp,
-      janRate: m.generic,
-      savingsPct: m.savings_pct,
-      confidence: m.confidence || 'medium',
-      dosage: state.lang === 'en' ? (m.dosage_en || m.dosage) : (m.dosage_hi || m.dosage),
-      note: state.lang === 'en' ? m.note_en : m.note_hi
-    }));
-
-    const resultObj = {
-      source: 'demo',
-      sampleId: sample.id,
-      patient: state.lang === 'en' ? sample.patient_en : sample.patient_hi,
-      doctor: state.lang === 'en' ? sample.doctor_en : sample.doctor_hi,
-      warning: t('scanDemoWarning'),
-      items,
-      totals: sample.totals || computeTotalsFromItems(items),
-      hasMissingPrices: false
-    };
-    state.currentScanResult = resultObj;
-    renderScanResultsTable(resultObj);
-
-    if (!silentScroll) {
-      const sec = $('scan-results-section');
-      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Load actual sample image bytes so submission & hashing match server 1:1
+    let dataUrl = '';
+    try {
+      const imgResp = await fetch(sample.image);
+      if (imgResp.ok) {
+        const blob = await imgResp.blob();
+        dataUrl = await blobToDataUrl(blob);
+        state.uploadedFile = {
+          dataUrl,
+          mimeType: sample.mimeType || blob.type || 'image/jpeg',
+          name: sampleId + '.jpg',
+          size: blob.size
+        };
+      }
+    } catch (_) {
+      /* continue with sampleId */
     }
+
+    await runApiScan({
+      imageBase64: dataUrl || undefined,
+      mimeType: sample.mimeType || 'image/jpeg',
+      sampleId,
+      conditionHint: sample.conditionHint || '',
+      rawTextHint: sample.rawTextHint || '',
+      fallbackSample: sample
+    });
   }
 
   function computeTotalsFromItems(items) {
@@ -1266,11 +1177,11 @@
     };
   }
 
-  function confidenceBadgeHtml(conf) {
-    const c = String(conf || 'low').toLowerCase();
-    if (c === 'high') return '<span class="badge badge-success">' + escapeHtml(t('confHigh')) + '</span>';
-    if (c === 'medium') return '<span class="badge badge-warn">' + escapeHtml(t('confMedium')) + '</span>';
-    return '<span class="badge badge-danger">' + escapeHtml(t('confLow')) + '</span>';
+  function confidenceBadgeHtml(conf, confPct) {
+    const pct = Number.isFinite(Number(confPct)) ? Math.round(Number(confPct)) : (conf === 'high' ? 92 : conf === 'medium' ? 76 : 55);
+    const level = pct >= 85 ? 'high' : pct >= 65 ? 'medium' : 'low';
+    const label = level === 'high' ? t('confHigh') : level === 'medium' ? t('confMedium') : t('confLow');
+    return '<span class="conf-pct-pill ' + level + '">' + escapeHtml(pct) + '% · ' + escapeHtml(label) + '</span>';
   }
 
   function renderScanResultsTable(resultObj) {
@@ -1278,28 +1189,48 @@
     const tbody = $('scan-results-body');
     const metaEl = $('scan-results-meta');
     const badgeEl = $('scan-results-mode-badge');
+    const overallConfBadge = $('scan-overall-conf-badge');
+    const detectedCondEl = $('scan-detected-condition');
     const warnText = $('scan-results-warning-text');
     const missingNote = $('scan-partial-price-note');
     const printMeta = $('print-slip-meta');
+    const predSection = $('scan-predictions-section');
+    const predGrid = $('scan-predictions-grid');
     if (!section || !tbody) return;
 
     section.classList.remove('hidden');
 
     if (metaEl) {
       const parts = [];
-      if (resultObj.patient) parts.push(t('scanPatientLabel') + ': ' + resultObj.patient);
       if (resultObj.doctor) parts.push(t('scanDoctorLabel') + ': ' + resultObj.doctor);
+      if (resultObj.ocrSource) parts.push(resultObj.ocrSource);
       metaEl.textContent = parts.join(' • ');
     }
     if (printMeta) {
       printMeta.textContent = (metaEl ? metaEl.textContent : '') + ' • ' + new Date().toLocaleDateString(state.lang === 'en' ? 'en-IN' : 'hi-IN');
     }
-    if (badgeEl) {
-      const isLive = resultObj.source === 'live';
-      badgeEl.textContent = isLive ? t('previewStatusLiveDone') : t('demoSamplePill');
-      badgeEl.className = 'badge ' + (isLive ? 'badge-success' : 'badge-demo');
+
+    const overallPct = Number.isFinite(Number(resultObj.overallConfidencePct))
+      ? Math.round(Number(resultObj.overallConfidencePct))
+      : 0;
+    if (overallConfBadge) {
+      const lvl = overallPct >= 85 ? 'high' : overallPct >= 65 ? 'medium' : 'low';
+      overallConfBadge.className = 'conf-pct-pill ' + lvl;
+      overallConfBadge.textContent = t('scanConfidenceOverall') + ': ' + overallPct + '%';
     }
-    if (warnText) warnText.textContent = resultObj.warning || t('scanDemoWarning');
+
+    if (badgeEl) {
+      badgeEl.textContent = resultObj.feedbackBoosted ? 'Feedback Boosted' : (resultObj.ocrSource || t('scanModeDemo'));
+      badgeEl.className = 'badge ' + (resultObj.feedbackBoosted ? 'badge-success' : 'badge-primary');
+    }
+
+    if (detectedCondEl) {
+      detectedCondEl.textContent = resultObj.detectedCondition
+        ? t('scanDetectedCondLabel') + ': ' + resultObj.detectedCondition
+        : t('scanResultsTitle');
+    }
+
+    if (warnText) warnText.textContent = resultObj.warning || t('scanLiveWarning');
 
     const totals = resultObj.totals || { brandedTotal: 0, genericTotal: 0, netSavings: 0, savingsPct: 0 };
     if ($('scan-total-mrp')) $('scan-total-mrp').textContent = formatMoney(totals.brandedTotal);
@@ -1314,23 +1245,65 @@
         const dosageParts = [];
         if (it.dosage) dosageParts.push(escapeHtml(it.dosage));
         if (it.note) dosageParts.push('<br><span class="text-warn">' + escapeHtml(it.note) + '</span>');
+        if (it.feedbackBoosted) dosageParts.push('<br><span class="badge badge-success">Store Feedback Matched</span>');
         const dosageHtml = dosageParts.join('') || '—';
+
+        const regTag = it.sourceRegistry
+          ? ' <span class="badge badge-neutral">' + escapeHtml(it.sourceRegistry) + '</span>'
+          : '';
 
         return (
           '<tr>' +
-            '<td data-label="' + escapeHtml(t('thResBrand')) + '"><strong>' + escapeHtml(it.brand || '—') + '</strong></td>' +
+            '<td data-label="' + escapeHtml(t('thResBrand')) + '"><strong>' + escapeHtml(it.brand || '—') + '</strong>' + regTag + '</td>' +
             '<td data-label="' + escapeHtml(t('thResSalt')) + '">' + escapeHtml(it.salt || '—') + '</td>' +
             '<td data-label="' + escapeHtml(t('thResGeneric')) + '">' + escapeHtml(it.generic || '—') + '</td>' +
             '<td data-label="' + escapeHtml(t('thResPack')) + '">' + (it.pack ? '<span class="unit-badge">' + escapeHtml(it.pack) + '</span>' : '—') + '</td>' +
             '<td class="col-num" data-label="' + escapeHtml(t('thResMrp')) + '">' + (Number.isFinite(Number(it.mrp)) ? '<span class="price-mrp">' + escapeHtml(formatMoney(it.mrp)) + '</span>' : '—') + '</td>' +
             '<td class="col-num" data-label="' + escapeHtml(t('thResJan')) + '">' + (Number.isFinite(Number(it.janRate)) ? '<span class="price-pmbjp">' + escapeHtml(formatMoney(it.janRate)) + '</span>' : '—') + '</td>' +
             '<td class="col-num" data-label="' + escapeHtml(t('thResSavings')) + '">' + (Number.isFinite(Number(it.savingsPct)) ? '<span class="price-save">' + escapeHtml(it.savingsPct) + '%</span>' : '—') + '</td>' +
-            '<td data-label="' + escapeHtml(t('thResConfidence')) + '">' + confidenceBadgeHtml(it.confidence) + '</td>' +
+            '<td data-label="' + escapeHtml(t('thResConfidence')) + '">' + confidenceBadgeHtml(it.confidence, it.confidencePct) + '</td>' +
             '<td data-label="' + escapeHtml(t('thResDosage')) + '">' + dosageHtml + '</td>' +
           '</tr>'
         );
       })
       .join('');
+
+    const preds = Array.isArray(resultObj.conditionPredictions) ? resultObj.conditionPredictions : [];
+    if (predSection && predGrid) {
+      predSection.classList.toggle('hidden', preds.length === 0);
+      predGrid.innerHTML = preds
+        .map((p, idx) => (
+          '<div class="prediction-card">' +
+            '<div class="card-header" style="margin-bottom: 0;">' +
+              '<strong>' + escapeHtml(p.brand_name) + '</strong>' +
+              '<span class="conf-pct-pill high">' + escapeHtml(Math.round(Number(p.matchScorePct || 80))) + '%</span>' +
+            '</div>' +
+            '<div class="text-muted" style="font-size: var(--text-xs);">' + escapeHtml(p.chemical_salt) + '</div>' +
+            '<div class="catalog-meta-row">' +
+              '<span class="badge badge-primary">' + escapeHtml(p.source_registry || 'PMBJP') + '</span>' +
+              '<span class="price-pmbjp">' + escapeHtml(formatMoney(p.jan_aushadhi_rate)) + '</span>' +
+              '<span class="price-mrp">' + escapeHtml(formatMoney(p.branded_mrp)) + '</span>' +
+            '</div>' +
+            (p.reason ? '<div class="form-hint">' + escapeHtml(p.reason) + '</div>' : '') +
+            '<button type="button" class="btn btn-secondary btn-pill btn-sm" data-pred-add-idx="' + idx + '">' + escapeHtml(t('btnAddToOrder')) + '</button>' +
+          '</div>'
+        ))
+        .join('');
+
+      predGrid.querySelectorAll('[data-pred-add-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = preds[Number(btn.getAttribute('data-pred-add-idx'))];
+          if (item && window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.addMedicineToCart === 'function') {
+            window.ArogyaMitraPlatform.addMedicineToCart({
+              catalogId: item.id,
+              name: item.brand_name,
+              salt: item.chemical_salt,
+              unitPrice: item.jan_aushadhi_rate
+            });
+          }
+        });
+      });
+    }
   }
 
   function handleRxFileSelection(file) {
@@ -1365,19 +1338,8 @@
     reader.readAsDataURL(file);
   }
 
-  async function handleStartScan() {
+  async function runApiScan(opts) {
     if (state.scanLoading) return;
-
-    if (!state.uploadedFile) {
-      if (state.selectedSampleId) {
-        buildAndRenderDemoSampleResult(state.selectedSampleId, false);
-        updateScannerStatusUI('previewStatusSample', 'badge-demo');
-        return;
-      }
-      showToast(t('toastNeedImage'), 'warn');
-      return;
-    }
-
     stopSpeech();
     hideScanUnconfigured();
     state.scanLoading = true;
@@ -1390,65 +1352,152 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          imageBase64: state.uploadedFile.dataUrl,
-          mimeType: state.uploadedFile.mimeType,
+          imageBase64: opts.imageBase64,
+          mimeType: opts.mimeType,
+          sampleId: opts.sampleId,
+          conditionHint: opts.conditionHint,
+          rawTextHint: opts.rawTextHint,
           lang: state.lang
         })
       });
 
       const data = await resp.json().catch(() => null);
       if (!resp.ok || !data) {
+        if (opts.fallbackSample) {
+          buildFallbackSampleScan(opts.fallbackSample);
+          return;
+        }
+        showScanUnconfigured((data && data.error) || null);
+        return;
+      }
+
+      const rx = data.prescription || {};
+      const rawMeds = Array.isArray(data.medicines) ? data.medicines : (Array.isArray(rx.medicines) ? rx.medicines : []);
+
+      if (data.isPrescription === false && rawMeds.length === 0) {
         showScanUnconfigured(null);
         return;
       }
 
-      if (data.mode === 'live' && data.configured === true && data.prescription) {
-        const rx = data.prescription;
-        const rawMeds = Array.isArray(rx.medicines) ? rx.medicines : [];
-        let missingPrices = false;
-
-        const items = rawMeds.map((m) => {
-          const match = m.catalogMatch || null;
-          if (!match) missingPrices = true;
-          return {
-            brand: m.brandName || (match ? match.brand_name : ''),
-            salt: m.genericSalt || (match ? match.chemical_salt : ''),
-            generic: match
-              ? (state.lang === 'en' ? match.generic_salt_name : (match.generic_salt_name_hi || match.generic_salt_name))
-              : '',
-            pack: match ? (state.lang === 'en' ? match.pack_size_en : match.pack_size_hi) : (m.form || ''),
-            mrp: match ? match.branded_mrp : NaN,
-            janRate: match ? match.jan_aushadhi_rate : NaN,
-            savingsPct: match ? match.savings_pct : NaN,
-            confidence: m.confidence || 'low',
-            dosage: m.dosageFrequency || '',
-            note: m.uncertaintyNote || ''
-          };
-        });
-
-        const liveResult = {
-          source: 'live',
-          patient: '',
-          doctor: [rx.doctorName, rx.prescriptionDate].filter(Boolean).join(' • '),
-          warning: [rx.safetyReminder || t('scanLiveWarning'), rx.overallUncertainty].filter(Boolean).join(' — '),
-          items,
-          totals: computeTotalsFromItems(items),
-          hasMissingPrices: missingPrices || items.length === 0
+      let missingPrices = false;
+      const items = rawMeds.map((m) => {
+        const match = m.catalogMatch || null;
+        if (!match) missingPrices = true;
+        return {
+          catalogId: match ? match.id : null,
+          sourceRegistry: match ? match.source_registry : '',
+          brand: m.brandName || (match ? match.brand_name : ''),
+          salt: m.genericSalt || (match ? match.chemical_salt : ''),
+          generic: match
+            ? (state.lang === 'en' ? match.generic_salt_name : (match.generic_salt_name_hi || match.generic_salt_name))
+            : '',
+          pack: match ? (state.lang === 'en' ? match.pack_size_en : match.pack_size_hi) : (m.form || ''),
+          mrp: match ? match.branded_mrp : NaN,
+          janRate: match ? match.jan_aushadhi_rate : NaN,
+          savingsPct: match ? match.savings_pct : NaN,
+          confidence: m.confidence || 'low',
+          confidencePct: m.confidencePct,
+          feedbackBoosted: Boolean(m.feedbackBoosted),
+          dosage: m.dosageFrequency || '',
+          note: m.uncertaintyNote || ''
         };
-        state.currentScanResult = liveResult;
-        renderScanResultsTable(liveResult);
-        updateScannerStatusUI('previewStatusLiveDone', 'badge-success');
-        const sec = $('scan-results-section');
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        showScanUnconfigured(data.message || null);
-      }
+      });
+
+      const scanResult = {
+        source: data.ocrSource === 'gemini-vision' ? 'live' : 'dataset',
+        ocrSource: data.ocrSource || 'govt-dataset-matcher',
+        sampleId: opts.sampleId || null,
+        imageBase64: opts.imageBase64 || '',
+        mimeType: opts.mimeType || 'image/jpeg',
+        imageHash: data.imageHash || '',
+        detectedCondition: data.detectedCondition || rx.detectedCondition || '',
+        overallConfidencePct: data.overallConfidencePct ?? rx.overallConfidencePct ?? 0,
+        feedbackBoosted: Boolean(data.feedbackBoosted),
+        doctor: [rx.doctorName, rx.prescriptionDate].filter(Boolean).join(' • '),
+        warning: rx.safetyReminder || t('scanLiveWarning'),
+        items,
+        rawMedicines: rawMeds,
+        conditionPredictions: data.conditionPredictions || rx.conditionPredictions || [],
+        totals: computeTotalsFromItems(items),
+        hasMissingPrices: missingPrices || items.length === 0,
+        submittedScanId: null
+      };
+
+      state.currentScanResult = scanResult;
+      const submitStatus = $('scan-submit-status-text');
+      if (submitStatus) submitStatus.textContent = '';
+
+      renderScanResultsTable(scanResult);
+      updateScannerStatusUI('previewStatusLiveDone', 'badge-success');
+      const sec = $('scan-results-section');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (_) {
-      showScanUnconfigured(null);
+      if (opts.fallbackSample) {
+        buildFallbackSampleScan(opts.fallbackSample);
+      } else {
+        showScanUnconfigured(null);
+      }
     } finally {
       state.scanLoading = false;
       if (scanBtn) scanBtn.disabled = false;
     }
+  }
+
+  function buildFallbackSampleScan(sample) {
+    const items = (sample.medicines || []).map((m) => ({
+      catalogId: m.medicineId,
+      sourceRegistry: m.source_registry || 'PMBJP',
+      brand: m.brand,
+      salt: m.salt,
+      generic: state.lang === 'en' ? m.pmbjp : (m.pmbjp_hi || m.pmbjp),
+      pack: state.lang === 'en' ? m.pack_size_en : m.pack_size_hi,
+      mrp: m.mrp,
+      janRate: m.generic,
+      savingsPct: m.savings_pct,
+      confidence: m.confidence || 'medium',
+      confidencePct: m.confidencePct || 85,
+      dosage: state.lang === 'en' ? (m.dosage_en || m.dosage) : (m.dosage_hi || m.dosage),
+      note: state.lang === 'en' ? m.note_en : m.note_hi
+    }));
+    const avgPct = items.length
+      ? Math.round(items.reduce((s, it) => s + Number(it.confidencePct || 80), 0) / items.length)
+      : 85;
+    state.currentScanResult = {
+      source: 'dataset',
+      ocrSource: 'govt-dataset-matcher',
+      sampleId: sample.id,
+      imageBase64: state.uploadedFile ? state.uploadedFile.dataUrl : '',
+      mimeType: sample.mimeType || 'image/jpeg',
+      detectedCondition: sample.conditionHint || '',
+      overallConfidencePct: avgPct,
+      doctor: state.lang === 'en' ? sample.doctor_en : sample.doctor_hi,
+      warning: t('scanDemoWarning'),
+      items,
+      rawMedicines: [],
+      conditionPredictions: [],
+      totals: sample.totals || computeTotalsFromItems(items),
+      hasMissingPrices: false,
+      submittedScanId: null
+    };
+    renderScanResultsTable(state.currentScanResult);
+    updateScannerStatusUI('previewStatusLiveDone', 'badge-success');
+  }
+
+  async function handleStartScan() {
+    if (state.scanLoading) return;
+    if (state.uploadedFile) {
+      await runApiScan({
+        imageBase64: state.uploadedFile.dataUrl,
+        mimeType: state.uploadedFile.mimeType,
+        sampleId: state.selectedSampleId || undefined
+      });
+      return;
+    }
+    if (state.selectedSampleId) {
+      await selectAndScanSample(state.selectedSampleId);
+      return;
+    }
+    showToast(t('toastNeedImage'), 'warn');
   }
 
   function handleResetScan() {
@@ -1519,13 +1568,10 @@
   function shareOnWhatsApp() {
     if (!state.currentScanResult) return;
     const lines = [t('whatsappTitle')];
-    if (state.currentScanResult.source === 'demo') {
-      lines.push('[' + t('demoSamplePill') + ']');
-    }
     lines.push('');
     (state.currentScanResult.items || []).forEach((it, idx) => {
       const priceText = Number.isFinite(Number(it.mrp)) && Number.isFinite(Number(it.janRate))
-        ? ' | MRP ' + formatMoney(it.mrp) + ' -> Ref ' + formatMoney(it.janRate)
+        ? ' | MRP ' + formatMoney(it.mrp) + ' -> Jan Aushadhi ' + formatMoney(it.janRate)
         : '';
       lines.push((idx + 1) + '. ' + (it.brand || it.salt) + (it.salt ? ' (' + it.salt + ')' : '') + priceText);
     });
@@ -1544,178 +1590,7 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Pharmacist Review Desk (Unchecked safety checklist gates Approve)
-   * ------------------------------------------------------------------------ */
-  function initPharmacistState() {
-    const cases = DATA.PHARMACIST_DEMO_CASES || [];
-    state.pharmacistCasesState = {};
-    cases.forEach((c) => {
-      state.pharmacistCasesState[c.id] = {
-        status: 'pending',
-        checklist: (c.checklist || []).map(() => false),
-        note: '',
-        clearerRequested: false
-      };
-    });
-    state.pharmacistCaseId = cases.length ? cases[0].id : null;
-  }
-
-  function applyPharmacistTransform() {
-    const img = $('pharma-viewer-img');
-    const readout = $('pharma-zoom-readout');
-    if (img) {
-      img.style.transform = 'scale(' + state.pharmaZoom.toFixed(1) + ') rotate(' + state.pharmaRotate + 'deg)';
-    }
-    if (readout) readout.textContent = Math.round(state.pharmaZoom * 100) + '%';
-  }
-
-  function renderPharmacistDesk() {
-    const cases = DATA.PHARMACIST_DEMO_CASES || [];
-    if (!cases.length) return;
-    if (!state.pharmacistCaseId || !state.pharmacistCasesState[state.pharmacistCaseId]) {
-      state.pharmacistCaseId = cases[0].id;
-    }
-
-    let pending = 0;
-    let approved = 0;
-    let flagged = 0;
-    cases.forEach((c) => {
-      const st = state.pharmacistCasesState[c.id];
-      if (st.status === 'approved') approved += 1;
-      else if (st.status === 'flagged') flagged += 1;
-      else pending += 1;
-    });
-
-    if ($('pharma-kpi-pending')) $('pharma-kpi-pending').textContent = String(pending);
-    if ($('pharma-kpi-approved')) $('pharma-kpi-approved').textContent = String(approved);
-    if ($('pharma-kpi-flagged')) $('pharma-kpi-flagged').textContent = String(flagged);
-    if ($('pharma-kpi-total')) $('pharma-kpi-total').textContent = String(cases.length);
-
-    const tabs = $('pharma-case-tabs');
-    if (tabs) {
-      tabs.innerHTML = cases
-        .map((c) => {
-          const active = c.id === state.pharmacistCaseId;
-          const st = state.pharmacistCasesState[c.id];
-          const label = c.id + ' · ' + (state.lang === 'en' ? c.patientAge : c.patientAge_hi);
-          const statusTag = st.status === 'approved' ? t('pharmaStatusApproved') : st.status === 'flagged' ? t('pharmaStatusFlagged') : t('pharmaStatusPending');
-          return (
-            '<button type="button" role="tab" aria-selected="' + String(active) + '" class="pill-filter' + (active ? ' active' : '') + '" data-case-id="' + escapeHtml(c.id) + '">' +
-              escapeHtml(label) + ' (' + escapeHtml(statusTag) + ')' +
-            '</button>'
-          );
-        })
-        .join('');
-
-      tabs.querySelectorAll('[data-case-id]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.pharmacistCaseId = btn.getAttribute('data-case-id');
-          state.pharmaZoom = 1;
-          state.pharmaRotate = 0;
-          renderPharmacistDesk();
-        });
-      });
-    }
-
-    const activeCase = cases.find((c) => c.id === state.pharmacistCaseId) || cases[0];
-    const cState = state.pharmacistCasesState[activeCase.id];
-    const flaggedIds = new Set(activeCase.flaggedItemIds || []);
-
-    if ($('pharma-viewer-title')) $('pharma-viewer-title').textContent = activeCase.id;
-    const statusBadge = $('pharma-case-status-badge');
-    if (statusBadge) {
-      if (cState.status === 'approved') {
-        statusBadge.textContent = t('pharmaStatusApproved');
-        statusBadge.className = 'badge badge-success';
-      } else if (cState.status === 'flagged') {
-        statusBadge.textContent = t('pharmaStatusFlagged');
-        statusBadge.className = 'badge badge-danger';
-      } else {
-        statusBadge.textContent = t('pharmaStatusPending');
-        statusBadge.className = 'badge badge-warn';
-      }
-    }
-
-    const img = $('pharma-viewer-img');
-    if (img) {
-      img.src = activeCase.image;
-      img.alt = state.lang === 'en' ? activeCase.patientLabel_en : activeCase.patientLabel_hi;
-    }
-    applyPharmacistTransform();
-
-    if ($('pharma-case-patient')) {
-      $('pharma-case-patient').textContent = state.lang === 'en' ? activeCase.patientLabel_en : activeCase.patientLabel_hi;
-    }
-    if ($('pharma-allergy-note')) {
-      $('pharma-allergy-note').textContent = state.lang === 'en' ? activeCase.allergyNote_en : activeCase.allergyNote_hi;
-    }
-
-    const medList = $('pharma-med-list');
-    let hasLowConf = false;
-    if (medList) {
-      medList.innerHTML = (activeCase.items || [])
-        .map((it) => {
-          const isFlagged = flaggedIds.has(it.medicineId) || it.confidence === 'low';
-          if (isFlagged) hasLowConf = true;
-          const note = state.lang === 'en' ? it.note_en : it.note_hi;
-          const dose = state.lang === 'en' ? it.dosage_en : it.dosage_hi;
-          return (
-            '<div class="rx-med-item' + (isFlagged ? ' rx-med-item-warn' : '') + '">' +
-              '<div>' +
-                '<strong>' + escapeHtml(it.brand) + '</strong>' +
-                '<div class="form-hint">' + escapeHtml(it.salt) + ' · ' + escapeHtml(dose) + '</div>' +
-                (note ? '<div class="form-hint text-warn">' + escapeHtml(note) + '</div>' : '') +
-              '</div>' +
-              '<div>' + confidenceBadgeHtml(it.confidence) + '</div>' +
-            '</div>'
-          );
-        })
-        .join('');
-    }
-    if ($('pharma-lowconf-banner')) {
-      $('pharma-lowconf-banner').classList.toggle('hidden', !hasLowConf);
-    }
-
-    const checklistEl = $('pharma-checklist');
-    if (checklistEl) {
-      checklistEl.innerHTML = (activeCase.checklist || [])
-        .map((item, idx) => {
-          const checked = Boolean(cState.checklist[idx]);
-          const txt = state.lang === 'en' ? item.text_en : item.text_hi;
-          return (
-            '<label class="checklist-item" for="' + escapeHtml(item.id) + '">' +
-              '<input type="checkbox" id="' + escapeHtml(item.id) + '" data-chk-idx="' + idx + '"' + (checked ? ' checked' : '') + '>' +
-              '<span>' + escapeHtml(txt) + '</span>' +
-            '</label>'
-          );
-        })
-        .join('');
-
-      checklistEl.querySelectorAll('input[data-chk-idx]').forEach((cb) => {
-        cb.addEventListener('change', () => {
-          const i = Number(cb.getAttribute('data-chk-idx'));
-          cState.checklist[i] = cb.checked;
-          updatePharmaApproveButton();
-        });
-      });
-    }
-
-    const notesEl = $('pharma-notes');
-    if (notesEl) notesEl.value = cState.note || '';
-
-    updatePharmaApproveButton();
-  }
-
-  function updatePharmaApproveButton() {
-    const btn = $('btn-pharma-approve');
-    const cState = state.pharmacistCasesState[state.pharmacistCaseId];
-    if (!btn || !cState) return;
-    const allChecked = cState.checklist.length > 0 && cState.checklist.every(Boolean);
-    btn.disabled = !allChecked;
-  }
-
-  /* ------------------------------------------------------------------------
-   * Generic Medicine Catalog (42 canonical items)
+   * Govt Medicine Catalog (90 canonical items + Add to COD Order)
    * ------------------------------------------------------------------------ */
   function renderCatalogPills() {
     const container = $('catalog-pills');
@@ -1750,12 +1625,16 @@
       if (!q) return true;
       const haystack = [
         m.catalog_code,
+        m.pmbjp_code,
+        m.source_registry,
         m.brand_name,
         (m.aliases || []).join(' '),
         m.chemical_salt,
         m.generic_salt_name,
         m.generic_salt_name_hi,
         m.category,
+        m.therapeutic_class,
+        (m.indications || []).join(' '),
         m.disease_purpose_en,
         m.disease_purpose_hi
       ]
@@ -1784,13 +1663,16 @@
         const rxBadge = m.rx_required
           ? '<span class="badge badge-warn">' + escapeHtml(t('badgeRx')) + '</span>'
           : '<span class="badge badge-success">' + escapeHtml(t('badgeOtc')) + '</span>';
+        const regBadge = m.source_registry
+          ? '<span class="badge badge-primary">' + escapeHtml(m.source_registry) + '</span>'
+          : '';
 
         return (
           '<tr>' +
             '<td data-label="' + escapeHtml(t('thMedBrand')) + '">' +
               '<div class="catalog-brand-cell">' +
                 '<strong>' + escapeHtml(m.brand_name) + '</strong>' +
-                '<div class="catalog-meta-row"><code class="catalog-code">' + escapeHtml(m.catalog_code) + '</code> ' + rxBadge + '</div>' +
+                '<div class="catalog-meta-row"><code class="catalog-code">' + escapeHtml(m.pmbjp_code || m.catalog_code) + '</code> ' + regBadge + ' ' + rxBadge + '</div>' +
               '</div>' +
             '</td>' +
             '<td data-label="' + escapeHtml(t('thGenericName')) + '">' +
@@ -1803,11 +1685,14 @@
             '<td class="col-num" data-label="' + escapeHtml(t('thJanPrice')) + '"><span class="price-pmbjp">' + escapeHtml(formatMoney(m.jan_aushadhi_rate)) + '</span></td>' +
             '<td class="col-num" data-label="' + escapeHtml(t('thSavingsCol')) + '">' +
               '<div class="catalog-action-cell">' +
-                '<span class="price-save">' + escapeHtml(m.savings_pct) + '%</span>' +
-                '<button type="button" class="ask-doctor-chip" data-ask-med-id="' + escapeHtml(m.id) + '">' +
-                  '<svg class="icon icon-xs" aria-hidden="true"><use href="#i-message-circle"/></svg>' +
-                  escapeHtml(t('btnAskAboutMed')) +
-                '</button>' +
+                '<span class="price-save">-' + escapeHtml(m.savings_pct) + '%</span>' +
+                '<div class="cta-band-actions" style="justify-content:flex-end;">' +
+                  '<button type="button" class="btn btn-terracotta btn-pill btn-sm" data-order-med-id="' + escapeHtml(m.id) + '">' + escapeHtml(t('btnAddToOrder')) + '</button>' +
+                  '<button type="button" class="ask-doctor-chip" data-ask-med-id="' + escapeHtml(m.id) + '">' +
+                    '<svg class="icon icon-xs" aria-hidden="true"><use href="#i-message-circle"/></svg>' +
+                    escapeHtml(t('btnAskAboutMed')) +
+                  '</button>' +
+                '</div>' +
               '</div>' +
             '</td>' +
           '</tr>'
@@ -1815,14 +1700,30 @@
       })
       .join('');
 
+    tbody.querySelectorAll('[data-order-med-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.getAttribute('data-order-med-id'));
+        const med = typeof DATA.getMedicineById === 'function' ? DATA.getMedicineById(id) : null;
+        if (!med) return;
+        if (window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.addMedicineToCart === 'function') {
+          window.ArogyaMitraPlatform.addMedicineToCart({
+            catalogId: med.id,
+            name: med.brand_name,
+            salt: med.chemical_salt,
+            unitPrice: med.jan_aushadhi_rate
+          });
+        }
+      });
+    });
+
     tbody.querySelectorAll('[data-ask-med-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = Number(btn.getAttribute('data-ask-med-id'));
         const med = typeof DATA.getMedicineById === 'function' ? DATA.getMedicineById(id) : null;
         if (!med) return;
         const prompt = state.lang === 'en'
-          ? 'What are general precautions, active salt details, and the indicative Jan Aushadhi reference price for ' + med.brand_name + ' (' + med.chemical_salt + ')?'
-          : med.brand_name + ' (' + med.chemical_salt + ') के बारे में सामान्य सावधानियां और जन औषधि संदर्भ मूल्य बताएं।';
+          ? 'What are precautions, active salt details, and the Jan Aushadhi rate for ' + med.brand_name + ' (' + med.chemical_salt + ')?'
+          : med.brand_name + ' (' + med.chemical_salt + ') के बारे में सावधानियां और जन औषधि दर बताएं।';
         openChatDrawer(prompt);
       });
     });
@@ -1838,7 +1739,7 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Roadmap (Illustrative 5-year table)
+   * Roadmap
    * ------------------------------------------------------------------------ */
   function renderRoadmap() {
     const rd = DATA.ROADMAP_DATA || {};
@@ -1901,18 +1802,21 @@
     if (!q) {
       if (hint) hint.textContent = t('searchPrompt');
       results.push(
-        { kind: 'route', target: 'scanner', title: t('searchQuickScanner'), meta: t('dashTile1Desc') },
-        { kind: 'route', target: 'catalog', title: t('searchQuickCatalog'), meta: t('dashTile2Desc') },
-        { kind: 'route', target: 'pharmacist', title: t('dashTile3Title'), meta: t('dashTile3Desc') },
-        { kind: 'route', target: 'about', title: t('searchQuickSafety'), meta: t('aboutDpdpTitle') }
+        { kind: 'route', target: 'triage', title: t('searchQuickTriage'), meta: t('dashTile1Desc') },
+        { kind: 'route', target: 'scanner', title: t('searchQuickScanner'), meta: t('dashTile2Desc') },
+        { kind: 'route', target: 'orders', title: t('searchQuickOrders'), meta: t('dashTile3Desc') },
+        { kind: 'route', target: 'catalog', title: t('searchQuickCatalog'), meta: t('dashTile4Desc') }
       );
     } else {
       if (hint) hint.textContent = '';
       const pageHits = [
         { target: 'home', title: t('navHome'), meta: t('dashSubtitle') },
+        { target: 'triage', title: t('navTriage'), meta: t('triageTitle') },
         { target: 'scanner', title: t('navScanner'), meta: t('scanTitle') },
         { target: 'catalog', title: t('navCatalog'), meta: t('catTitle') },
-        { target: 'pharmacist', title: t('navPharmacist'), meta: t('pharmaTitle') },
+        { target: 'orders', title: t('navOrders'), meta: t('ordersTitle') },
+        { target: 'store-confirm', title: t('navStoreConfirm'), meta: t('pharmaTitle') },
+        { target: 'admin', title: t('navAdmin'), meta: t('adminTitle') },
         { target: 'work', title: t('navHowItWorks'), meta: t('workTitle') },
         { target: 'roadmap', title: t('navRoadmap'), meta: t('roadTitle') },
         { target: 'about', title: t('navAbout'), meta: t('aboutTitle') }
@@ -1927,18 +1831,18 @@
       Object.keys(samples).forEach((id) => {
         const s = samples[id];
         const label = state.lang === 'en' ? s.label_en : s.label_hi;
-        if ((label + ' ' + s.label_en + ' ' + s.label_hi + ' sample demo').toLowerCase().includes(q)) {
+        if ((label + ' ' + s.label_en + ' ' + s.label_hi + ' sample rx').toLowerCase().includes(q)) {
           results.push({ kind: 'sample', sampleId: s.id, title: label, meta: t('demoSamplePill') });
         }
       });
 
       (DATA.MEDICINES_DATA || []).forEach((m) => {
-        const hay = (m.brand_name + ' ' + m.chemical_salt + ' ' + (m.aliases || []).join(' ') + ' ' + m.catalog_code).toLowerCase();
+        const hay = (m.brand_name + ' ' + m.chemical_salt + ' ' + (m.aliases || []).join(' ') + ' ' + m.catalog_code + ' ' + (m.pmbjp_code || '')).toLowerCase();
         if (hay.includes(q)) {
           results.push({
             kind: 'med',
             brand: m.brand_name,
-            title: m.brand_name + ' (' + m.catalog_code + ')',
+            title: m.brand_name + ' (' + (m.pmbjp_code || m.catalog_code) + ')',
             meta: m.chemical_salt + ' • ' + formatMoney(m.branded_mrp) + ' -> ' + formatMoney(m.jan_aushadhi_rate)
           });
         }
@@ -1971,7 +1875,7 @@
           navigateTo(item.target);
         } else if (item.kind === 'sample') {
           navigateTo('scanner');
-          selectDemoSample(item.sampleId);
+          selectAndScanSample(item.sampleId);
         } else if (item.kind === 'med') {
           state.selectedCategory = 'all';
           state.catalogQuery = item.brand;
@@ -1986,28 +1890,28 @@
   }
 
   /* ------------------------------------------------------------------------
-   * AI Health Assistant Chat (/api/chat + safe local fallback)
+   * Interactive Symptom Triage & Medicine Chat Drawer (/api/chat)
    * ------------------------------------------------------------------------ */
   function setChatModeBadge(mode) {
     state.chatMode = mode;
     const badge = $('chat-mode-badge');
     if (!badge) return;
-    if (mode === 'live') {
+    if (mode === 'live' || mode === 'triage-engine') {
       badge.textContent = t('chatBadgeLive');
       badge.className = 'badge badge-success';
-    } else if (mode === 'demo') {
-      badge.textContent = t('chatBadgeDemo');
-      badge.className = 'badge badge-demo';
     } else {
       badge.textContent = t('chatBadgeChecking');
-      badge.className = 'badge badge-neutral';
+      badge.className = 'badge badge-primary';
     }
   }
 
   function resetChat() {
     state.chatMessages = [{ role: 'model', text: t('chatGreeting'), isGreeting: true }];
+    state.chatTriageContext = {};
+    state.chatFollowUpQuestions = [];
     setChatModeBadge('checking');
     renderChatMessages();
+    renderChatFollowUps();
   }
 
   function syncChatLanguage() {
@@ -2016,6 +1920,40 @@
       state.chatMessages[0].text = t('chatGreeting');
       renderChatMessages();
     }
+  }
+
+  function renderChatFollowUps() {
+    const box = $('chat-followups');
+    if (!box) return;
+    const questions = Array.isArray(state.chatFollowUpQuestions) ? state.chatFollowUpQuestions : [];
+    if (!questions.length) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    const nextQ = questions.find((q) => !state.chatTriageContext[q.id]) || questions[0];
+    if (!nextQ) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML =
+      '<div style="width:100%;font-size:var(--text-xs);font-weight:700;color:var(--primary-text);">' + escapeHtml(nextQ.label) + '</div>' +
+      (nextQ.options || [])
+        .map((opt) => '<button type="button" class="chat-preset-btn" data-fu-qid="' + escapeHtml(nextQ.id) + '" data-fu-val="' + escapeHtml(opt) + '">' + escapeHtml(opt) + '</button>')
+        .join('');
+
+    box.querySelectorAll('[data-fu-val]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qid = btn.getAttribute('data-fu-qid');
+        const val = btn.getAttribute('data-fu-val');
+        if (qid && val) {
+          state.chatTriageContext[qid] = val;
+        }
+        sendChatMessage(val);
+      });
+    });
   }
 
   function renderChatMessages() {
@@ -2033,10 +1971,13 @@
               ' <a href="tel:112" class="text-danger"><strong>112</strong></a>' +
             '</div>'
           : '';
+        const consultCta = msg.consultationRecommended
+          ? '<div style="margin-top:0.6rem;"><button type="button" class="btn btn-terracotta btn-pill btn-sm" data-chat-book-doc="1">' + escapeHtml(t('heroCtaTriage')) + '</button></div>'
+          : '';
         return (
           '<div class="' + cls + '">' +
             flagHtml +
-            '<div class="chat-bubble">' + formatSafeChatText(msg.text) + '</div>' +
+            '<div class="chat-bubble">' + formatSafeChatText(msg.text) + consultCta + '</div>' +
           '</div>'
         );
       })
@@ -2048,6 +1989,13 @@
 
     body.innerHTML = html + typingHtml;
     body.scrollTop = body.scrollHeight;
+
+    body.querySelectorAll('[data-chat-book-doc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeChatDrawer(false);
+        navigateTo('triage');
+      });
+    });
   }
 
   function matchLocalMedicine(query) {
@@ -2062,10 +2010,6 @@
         const firstWord = tok.split(/\s+/)[0];
         if (tok.length >= 4 && q.includes(tok)) return m;
         if (firstWord.length >= 4 && q.includes(firstWord)) return m;
-        if (firstWord.length === 3) {
-          const re = new RegExp('\\b' + firstWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-          if (re.test(q)) return m;
-        }
       }
       const saltWord = String(m.chemical_salt || '').toLowerCase().split(/[\s(+]/)[0];
       if (saltWord.length >= 5 && q.includes(saltWord)) return m;
@@ -2074,15 +2018,6 @@
   }
 
   function buildOfflineFallbackReply(query) {
-    const q = String(query || '').toLowerCase();
-    if (q.includes('kendra') || q.includes('store') || q.includes('केंद्र') || q.includes('गोरखपुर') || q.includes('gorakhpur')) {
-      const info = DATA.KENDRA_INFO || {};
-      const areas = (info.areas || []).map((a) => '- ' + (state.lang === 'en' ? a.en : a.hi)).join('\n');
-      return (state.lang === 'en'
-        ? (info.verifyNote_en || '') + '\n\n' + (info.city_en || '') + ':\n' + areas
-        : (info.verifyNote_hi || '') + '\n\n' + (info.city_hi || '') + ':\n' + areas);
-    }
-
     const med = matchLocalMedicine(query);
     if (med) {
       if (state.lang === 'en') {
@@ -2090,24 +2025,19 @@
           '**' + med.brand_name + '** (' + med.chemical_salt + ')\n' +
           'Generic alternative: ' + med.generic_salt_name + '\n' +
           'Pack: ' + med.pack_size_en + '\n' +
-          'Indicative MRP: ' + formatMoney(med.branded_mrp) + ' | Jan Aushadhi ref: ' + formatMoney(med.jan_aushadhi_rate) + ' (~' + med.savings_pct + '% difference)\n' +
-          'Precautions: ' + med.precautions_en + '\n\n' +
-          'Consult a registered doctor or pharmacist before switching medicines.'
+          'MRP: ' + formatMoney(med.branded_mrp) + ' | Jan Aushadhi: ' + formatMoney(med.jan_aushadhi_rate) + ' (-' + med.savings_pct + '%)\n' +
+          'Precautions: ' + med.precautions_en
         );
       }
       return (
         '**' + med.brand_name + '** (' + med.chemical_salt + ')\n' +
-        'समान जेनेरिक विकल्प: ' + med.generic_salt_name_hi + '\n' +
+        'जेनेरिक विकल्प: ' + med.generic_salt_name_hi + '\n' +
         'पैक साइज: ' + med.pack_size_hi + '\n' +
-        'ब्रांडेड MRP: ' + formatMoney(med.branded_mrp) + ' | जन औषधि संदर्भ: ' + formatMoney(med.jan_aushadhi_rate) + ' (~' + med.savings_pct + '% अंतर)\n' +
-        'सावधानियां: ' + med.precautions_hi + '\n\n' +
-        'दवा बदलने से पहले अपने डॉक्टर या फार्मासिस्ट से सलाह अवश्य लें।'
+        'MRP: ' + formatMoney(med.branded_mrp) + ' | जन औषधि: ' + formatMoney(med.jan_aushadhi_rate) + ' (-' + med.savings_pct + '%)\n' +
+        'सावधानियां: ' + med.precautions_hi
       );
     }
-
-    return state.lang === 'en'
-      ? 'I am currently showing local reference catalog help (Demo Fallback). Mention a medicine or active salt (e.g., Paracetamol 650, Metformin 500, Telma-H) to check indicative rates and precautions. Always consult a doctor or pharmacist before changing medicines.'
-      : 'अभी स्थानीय संदर्भ सूची से उत्तर दिखाया जा रहा है (डेमो फ़ॉलबैक)। संदर्भ दर व सावधानी जानने के लिए दवा या साल्ट का नाम लिखें (जैसे: Paracetamol 650, Metformin 500, Telma-H)। दवा बदलने से पहले डॉक्टर या फार्मासिस्ट से अवश्य पूछें।';
+    return t('chatError');
   }
 
   async function sendChatMessage(rawText) {
@@ -2138,6 +2068,7 @@
         body: JSON.stringify({
           message: text,
           history: priorHistory,
+          triageContext: state.chatTriageContext,
           lang: state.lang
         })
       });
@@ -2147,28 +2078,35 @@
         throw new Error('chat_unavailable');
       }
 
-      setChatModeBadge(data.mode === 'live' ? 'live' : 'demo');
+      if (data.triageContext && typeof data.triageContext === 'object') {
+        state.chatTriageContext = { ...state.chatTriageContext, ...data.triageContext };
+      }
+      state.chatFollowUpQuestions = Array.isArray(data.followUpQuestions) ? data.followUpQuestions : [];
+
+      setChatModeBadge(data.mode || 'triage-engine');
       state.chatMessages.push({
         role: 'model',
         text: data.reply,
         redFlag: Boolean(data.redFlag),
-        redFlagNotice: data.redFlagNotice || ''
+        redFlagNotice: data.redFlagNotice || '',
+        consultationRecommended: Boolean(data.guidance && data.guidance.consultationRecommended)
       });
     } catch (_) {
       const localFlag = detectLocalRedFlag(text);
       const reply = buildOfflineFallbackReply(text);
-      setChatModeBadge('demo');
+      state.chatFollowUpQuestions = [];
       state.chatMessages.push({
         role: 'model',
         text: reply,
         redFlag: localFlag.redFlag,
-        redFlagNotice: localFlag.redFlag ? buildLocalRedFlagNotice(localFlag.selfHarm) : ''
+        redFlagNotice: localFlag.redFlag ? buildLocalRedFlagNotice(localFlag.selfHarm) : '',
+        isError: !localFlag.redFlag
       });
-      showToast(t('toastChatOfflineFallback'), 'info');
     } finally {
       state.chatLoading = false;
       if (sendBtn) sendBtn.disabled = false;
       renderChatMessages();
+      renderChatFollowUps();
     }
   }
 
@@ -2176,7 +2114,6 @@
    * Event Binding & Initialization
    * ------------------------------------------------------------------------ */
   function bindEvents() {
-    // Route links (header, footer, tiles, drawer, bottom nav)
     document.addEventListener('click', (ev) => {
       const routeEl = ev.target.closest('[data-route]');
       if (routeEl) {
@@ -2187,7 +2124,7 @@
       const authTrigger = ev.target.closest('[data-open-auth]');
       if (authTrigger) {
         ev.preventDefault();
-        openAuthModal(authTrigger.getAttribute('data-open-auth'));
+        openAuthModal();
         return;
       }
       const chatTrigger = ev.target.closest('[data-open-chat]');
@@ -2197,7 +2134,6 @@
       }
     });
 
-    // Hash navigation
     window.addEventListener('hashchange', () => {
       const res = resolveRouteFromHash();
       navigateTo(res.route, false);
@@ -2207,7 +2143,6 @@
       }
     });
 
-    // More dropdown
     const moreBtn = $('nav-more-btn');
     if (moreBtn) {
       moreBtn.addEventListener('click', (ev) => {
@@ -2222,40 +2157,29 @@
       if (!moreWrap) closeNavMore();
     });
 
-    // Language toggles
     document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
       btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang')));
     });
 
-    // Theme toggles
     const themeBtn = $('btn-theme-toggle');
-    const drawerThemeBtn = $('btn-drawer-theme');
     if (themeBtn) themeBtn.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
-    if (drawerThemeBtn) drawerThemeBtn.addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
 
-    // Header auth buttons
-    if ($('btn-header-login')) $('btn-header-login').addEventListener('click', () => openAuthModal('login'));
-    if ($('btn-header-logout')) $('btn-header-logout').addEventListener('click', handleLogout);
-    if ($('btn-drawer-logout')) $('btn-drawer-logout').addEventListener('click', handleLogout);
+    if ($('btn-header-login')) $('btn-header-login').addEventListener('click', openAuthModal);
+    if ($('btn-header-notifications')) {
+      $('btn-header-notifications').addEventListener('click', () => navigateTo('home'));
+    }
 
-    // Mobile drawer controls
     if ($('btn-hamburger')) $('btn-hamburger').addEventListener('click', openMobileDrawer);
     if ($('btn-close-drawer')) $('btn-close-drawer').addEventListener('click', () => closeMobileDrawer(true));
     if ($('mobile-drawer-overlay')) $('mobile-drawer-overlay').addEventListener('click', () => closeMobileDrawer(true));
 
-    // Auth modal controls
     if ($('btn-close-auth')) $('btn-close-auth').addEventListener('click', () => closeAuthModal(true));
     if ($('auth-modal')) {
       $('auth-modal').addEventListener('click', (ev) => {
         if (ev.target === $('auth-modal')) closeAuthModal(true);
       });
     }
-    document.querySelectorAll('[data-auth-tab]').forEach((tab) => {
-      tab.addEventListener('click', () => setAuthMode(tab.getAttribute('data-auth-tab')));
-    });
-    if ($('auth-form')) $('auth-form').addEventListener('submit', handleAuthSubmit);
 
-    // Global Search modal controls
     if ($('btn-open-search')) $('btn-open-search').addEventListener('click', openSearchModal);
     if ($('btn-close-search')) $('btn-close-search').addEventListener('click', () => closeSearchModal(true));
     if ($('global-search-modal')) {
@@ -2267,7 +2191,6 @@
       $('global-search-input').addEventListener('input', (ev) => renderGlobalSearchResults(ev.target.value));
     }
 
-    // Chat drawer controls
     if ($('btn-close-chat')) $('btn-close-chat').addEventListener('click', () => closeChatDrawer(true));
     if ($('chat-drawer-overlay')) $('chat-drawer-overlay').addEventListener('click', () => closeChatDrawer(true));
     if ($('btn-chat-clear')) {
@@ -2297,7 +2220,6 @@
       });
     }
 
-    // Scanner dropzone & actions
     const dropzone = $('scan-dropzone');
     const fileInput = $('rx-file-input');
     if (dropzone && fileInput) {
@@ -2329,8 +2251,7 @@
     if ($('btn-start-scan')) $('btn-start-scan').addEventListener('click', handleStartScan);
     if ($('btn-show-sample-result')) {
       $('btn-show-sample-result').addEventListener('click', () => {
-        if (state.selectedSampleId) buildAndRenderDemoSampleResult(state.selectedSampleId, false);
-        else selectDemoSample('sample1');
+        selectAndScanSample(state.selectedSampleId || 'sample1');
       });
     }
     if ($('btn-reset-scan')) $('btn-reset-scan').addEventListener('click', handleResetScan);
@@ -2344,84 +2265,6 @@
       });
     }
 
-    // Pharmacist desk controls
-    if ($('btn-rx-zoom-in')) {
-      $('btn-rx-zoom-in').addEventListener('click', () => {
-        state.pharmaZoom = Math.min(2.4, Number((state.pharmaZoom + 0.2).toFixed(1)));
-        applyPharmacistTransform();
-      });
-    }
-    if ($('btn-rx-zoom-out')) {
-      $('btn-rx-zoom-out').addEventListener('click', () => {
-        state.pharmaZoom = Math.max(0.8, Number((state.pharmaZoom - 0.2).toFixed(1)));
-        applyPharmacistTransform();
-      });
-    }
-    if ($('btn-rx-rotate')) {
-      $('btn-rx-rotate').addEventListener('click', () => {
-        state.pharmaRotate = (state.pharmaRotate + 90) % 360;
-        applyPharmacistTransform();
-      });
-    }
-    if ($('btn-rx-reset-view')) {
-      $('btn-rx-reset-view').addEventListener('click', () => {
-        state.pharmaZoom = 1;
-        state.pharmaRotate = 0;
-        applyPharmacistTransform();
-      });
-    }
-    if ($('pharma-notes')) {
-      $('pharma-notes').addEventListener('input', (ev) => {
-        const st = state.pharmacistCasesState[state.pharmacistCaseId];
-        if (st) st.note = ev.target.value;
-      });
-    }
-    if ($('btn-pharma-approve')) {
-      $('btn-pharma-approve').addEventListener('click', () => {
-        const st = state.pharmacistCasesState[state.pharmacistCaseId];
-        if (!st) return;
-        if (!st.checklist.every(Boolean)) {
-          showToast(t('toastPharmaApproveNeedCheck'), 'warn');
-          return;
-        }
-        st.status = 'approved';
-        renderPharmacistDesk();
-        showToast(t('toastPharmaApproved'), 'success');
-      });
-    }
-    if ($('btn-pharma-flag')) {
-      $('btn-pharma-flag').addEventListener('click', () => {
-        const st = state.pharmacistCasesState[state.pharmacistCaseId];
-        if (!st) return;
-        st.status = 'flagged';
-        renderPharmacistDesk();
-        showToast(t('toastPharmaFlagged'), 'warn');
-      });
-    }
-    if ($('btn-pharma-clearer')) {
-      $('btn-pharma-clearer').addEventListener('click', () => {
-        const st = state.pharmacistCasesState[state.pharmacistCaseId];
-        if (!st) return;
-        st.clearerRequested = true;
-        st.status = 'flagged';
-        renderPharmacistDesk();
-        showToast(t('toastPharmaClearer'), 'info');
-      });
-    }
-    if ($('btn-pharma-reset')) {
-      $('btn-pharma-reset').addEventListener('click', () => {
-        const st = state.pharmacistCasesState[state.pharmacistCaseId];
-        if (!st) return;
-        st.status = 'pending';
-        st.checklist = st.checklist.map(() => false);
-        st.note = '';
-        st.clearerRequested = false;
-        renderPharmacistDesk();
-        showToast(t('toastResetDone'), 'info');
-      });
-    }
-
-    // Catalog search & resets
     if ($('catalog-search-input')) {
       $('catalog-search-input').addEventListener('input', (ev) => {
         state.catalogQuery = ev.target.value;
@@ -2431,7 +2274,6 @@
     if ($('btn-reset-catalog')) $('btn-reset-catalog').addEventListener('click', resetCatalogFilters);
     if ($('btn-reset-catalog-empty')) $('btn-reset-catalog-empty').addEventListener('click', resetCatalogFilters);
 
-    // Keyboard shortcuts: Escape & Ctrl/Cmd+K
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
         closeAllOverlays();
@@ -2441,7 +2283,6 @@
       }
     });
 
-    // Resize listener: auto-close mobile drawer & nav-more menu across 960px
     window.addEventListener('resize', () => {
       if (window.innerWidth > 960) {
         closeMobileDrawer(false);
@@ -2452,12 +2293,14 @@
   }
 
   function init() {
+    // Clear legacy unverified profile & light-mode override
+    safeStorageRemove(STORAGE_KEYS.legacyUser);
+    safeStorageRemove(STORAGE_KEYS.legacyTheme);
+
     const savedTheme = safeStorageGet(STORAGE_KEYS.theme);
     const savedLang = safeStorageGet(STORAGE_KEYS.lang);
-    state.user = loadSavedUser();
-    initPharmacistState();
 
-    applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+    applyTheme(savedTheme === 'light' ? 'light' : 'dark');
     resetChat();
     bindEvents();
     applyLanguage(savedLang === 'hi' ? 'hi' : 'en');
@@ -2467,6 +2310,10 @@
     initCountUps();
     initScrollTransitions();
 
+    if (window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.init === 'function') {
+      window.ArogyaMitraPlatform.init();
+    }
+
     const initial = resolveRouteFromHash();
     navigateTo(initial.route, false);
     if (initial.scrollTarget) {
@@ -2474,6 +2321,23 @@
       if (el) el.scrollIntoView({ behavior: 'auto' });
     }
   }
+
+  window.ArogyaMitraApp = {
+    state,
+    t,
+    escapeHtml,
+    formatMoney,
+    formatSafeChatText,
+    showToast,
+    navigateTo,
+    openAuthModal,
+    closeAuthModal,
+    openChatDrawer,
+    closeMobileDrawer,
+    renderAuthUI,
+    updateHeaderNotifBadge,
+    selectAndScanSample
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

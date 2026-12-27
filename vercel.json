@@ -7,6 +7,36 @@
       "memory": 512
     }
   },
+  "rewrites": [
+    {
+      "source": "/api/auth/send-otp",
+      "destination": "/api/auth?action=send-otp"
+    },
+    {
+      "source": "/api/auth/verify-otp",
+      "destination": "/api/auth?action=verify-otp"
+    },
+    {
+      "source": "/api/auth/session",
+      "destination": "/api/auth?action=session"
+    },
+    {
+      "source": "/api/auth/logout",
+      "destination": "/api/auth?action=logout"
+    },
+    {
+      "source": "/api/store/login",
+      "destination": "/api/store?action=login"
+    },
+    {
+      "source": "/api/store/queue",
+      "destination": "/api/store?action=queue"
+    },
+    {
+      "source": "/api/store/confirm",
+      "destination": "/api/store?action=confirm"
+    }
+  ],
   "redirects": [
     {
       "source": "/(.*)\\.py",
@@ -60,6 +90,31 @@
     },
     {
       "source": "/__pycache__/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/lib/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/supabase/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/tests/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/data/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/dev-server\\.js",
       "destination": "/",
       "permanent": false
     }

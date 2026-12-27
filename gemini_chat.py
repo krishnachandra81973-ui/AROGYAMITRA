@@ -20,9 +20,8 @@ import database
 CANDIDATE_MODELS = ("gemini-2.5-flash", "gemini-1.5-flash")
 
 SAFETY_DISCLAIMER = (
-    "Informational guidance only — not a medical diagnosis or prescription. "
-    "Consult a licensed doctor or registered pharmacist before starting, stopping, or switching medicines. "
-    "In an emergency, call 112 immediately."
+    "Care guidance & salt reference — consult a licensed doctor or partner medical store "
+    "before starting, stopping, or switching medicines. In an emergency, call 112 immediately."
 )
 
 EMERGENCY_PATTERNS = [
@@ -62,7 +61,7 @@ EMERGENCY_PATTERNS = [
 ]
 
 SYSTEM_PROMPT_CHAT = """
-You are "ArogyaMitra AI (आरोग्यमित्र)", an informational health literacy and PMBJP Jan Aushadhi generic-salt awareness assistant.
+You are "ArogyaMitra (आरोग्यमित्र)", an end-to-end Indian healthcare triage, doctor consultation, and PMBJP Jan Aushadhi generic-salt care assistant.
 
 LANGUAGE RULE:
 Reply in the exact same language and script the user used:
@@ -71,7 +70,7 @@ Reply in the exact same language and script the user used:
 - English -> clear English
 
 STRICT SAFETY RULES:
-1. INFORMATIONAL ONLY: You are NOT a doctor and NEVER diagnose diseases, prescribe medicines, or recommend stopping/changing prescription treatments.
+1. CARE GUIDANCE & CONSULTATION: Never replace a registered physician's evaluation or prescription; ask relevant follow-up questions for symptoms and encourage booking a partner doctor consultation when clinical evaluation is needed.
 2. EMERGENCY RED FLAGS: If symptoms suggest chest pain, breathing difficulty, unconsciousness, severe bleeding, stroke, seizure, poisoning/overdose, or self-harm, immediately instruct the user to call **112** or go to the nearest emergency hospital first.
 3. GENERIC MEDICINE AWARENESS: When discussing medicines, mention the active chemical salt (API) and note that equivalent generic options may be available at Pradhan Mantri Bhartiya Janaushadhi Kendras (PMBJP). Explicitly advise checking with a registered doctor or licensed pharmacist before switching.
 4. DO NOT FABRICATE: Do not invent exact prices, clinical guarantees, or personalized doses. Note uncertainty clearly whenever details are missing or patient-specific (pregnancy, children, kidney/liver disease, allergies).
@@ -256,7 +255,7 @@ def build_medicine_clinical_card(med: dict) -> str:
       </div>
 
       <div style="margin-top:8px; font-size:0.72rem; color:var(--text-muted);">
-        सूचनात्मक जानकारी मात्र। दवा बदलने या लेने से पहले डॉक्टर या लाइसेंस प्राप्त फार्मासिस्ट से सलाह लें।
+        दवा बदलने या लेने से पहले पंजीकृत डॉक्टर या पार्टनर मेडिकल स्टोर से सलाह व पुष्टि लें।
       </div>
     </div>
     """
@@ -295,7 +294,7 @@ def search_catalog_for_query(query: str) -> Optional[dict]:
 
 def clinical_knowledge_engine(user_msg: str) -> str:
     """
-    Offline informational fallback using database.py reference prices and safety disclaimers.
+    Local clinical support fallback using database.py reference prices and safety reminders.
     """
     m = (user_msg or "").lower().strip()
 
@@ -328,9 +327,9 @@ def clinical_knowledge_engine(user_msg: str) -> str:
 • **मुख्य सुविधाएँ:**
   - प्रिस्क्रिप्शन पढ़ने में सहायक AI OCR (जब live API कॉन्फ़िगर हो)।
   - संदर्भ डेटाबेस से जेनेरिक साल्ट और अनुमानित MRP तुलना।
-  - फार्मासिस्ट समीक्षा (Human-in-the-Loop) डेमो वर्कफ़्लो।
+  - फार्मासिस्ट समीक्षा (Human-in-the-Loop) प्रमुख वर्कफ़्लो।
   - हिंदी/अंग्रेज़ी सहायता और सुरक्षा चेतावनियाँ।
-• **अस्वीकरण:** यह केवल सूचनात्मक उपकरण है, डॉक्टर का विकल्प नहीं है। आपातकाल में **112** पर कॉल करें।
+• **परामर्श व सहायता:** किसी भी गंभीर लक्षण के लिए हमारे पार्टनर डॉक्टर से परामर्श बुक करें। आपातकाल में **112** पर कॉल करें।
 """)
 
     # Priority 2: Specific medicine match from SQLite reference catalog
@@ -411,7 +410,7 @@ def clinical_knowledge_engine(user_msg: str) -> str:
         return format_markdown_to_rich_html("""
 ### 🩺 नमस्ते! मैं ArogyaMitra AI (आरोग्यमित्र) हूँ।
 
-मैं स्वास्थ्य जागरूकता और **PMBJP जन औषधि जेनेरिक साल्ट** की जानकारी देने वाला सूचनात्मक सहायक हूँ:
+मैं **ArogyaMitra (आरोग्यमित्र)** स्वास्थ्य देखभाल, डॉक्टर परामर्श और **PMBJP जन औषधि जेनेरिक साल्ट** प्लेटफ़ॉर्म सहायक हूँ:
 • **जेनेरिक तुलना:** ब्रांडेड दवा के नाम से समान केमिकल साल्ट और संदर्भ कीमत अंतर देखना।
 • **पर्चे की जानकारी:** सामान्य दवा समय व सावधानियों की समझ बढ़ाना।
 • **सुरक्षा:** मैं निदान (diagnosis) या दवा प्रिस्क्राइब नहीं करता। किसी भी दवा को बदलने से पहले डॉक्टर या लाइसेंस प्राप्त फार्मासिस्ट से सलाह लें। आपातकाल में **112** पर कॉल करें।
@@ -424,12 +423,12 @@ def clinical_knowledge_engine(user_msg: str) -> str:
 आप मुझसे पूछ सकते हैं:
 • किसी दवा का नाम (जैसे *Augmentin 625, Dolo 650, Pan-D, Glycomet-GP 2, Telma 40*) — उसका साल्ट और संदर्भ जन औषधि दर।
 • जन औषधि केंद्र कैसे खोजें या जेनेरिक दवा की गुणवत्ता के बारे में।
-• कृपया ध्यान दें: यह जानकारी केवल शैक्षिक/सूचनात्मक है, डॉक्टर की सलाह का विकल्प नहीं है।
+• आवश्यकता पड़ने पर आप हमारे पार्टनर डॉक्टर से परामर्श और पार्टनर मेडिकल स्टोर से दवा सत्यापन भी कर सकते हैं।
 """)
 
     # Default guidance
     return format_markdown_to_rich_html("""
-### 🩺 ArogyaMitra AI सूचनात्मक सहायक
+### 🩺 ArogyaMitra स्वास्थ्य एवं दवा सहायक
 
 • आप किसी संदर्भ दवा (जैसे *Augmentin, Dolo, Pan-D, Glycomet-GP 2, Telma, Azithral, Shelcal*) का नाम लिखकर उसका सक्रिय साल्ट और संदर्भ जन औषधि दर देख सकते हैं।
 • सामान्य स्वास्थ्य जागरूकता (बुखार, गैस, सर्दी, बीपी, शुगर, दस्त) या जन औषधि केंद्र खोजने के बारे में पूछ सकते हैं।
@@ -528,6 +527,6 @@ def query_gemini_chatbot(user_message: str) -> dict:
         "red_flag": red_flag,
         "reply": response_html,
         "disclaimer": SAFETY_DISCLAIMER,
-        "source": "ArogyaMitra Reference Catalog Engine (Offline/Demo)",
+        "source": "ArogyaMitra Reference Catalog Engine (Local Clinical Support)",
         "timestamp": time.strftime("%H:%M"),
     }

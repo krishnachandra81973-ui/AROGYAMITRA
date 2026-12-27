@@ -13,9 +13,8 @@ import urllib.request
 
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
 SAFETY_DISCLAIMER = (
-    "Informational AI output only — not a medical diagnosis or prescription. "
-    "Consult a licensed doctor or registered pharmacist before taking or switching any medicine. "
-    "For medical emergencies, call 112 immediately."
+    "Confirm extracted medicines and salts with a partner medical store or registered physician "
+    "before taking or switching any medicine. For medical emergencies, call 112 immediately."
 )
 CANDIDATE_MODELS = ("gemini-2.5-flash", "gemini-1.5-flash")
 
