@@ -522,8 +522,8 @@
   z-index: var(--z-fab);
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.76rem 1.25rem;
+  gap: 0.6rem;
+  padding: 0.48rem 1.05rem 0.48rem 0.5rem;
   border: 1px solid rgba(94, 234, 212, 0.28);
   border-radius: var(--r-full);
   background-color: var(--primary);
@@ -533,6 +533,16 @@
   letter-spacing: -0.01em;
   box-shadow: var(--shadow-lg);
   transition: transform var(--t-fast) ease, background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+
+.fab-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-full);
+  object-fit: cover;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(94, 234, 212, 0.35);
+  flex-shrink: 0;
 }
 
 .desktop-ai-fab:hover {
