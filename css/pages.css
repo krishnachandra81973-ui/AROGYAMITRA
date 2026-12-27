@@ -96,12 +96,13 @@
   position: relative;
   overflow: hidden;
   padding-block: clamp(3.25rem, 6.5vw, 5.75rem) clamp(3.75rem, 7vw, 6rem);
-  background-color: var(--bg);
-  background-image: radial-gradient(rgba(4, 46, 55, 0.11) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background:
+    radial-gradient(ellipse 68% 60% at 8% 12%, rgba(14, 132, 128, 0.13) 0%, rgba(250, 247, 241, 0) 65%),
+    radial-gradient(ellipse 60% 58% at 92% 82%, rgba(18, 107, 74, 0.12) 0%, rgba(250, 247, 241, 0) 64%),
+    linear-gradient(180deg, #FFFFFF 0%, #FAF7F1 54%, #F2ECE0 100%);
 }
 
-/* Soft organic radial mesh blobs driven by --scroll-y parallax */
+/* Soft organic radial mesh blobs blending white, cream & logo teal/emerald */
 .hero-mesh-1,
 .hero-mesh-2 {
   position: absolute;
@@ -117,7 +118,7 @@
   left: -120px;
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(4, 46, 55, 0.24) 0%, rgba(4, 46, 55, 0) 72%);
+  background: radial-gradient(circle, rgba(7, 75, 88, 0.17) 0%, rgba(7, 75, 88, 0) 72%);
   transform: translate3d(0, calc(var(--scroll-y, 0) * 0.14px), 0);
 }
 
@@ -126,12 +127,14 @@
   right: -130px;
   width: 560px;
   height: 560px;
-  background: radial-gradient(circle, rgba(9, 69, 47, 0.22) 0%, rgba(148, 55, 31, 0.10) 46%, rgba(9, 69, 47, 0) 74%);
+  background: radial-gradient(circle, rgba(18, 107, 74, 0.15) 0%, rgba(235, 220, 194, 0.25) 48%, rgba(18, 107, 74, 0) 76%);
   transform: translate3d(0, calc(var(--scroll-y, 0) * -0.1px), 0);
 }
 
 [data-theme="dark"] .editorial-hero {
+  background: var(--bg);
   background-image: radial-gradient(rgba(94, 234, 212, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 [data-theme="dark"] .hero-mesh-1 {
@@ -214,7 +217,7 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
-  background: linear-gradient(122deg, #063943 0%, #0E6E6B 48%, #A8442A 100%);
+  background: linear-gradient(122deg, #074B58 0%, #0E8480 48%, #126B4A 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1064,7 +1067,11 @@ html[lang="hi"] .hero-editorial-title em {
  * Apple-Style Sticky Split-Scroll Storytelling (.scrolly-section)
  * -------------------------------------------------------------------------- */
 .scrolly-section {
-  background-color: var(--bg);
+  background: linear-gradient(180deg, #FAF7F1 0%, #FFFFFF 55%, #FAF7F1 100%);
+}
+
+[data-theme="dark"] .scrolly-section {
+  background: var(--bg);
 }
 
 .scrolly-grid {
