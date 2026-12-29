@@ -99,11 +99,19 @@
 
   /* Focus, cursor spotlight & overlays */
   --focus-ring: #0E8480;
-  --header-bg: rgba(250, 247, 241, 0.88);
+  --header-bg: rgba(250, 247, 241, 0.84);
   --overlay-bg: rgba(5, 36, 43, 0.56);
-  --spotlight-color: rgba(7, 75, 88, 0.075);
+  --spotlight-color: rgba(7, 75, 88, 0.065);
   --skeleton-base: #EAE3D5;
   --skeleton-sheen: #F6F2EA;
+
+  /* Quiet-luxury specular bevels & subtle champagne accent */
+  --bevel-top: rgba(255, 255, 255, 0.92);
+  --ring-subtle: rgba(7, 75, 88, 0.085);
+  --ring-active: rgba(7, 75, 88, 0.22);
+  --gold-accent: #B48A4B;
+  --gold-soft: rgba(180, 138, 75, 0.14);
+  --gold-border: rgba(180, 138, 75, 0.34);
 
   /* Editorial Typography Pairing (with native Devanagari harmony) */
   --font-display: "Fraunces", "Anek Devanagari", "Noto Sans Devanagari", Georgia, serif;
@@ -149,13 +157,14 @@
   --r-xl: 24px;
   --r-full: 9999px;
 
-  /* Crisp deep-teal ambient shadows for daylight layering */
-  --shadow-xs: 0 1px 2px rgba(6, 28, 34, 0.05), 0 1px 1px rgba(6, 28, 34, 0.03);
-  --shadow-sm: 0 4px 12px rgba(6, 28, 34, 0.06), 0 1px 3px rgba(6, 28, 34, 0.04);
-  --shadow-md: 0 14px 32px -6px rgba(6, 28, 34, 0.11), 0 4px 10px rgba(6, 28, 34, 0.05);
-  --shadow-lg: 0 24px 52px -12px rgba(6, 28, 34, 0.18), 0 6px 16px rgba(6, 28, 34, 0.06);
-  --shadow-product: 0 28px 64px -18px rgba(6, 28, 34, 0.22), 0 0 0 1px rgba(6, 57, 67, 0.08);
-  --shadow-glow: 0 12px 28px -4px rgba(6, 57, 67, 0.28);
+  /* Layered luxury ambient shadows tinted with deep logo teal */
+  --shadow-xs: 0 1px 2px rgba(5, 38, 45, 0.045), 0 0 0 1px rgba(7, 75, 88, 0.04);
+  --shadow-sm: 0 4px 14px -2px rgba(5, 38, 45, 0.07), 0 1px 3px rgba(5, 38, 45, 0.04);
+  --shadow-md: 0 16px 36px -10px rgba(5, 38, 45, 0.12), 0 4px 12px -2px rgba(5, 38, 45, 0.05);
+  --shadow-lg: 0 28px 60px -16px rgba(5, 38, 45, 0.18), 0 8px 20px -4px rgba(5, 38, 45, 0.07);
+  --shadow-product: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(7, 75, 88, 0.09), 0 34px 72px -22px rgba(5, 38, 45, 0.22), 0 8px 20px -6px rgba(5, 38, 45, 0.08);
+  --shadow-btn: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -4px rgba(5, 50, 59, 0.34), 0 1px 2px rgba(5, 38, 45, 0.18);
+  --shadow-glow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 14px 28px -6px rgba(7, 75, 88, 0.38), 0 4px 10px -2px rgba(18, 107, 74, 0.18);
 
   /* Z-index scale */
   --z-header: 100;
@@ -243,11 +252,18 @@
   --danger-border: rgba(252, 165, 165, 0.34);
 
   --focus-ring: #2DD4BF;
-  --header-bg: rgba(6, 17, 20, 0.88);
+  --header-bg: rgba(6, 17, 20, 0.86);
   --overlay-bg: rgba(2, 8, 10, 0.78);
   --spotlight-color: rgba(45, 212, 191, 0.14);
   --skeleton-base: #142D35;
   --skeleton-sheen: #1E414C;
+
+  --bevel-top: rgba(255, 255, 255, 0.07);
+  --ring-subtle: rgba(186, 230, 224, 0.12);
+  --ring-active: rgba(94, 234, 212, 0.36);
+  --gold-accent: #D7B374;
+  --gold-soft: rgba(215, 179, 116, 0.14);
+  --gold-border: rgba(215, 179, 116, 0.34);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.44);
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.48);
