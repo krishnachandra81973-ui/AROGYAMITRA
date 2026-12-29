@@ -12,9 +12,10 @@ env/
 *.sqlite
 *.sqlite3
 
-# Shell scripts, local dev server & automated tests
+# Shell scripts, local dev server, schema DDL & automated tests
 *.sh
 dev-server.js
+supabase/
 tests/
 .vscode/
 .idea/

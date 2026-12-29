@@ -1,7 +1,8 @@
 """
-ArogyaMitra AI Database Engine (SQLite)
+ArogyaMitra (आरोग्यमित्र) Database Engine (SQLite)
 Defines schema for:
-- medicines_master: Reference brand names, chemical salts, and PMBJP Jan Aushadhi rates
+- medicines_master: 90 PMBJP / NLEM-2022 / CDSCO reference brand names, chemical salts, and Jan Aushadhi rates
+  (seeded from medicines_data.json, with embedded fallback)
 - scans: Human-in-the-loop tracking of prescription scans
 """
 
@@ -11,6 +12,7 @@ import sqlite3
 from typing import List, Optional
 
 DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arogyamitra.db")
+MEDICINES_JSON_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "medicines_data.json")
 DB_FILE = os.environ.get("AROGYAMITRA_DB_PATH") or DEFAULT_DB_PATH
 
 
@@ -70,11 +72,53 @@ def init_db():
         conn.close()
 
 
+def _load_seed_medicines_from_json() -> Optional[List[tuple]]:
+    """Loads the 90-medicine PMBJP/NLEM-2022/CDSCO catalog from medicines_data.json."""
+    if not os.path.isfile(MEDICINES_JSON_PATH):
+        return None
+    try:
+        with open(MEDICINES_JSON_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, list) or not data:
+            return None
+        rows = []
+        for item in data:
+            if not isinstance(item, dict) or not item.get("brand_name") or not item.get("chemical_salt"):
+                continue
+            rows.append((
+                str(item["brand_name"]),
+                str(item["chemical_salt"]),
+                str(item.get("strength") or ""),
+                float(item.get("branded_mrp") or 0.0),
+                str(item.get("generic_salt_name") or item["chemical_salt"]),
+                float(item.get("jan_aushadhi_rate") or 0.0),
+                str(item.get("precautions") or ""),
+                str(item.get("disease_purpose") or ""),
+            ))
+        return rows or None
+    except (OSError, ValueError, TypeError):
+        return None
+
+
 def seed_medicines(cursor, conn):
+    json_medicines = _load_seed_medicines_from_json()
     cursor.execute("SELECT COUNT(*) FROM medicines_master;")
     count = cursor.fetchone()[0]
+    if json_medicines is not None:
+        if count >= len(json_medicines):
+            return
+        cursor.executemany("""
+        INSERT OR IGNORE INTO medicines_master
+        (brand_name, chemical_salt, strength, branded_mrp, generic_salt_name, jan_aushadhi_rate, precautions, disease_purpose)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        """, json_medicines)
+        conn.commit()
+        return
+
     if count > 0:
         return
+
+    # Embedded fallback seed used only if medicines_data.json is unavailable
 
     medicines = [
         # 1. Pain & Fever
@@ -391,4 +435,4 @@ def get_all_medicines() -> List[dict]:
 
 if __name__ == "__main__":
     init_db()
-    print(f"ArogyaMitra AI database initialized at {get_db_path()}.")
+    print(f"ArogyaMitra database initialized at {get_db_path()}.")

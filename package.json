@@ -2,7 +2,20 @@
   "name": "arogyamitra",
   "version": "2.0.0",
   "private": true,
-  "description": "ArogyaMitra (आरोग्यमित्र) healthcare platform with symptom triage, doctor consultations, Gmail OTP auth, govt medicine/salt scanner, store confirmation loop, and home medicine/pathology ordering.",
+  "description": "ArogyaMitra (आरोग्यमित्र) healthcare platform featuring a white, warm cream & ocean-teal/herbal-emerald theme, 90 synced PMBJP/NLEM-2022/CDSCO medicines, symptom triage & doctor consultations, Gmail OTP auth with rate limiting & cookie-only sessions, Supabase RLS persistence, upgraded Rx scanner with partner store confirmation & feedback loop, COD medicine & home pathology ordering, and company admin panel.",
+  "homepage": "https://arogyamitraai.vercel.app/",
+  "keywords": [
+    "arogyamitra",
+    "healthcare",
+    "pmbjp",
+    "nlem-2022",
+    "cdsco",
+    "generic-medicines",
+    "prescription-scanner",
+    "symptom-triage",
+    "supabase",
+    "vercel"
+  ],
   "type": "commonjs",
   "engines": {
     "node": ">=20.0.0"

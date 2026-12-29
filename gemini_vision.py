@@ -1,5 +1,5 @@
 """
-ArogyaMitra AI - Gemini Vision Prescription Decoder Client
+ArogyaMitra (आरोग्यमित्र) - Gemini Vision Prescription Decoder Client
 Reads GEMINI_API_KEY strictly from the environment and returns honest structured
 unconfigured/error states instead of fabricating mock prescriptions.
 """
@@ -19,7 +19,7 @@ SAFETY_DISCLAIMER = (
 CANDIDATE_MODELS = ("gemini-2.5-flash", "gemini-1.5-flash")
 
 SYSTEM_PROMPT = """
-You are ArogyaMitra AI, an assistive prescription OCR parser for Indian handwritten and printed prescriptions.
+You are ArogyaMitra (आरोग्यमित्र), an assistive prescription OCR parser for Indian handwritten and printed prescriptions.
 Extract visible details carefully without guessing unclear handwriting. Mark uncertain fields clearly.
 
 Output ONLY raw JSON matching this schema:
@@ -66,7 +66,7 @@ def _unconfigured_response() -> dict:
         ),
         "disclaimer": SAFETY_DISCLAIMER,
         "medicines_list": [],
-        "engine": "ArogyaMitra AI Vision (Unconfigured)",
+        "engine": "ArogyaMitra Vision (Unconfigured)",
     }
 
 
@@ -77,7 +77,7 @@ def _error_response(message: str) -> dict:
         "error": message,
         "disclaimer": SAFETY_DISCLAIMER,
         "medicines_list": [],
-        "engine": "ArogyaMitra AI Vision (Error)",
+        "engine": "ArogyaMitra Vision (Error)",
     }
 
 

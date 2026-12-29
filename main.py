@@ -1,5 +1,6 @@
 """
-ArogyaMitra AI (आरोग्यमित्र) - Local Development Backend Server
+ArogyaMitra (आरोग्यमित्र) - Local Development Backend Server
+Live Production: https://arogyamitraai.vercel.app/
 Zero-external-dependency HTTP server implementing:
 - /api/scan-prescription [POST]
 - /api/pharmacist/queue [GET]
@@ -215,7 +216,7 @@ class ArogyaMitraHandler(BaseHTTPRequestHandler):
         if path == "/api/medicines/search":
             q = query.get("q", [""])[0].strip()
             if not q:
-                results = database.get_all_medicines()[:40]
+                results = database.get_all_medicines()
             else:
                 results = database.search_medicines_db(q)
             self.send_json({"success": True, "count": len(results), "medicines": results})
@@ -602,7 +603,7 @@ class ArogyaMitraHandler(BaseHTTPRequestHandler):
         # Honest local demo placeholder notice (no live Twilio signature verification or OCR wired here)
         self.read_body()
         notice = (
-            "ArogyaMitra AI (आरोग्यमित्र) — WhatsApp Webhook Placeholder: "
+            "ArogyaMitra (आरोग्यमित्र) — WhatsApp Webhook Placeholder: "
             "यह स्थानीय डेमो एंडपॉइंट अभी लाइव Twilio सत्यापन या स्वचालित OCR से जुड़ा नहीं है। "
             "कृपया वेब पोर्टल का उपयोग करें। दवा लेने या बदलने से पहले डॉक्टर या लाइसेंस प्राप्त फार्मासिस्ट से सलाह लें। "
             "आपातकाल में 112 पर कॉल करें।"
@@ -645,7 +646,8 @@ def run_server(port=8080):
         try:
             server = ThreadedHTTPServer((host, try_port), ArogyaMitraHandler)
             print("=" * 65)
-            print("  AROGYAMITRA AI (आरोग्यमित्र) - Local Development Server")
+            print("  AROGYAMITRA (आरोग्यमित्र) - Local Development Server")
+            print("  Live Production:   https://arogyamitraai.vercel.app/")
             print(f"  Access Web App at: http://{host}:{try_port}")
             print(f"  Pharmacist Demo:   http://{host}:{try_port}#pharmacist")
             print(f"  Reference Catalog: {len(database.get_all_medicines())} medicines loaded")

@@ -41,6 +41,10 @@ dosemitra.db
 uploads/*
 !uploads/.gitkeep
 
+# Node & Logs
+node_modules/
+*.log
+
 # OS / Editor
 .DS_Store
 Thumbs.db

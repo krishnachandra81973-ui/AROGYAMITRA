@@ -1,5 +1,5 @@
 """
-Fuzzy Matcher Engine for ArogyaMitra AI (आरोग्यमित्र)
+Fuzzy Matcher Engine for ArogyaMitra (आरोग्यमित्र)
 Uses token_sort_ratio against SQLite medicines_master to match raw prescription strings.
 Evaluates confidence threshold (95%) and generates Hindi informational explanations.
 """
@@ -284,7 +284,7 @@ class PrescriptionFuzzyMatcher:
         medicines: List[Dict[str, Any]], total_b: float, total_g: float, saved: float, pct: float
     ) -> str:
         lines = [
-            f"नमस्ते! ArogyaMitra AI ने आपके डॉक्टर के पर्चे का प्रारंभिक विश्लेषण किया है। कुल {len(medicines)} दवाइयों की प्रविष्टियाँ मिली हैं:"
+            f"नमस्ते! ArogyaMitra ने आपके डॉक्टर के पर्चे का प्रारंभिक विश्लेषण किया है। कुल {len(medicines)} दवाइयों की प्रविष्टियाँ मिली हैं:"
         ]
         for idx, m in enumerate(medicines, 1):
             if m["matched"]:

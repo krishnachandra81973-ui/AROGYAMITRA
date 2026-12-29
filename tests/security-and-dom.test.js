@@ -26,7 +26,7 @@ function listFilesRecursive(dir, results = []) {
   return results;
 }
 
-describe('Security, Dark-Theme DOM, Dataset Sync & Static Contracts (R1, R3, R4, R7)', () => {
+describe('Security, Light-First Theme DOM, Dataset Sync & Static Contracts (R1, R3, R4, R7)', () => {
   let srv;
 
   before(async () => {

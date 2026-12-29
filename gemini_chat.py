@@ -1,8 +1,8 @@
 """
-ArogyaMitra AI - Clinical Information Assistant & Gemini Integration
+ArogyaMitra (आरोग्यमित्र) - Clinical Information Assistant & Gemini Integration
 Reads GEMINI_API_KEY strictly from the environment, escapes all HTML before safe
 markdown rendering, enforces red-flag 112 escalation, and aligns reference prices
-with database.py / medicines_data.json.
+with database.py / medicines_data.json (90 PMBJP / NLEM-2022 / CDSCO formulations).
 """
 
 import html
@@ -321,12 +321,13 @@ def clinical_knowledge_engine(user_msg: str) -> str:
 
     if any(w in m for w in ["arogyamitra", "आरोग्यमित्र", "kya karta hai", "about", "aavishkaar"]):
         return format_markdown_to_rich_html("""
-### 🩺 ArogyaMitra AI (आरोग्यमित्र) के बारे में
+### 🩺 ArogyaMitra (आरोग्यमित्र) के बारे में
 
 • **उद्देश्य:** मरीजों को डॉक्टर के पर्चे की जानकारी सरल भाषा में समझने और PMBJP जन औषधि जेनेरिक साल्ट के बारे में जागरूक होने में सहायता करना।
+• **लाइव वेब पोर्टल:** https://arogyamitraai.vercel.app/
 • **मुख्य सुविधाएँ:**
   - प्रिस्क्रिप्शन पढ़ने में सहायक AI OCR (जब live API कॉन्फ़िगर हो)।
-  - संदर्भ डेटाबेस से जेनेरिक साल्ट और अनुमानित MRP तुलना।
+  - 90 PMBJP / NLEM-2022 / CDSCO संदर्भ दवाओं से जेनेरिक साल्ट और अनुमानित MRP तुलना।
   - फार्मासिस्ट समीक्षा (Human-in-the-Loop) प्रमुख वर्कफ़्लो।
   - हिंदी/अंग्रेज़ी सहायता और सुरक्षा चेतावनियाँ।
 • **परामर्श व सहायता:** किसी भी गंभीर लक्षण के लिए हमारे पार्टनर डॉक्टर से परामर्श बुक करें। आपातकाल में **112** पर कॉल करें।
@@ -408,7 +409,7 @@ def clinical_knowledge_engine(user_msg: str) -> str:
     # Priority 4: Identity & Greetings
     if any(w in m for w in ["tum kon ho", "who are you", "kya ho", "tera naam", "apna naam", "intro", "kaun ho", "tum kaun ho", "who r u"]):
         return format_markdown_to_rich_html("""
-### 🩺 नमस्ते! मैं ArogyaMitra AI (आरोग्यमित्र) हूँ।
+### 🩺 नमस्ते! मैं ArogyaMitra (आरोग्यमित्र) हूँ।
 
 मैं **ArogyaMitra (आरोग्यमित्र)** स्वास्थ्य देखभाल, डॉक्टर परामर्श और **PMBJP जन औषधि जेनेरिक साल्ट** प्लेटफ़ॉर्म सहायक हूँ:
 • **जेनेरिक तुलना:** ब्रांडेड दवा के नाम से समान केमिकल साल्ट और संदर्भ कीमत अंतर देखना।
@@ -418,7 +419,7 @@ def clinical_knowledge_engine(user_msg: str) -> str:
 
     if any(w in m for w in ["hello", "hi", "hey", "namaste", "pranam", "kese ho", "kaise ho"]):
         return format_markdown_to_rich_html("""
-### 👋 नमस्ते! ArogyaMitra AI में आपका स्वागत है।
+### 👋 नमस्ते! ArogyaMitra में आपका स्वागत है।
 
 आप मुझसे पूछ सकते हैं:
 • किसी दवा का नाम (जैसे *Augmentin 625, Dolo 650, Pan-D, Glycomet-GP 2, Telma 40*) — उसका साल्ट और संदर्भ जन औषधि दर।
