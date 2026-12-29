@@ -110,8 +110,19 @@
   --ring-subtle: rgba(7, 75, 88, 0.085);
   --ring-active: rgba(7, 75, 88, 0.22);
   --gold-accent: #B48A4B;
+  --gold-champagne: #C9A461;
+  --gold-light: #DEC48E;
+  --gold-ink: #05262E;
   --gold-soft: rgba(180, 138, 75, 0.14);
   --gold-border: rgba(180, 138, 75, 0.34);
+  --border-gold: rgba(180, 138, 75, 0.42);
+  --border-gold-soft: rgba(180, 138, 75, 0.24);
+  --border-gold-strong: #B48A4B;
+  --border-gold-interactive: #9E7638;
+  --gold-btn-gradient: linear-gradient(135deg, #E8D2A1 0%, #C9A461 55%, #B48A4B 100%);
+  --gold-btn-hover: linear-gradient(135deg, #F0DCAC 0%, #D4B06E 55%, #BD9454 100%);
+  --shadow-gold: 0 18px 40px -14px rgba(180, 138, 75, 0.26), 0 0 0 1px rgba(201, 164, 97, 0.28);
+  --shadow-gold-btn: inset 0 1px 0 rgba(255, 250, 232, 0.7), 0 10px 24px -6px rgba(180, 138, 75, 0.44);
 
   /* Editorial Typography Pairing (with native Devanagari harmony) */
   --font-display: "Fraunces", "Anek Devanagari", "Noto Sans Devanagari", Georgia, serif;
@@ -158,11 +169,11 @@
   --r-full: 9999px;
 
   /* Layered luxury ambient shadows tinted with deep logo teal */
-  --shadow-xs: 0 1px 2px rgba(5, 38, 45, 0.045), 0 0 0 1px rgba(7, 75, 88, 0.04);
+  --shadow-xs: 0 1px 2px rgba(5, 38, 45, 0.045);
   --shadow-sm: 0 4px 14px -2px rgba(5, 38, 45, 0.07), 0 1px 3px rgba(5, 38, 45, 0.04);
   --shadow-md: 0 16px 36px -10px rgba(5, 38, 45, 0.12), 0 4px 12px -2px rgba(5, 38, 45, 0.05);
   --shadow-lg: 0 28px 60px -16px rgba(5, 38, 45, 0.18), 0 8px 20px -4px rgba(5, 38, 45, 0.07);
-  --shadow-product: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(7, 75, 88, 0.09), 0 34px 72px -22px rgba(5, 38, 45, 0.22), 0 8px 20px -6px rgba(5, 38, 45, 0.08);
+  --shadow-product: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(201, 164, 97, 0.22), 0 34px 72px -22px rgba(5, 38, 45, 0.22), 0 8px 20px -6px rgba(5, 38, 45, 0.08);
   --shadow-btn: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -4px rgba(5, 50, 59, 0.34), 0 1px 2px rgba(5, 38, 45, 0.18);
   --shadow-glow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 14px 28px -6px rgba(7, 75, 88, 0.38), 0 4px 10px -2px rgba(18, 107, 74, 0.18);
 
@@ -262,13 +273,24 @@
   --ring-subtle: rgba(186, 230, 224, 0.12);
   --ring-active: rgba(94, 234, 212, 0.36);
   --gold-accent: #D7B374;
+  --gold-champagne: #C9A461;
+  --gold-light: #DEC48E;
+  --gold-ink: #05262E;
   --gold-soft: rgba(215, 179, 116, 0.14);
   --gold-border: rgba(215, 179, 116, 0.34);
+  --border-gold: rgba(215, 179, 116, 0.36);
+  --border-gold-soft: rgba(215, 179, 116, 0.20);
+  --border-gold-strong: #DEC48E;
+  --border-gold-interactive: #D7B374;
+  --gold-btn-gradient: linear-gradient(135deg, #E8D2A1 0%, #C9A461 55%, #B48A4B 100%);
+  --gold-btn-hover: linear-gradient(135deg, #F0DCAC 0%, #D4B06E 55%, #BD9454 100%);
+  --shadow-gold: 0 18px 40px -14px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(222, 196, 142, 0.26);
+  --shadow-gold-btn: inset 0 1px 0 rgba(255, 250, 232, 0.7), 0 10px 24px -6px rgba(180, 138, 75, 0.44);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.44);
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.48);
   --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.58);
   --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.68);
-  --shadow-product: 0 32px 72px -18px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(94, 234, 212, 0.16);
+  --shadow-product: 0 32px 72px -18px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(222, 196, 142, 0.22);
   --shadow-glow: 0 12px 30px rgba(45, 212, 191, 0.24);
 }
