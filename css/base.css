@@ -25,8 +25,45 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1;
   overflow-x: clip;
-  transition: background-color var(--t-base) ease, color var(--t-base) ease;
+  transition: background-color var(--t-base) var(--ease-lux), color var(--t-base) var(--ease-lux);
+}
+
+/* Tactile inline-SVG paper grain overlay (zero external URL, non-blocking) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: var(--grain-svg);
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  opacity: var(--grain-opacity, 0.028);
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] body::after {
+  mix-blend-mode: screen;
+  opacity: var(--grain-opacity, 0.03);
+}
+
+@media print {
+  body::after {
+    display: none;
+  }
+}
+
+/* Brushed champagne-gold selection highlight */
+::selection {
+  background-color: #DEC48E;
+  color: #05262E;
+}
+
+[data-theme="dark"] ::selection {
+  background-color: #0E8480;
+  color: #FFFFFF;
 }
 
 body.no-scroll {
@@ -58,8 +95,8 @@ body.no-scroll {
 /* Smooth 2D scroll-reveal system (ONLY hidden when JS adds html.js-reveal) */
 html.js-reveal [data-reveal] {
   opacity: 0;
-  transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.68s var(--ease-lux),
+    transform 0.68s var(--ease-lux);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
@@ -91,6 +128,7 @@ html.js-reveal [data-reveal="fade"] {
 html.js-reveal [data-reveal].is-revealed {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
 }
 
 /* Continuous native CSS scroll-linked depth polish (progressive enhancement) */
@@ -193,18 +231,16 @@ h2 {
   font-weight: 500;
   font-optical-sizing: auto;
   font-variation-settings: "SOFT" 35, "WONK" 0;
-  letter-spacing: -0.028em;
-  line-height: 1.1;
+  letter-spacing: -0.026em;
+  line-height: 1.04;
 }
 
 h1 {
   font-size: clamp(2.15rem, 4vw, 3.35rem);
-  line-height: 1.14;
 }
 
 h2 {
   font-size: clamp(1.85rem, 3.1vw, 2.75rem);
-  line-height: 1.12;
 }
 
 h3 {
@@ -226,7 +262,7 @@ h4 {
 .font-display {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.026em;
   line-height: 1.04;
 }
 
@@ -294,7 +330,24 @@ code {
   padding-inline: clamp(1rem, 3.2vw, 1.75rem);
 }
 
-.num {
+.num,
+.tabular-nums,
+.badge,
+.kpi-value,
+.stat-value,
+.savings-stat-value,
+.pricing-price,
+.price,
+.price-mrp,
+.price-pmbjp,
+.price-save,
+.ticker-prices,
+.conf-pct,
+.conf-pct-pill,
+.notif-badge,
+.footer-helpline-pill,
+[data-counter],
+a[href^="tel:"] {
   font-variant-numeric: tabular-nums;
 }
 
@@ -555,10 +608,12 @@ code {
     scroll-behavior: auto;
   }
 
+  [data-reveal],
   html.js-reveal [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+    will-change: auto !important;
   }
 
   .closing-cta,

@@ -357,6 +357,7 @@
     if (target !== 'scanner') stopSpeech();
     window.scrollTo({ top: 0, behavior: 'auto' });
     refreshRevealsForActivePage();
+    window.setTimeout(refreshRevealsForActivePage, 120);
 
     if (window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.onRouteChange === 'function') {
       window.ArogyaMitraPlatform.onRouteChange(target);
@@ -368,6 +369,10 @@
    * ------------------------------------------------------------------------ */
   let revealObserver = null;
   let scrollRafId = 0;
+  let revealDebounceTimer = 0;
+  let savingsAnimRafId = 0;
+  let rxSwitchTimer = 0;
+  let lastHeroSavings = null;
 
   function prefersReducedMotion() {
     return typeof window.matchMedia === 'function' &&
@@ -385,14 +390,26 @@
     root.style.setProperty('--scroll-y', clampedY.toFixed(1));
   }
 
+  function scheduleDebouncedRevealCheck() {
+    if (revealDebounceTimer) return;
+    revealDebounceTimer = window.setTimeout(() => {
+      revealDebounceTimer = 0;
+      refreshRevealsForActivePage();
+    }, 80);
+  }
+
   function requestScrollUpdate() {
     if (!scrollRafId) {
       scrollRafId = window.requestAnimationFrame(updateScrollMetrics);
     }
+    scheduleDebouncedRevealCheck();
   }
 
   function revealElement(el) {
-    if (el) el.classList.add('is-revealed');
+    if (el) {
+      el.classList.add('is-revealed');
+      if (revealObserver) revealObserver.unobserve(el);
+    }
   }
 
   function refreshRevealsForActivePage() {
@@ -408,16 +425,16 @@
     }
 
     const vh = window.innerHeight || 800;
+    const revealThresholdY = vh * 1.15;
     nodes.forEach((el) => {
       if (el.classList.contains('is-revealed')) return;
       const rect = el.getBoundingClientRect();
-      if (rect.top < vh * 0.96 && rect.bottom > 0) {
+      if (rect.top <= revealThresholdY) {
         revealElement(el);
       } else {
         revealObserver.observe(el);
       }
     });
-    requestScrollUpdate();
   }
 
   function initScrollTransitions() {
@@ -436,14 +453,51 @@
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           revealElement(entry.target);
-          revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+    }, { threshold: 0.02, rootMargin: '0px 0px 140px 0px' });
 
     allNodes.forEach((el) => revealObserver.observe(el));
     updateScrollMetrics();
     refreshRevealsForActivePage();
+    window.setTimeout(refreshRevealsForActivePage, 200);
+  }
+
+  function initFooterFabObserver() {
+    const footer = document.querySelector('.site-footer');
+    const fab = $('desktop-ai-fab');
+    if (!footer || !fab) return;
+
+    let fabRafId = 0;
+    const syncFabOverlap = () => {
+      fabRafId = 0;
+      const rect = footer.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const visibleFooterPx = Math.max(0, Math.round(vh - rect.top));
+      const overlapping = visibleFooterPx > 0;
+      fab.classList.toggle('fab-above-footer', overlapping);
+      if (overlapping) {
+        const clampedLift = Math.min(visibleFooterPx + 16, Math.max(120, vh - 140));
+        fab.style.setProperty('--fab-footer-lift', clampedLift + 'px');
+      } else {
+        fab.style.removeProperty('--fab-footer-lift');
+      }
+    };
+
+    const requestFabSync = () => {
+      if (!fabRafId) fabRafId = window.requestAnimationFrame(syncFabOverlap);
+    };
+
+    if (typeof window.IntersectionObserver === 'function') {
+      const fabObserver = new window.IntersectionObserver(() => {
+        requestFabSync();
+      }, { threshold: [0, 0.05, 0.15, 0.5, 1] });
+      fabObserver.observe(footer);
+    }
+
+    window.addEventListener('scroll', requestFabSync, { passive: true });
+    window.addEventListener('resize', requestFabSync, { passive: true });
+    syncFabOverlap();
   }
 
   /* ------------------------------------------------------------------------
@@ -697,27 +751,42 @@
     });
   }
 
-  function renderHeroShowcase() {
-    const items = getHeroShowcaseItems();
-    if (!items.length) return;
-    const idx = Math.max(0, Math.min(items.length - 1, state.heroShowcaseIdx));
-    state.heroShowcaseIdx = idx;
-    const active = items[idx];
+  function animateSavingsNumber(el, targetVal) {
+    if (!el) return;
+    const target = Math.round(Number(targetVal) || 0);
+    if (savingsAnimRafId) {
+      window.cancelAnimationFrame(savingsAnimRafId);
+      savingsAnimRafId = 0;
+    }
+    const startVal = Number.isFinite(lastHeroSavings) ? lastHeroSavings : target;
+    lastHeroSavings = target;
+
+    if (prefersReducedMotion() || startVal === target) {
+      el.textContent = '₹' + target;
+      return;
+    }
+
+    const duration = 380;
+    const startTime = performance.now();
+    const tick = (now) => {
+      const tProg = Math.min(1, Math.max(0, (now - startTime) / duration));
+      const eased = 1 - Math.pow(1 - tProg, 3);
+      const current = Math.round(startVal + (target - startVal) * eased);
+      el.textContent = '₹' + current;
+      if (tProg < 1) {
+        savingsAnimRafId = window.requestAnimationFrame(tick);
+      } else {
+        savingsAnimRafId = 0;
+        el.textContent = '₹' + target;
+      }
+    };
+    savingsAnimRafId = window.requestAnimationFrame(tick);
+  }
+
+  function applyHeroShowcaseContent(active) {
     const m = active.med;
     const isEn = state.lang === 'en';
     const pack = isEn ? m.pack_size_en : m.pack_size_hi;
-
-    document.querySelectorAll('.rx-demo-tab[data-rx-tab-idx]').forEach((tab) => {
-      const tabIdx = Number(tab.getAttribute('data-rx-tab-idx'));
-      const entry = items[tabIdx];
-      if (entry) {
-        tab.textContent = entry.tabLabel;
-        tab.setAttribute('title', entry.med.brand_name);
-      }
-      const isSelected = tabIdx === idx;
-      tab.classList.toggle('active', isSelected);
-      tab.setAttribute('aria-selected', String(isSelected));
-    });
 
     const img = $('rx-showcase-img');
     if (img) {
@@ -756,10 +825,49 @@
     if (pctEl) pctEl.textContent = '-' + m.savings_pct + '%';
 
     const saveEl = $('rx-showcase-save');
-    if (saveEl) saveEl.textContent = '₹' + Math.round(m.savings_amount);
+    animateSavingsNumber(saveEl, m.savings_amount);
 
     const catBtn = $('rx-showcase-catalog-btn');
     if (catBtn) catBtn.textContent = isEn ? 'View in Catalog' : 'सूची में देखें';
+  }
+
+  function renderHeroShowcase(withTransition) {
+    const items = getHeroShowcaseItems();
+    if (!items.length) return;
+    const idx = Math.max(0, Math.min(items.length - 1, state.heroShowcaseIdx));
+    state.heroShowcaseIdx = idx;
+    const active = items[idx];
+
+    document.querySelectorAll('.rx-demo-tab[data-rx-tab-idx]').forEach((tab) => {
+      const tabIdx = Number(tab.getAttribute('data-rx-tab-idx'));
+      const entry = items[tabIdx];
+      if (entry) {
+        tab.textContent = entry.tabLabel;
+        tab.setAttribute('title', entry.med.brand_name);
+      }
+      const isSelected = tabIdx === idx;
+      tab.classList.toggle('active', isSelected);
+      tab.setAttribute('aria-selected', String(isSelected));
+    });
+
+    if (rxSwitchTimer) {
+      window.clearTimeout(rxSwitchTimer);
+      rxSwitchTimer = 0;
+    }
+
+    const targets = document.querySelectorAll('.rx-transition-target');
+    if (!withTransition || prefersReducedMotion() || !targets.length) {
+      targets.forEach((el) => el.classList.remove('is-switching'));
+      applyHeroShowcaseContent(active);
+      return;
+    }
+
+    targets.forEach((el) => el.classList.add('is-switching'));
+    rxSwitchTimer = window.setTimeout(() => {
+      rxSwitchTimer = 0;
+      applyHeroShowcaseContent(active);
+      targets.forEach((el) => el.classList.remove('is-switching'));
+    }, 140);
   }
 
   function initHeroShowcase() {
@@ -768,8 +876,10 @@
 
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        state.heroShowcaseIdx = Number(tab.getAttribute('data-rx-tab-idx')) || 0;
-        renderHeroShowcase();
+        const nextIdx = Number(tab.getAttribute('data-rx-tab-idx')) || 0;
+        if (nextIdx === state.heroShowcaseIdx) return;
+        state.heroShowcaseIdx = nextIdx;
+        renderHeroShowcase(true);
       });
       tab.addEventListener('keydown', (ev) => {
         if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
@@ -777,7 +887,7 @@
           const dir = ev.key === 'ArrowRight' ? 1 : -1;
           const total = tabs.length;
           state.heroShowcaseIdx = (state.heroShowcaseIdx + dir + total) % total;
-          renderHeroShowcase();
+          renderHeroShowcase(true);
           const nextTab = document.querySelector('.rx-demo-tab[data-rx-tab-idx="' + state.heroShowcaseIdx + '"]');
           if (nextTab) nextTab.focus();
         }
@@ -838,6 +948,14 @@
       if (el) el.textContent = text;
     };
 
+    setText('hero-signin-prefix', isEn ? 'Verified patient access:' : 'सत्यापित मरीज़ प्रवेश:');
+    setText('bento-rx-head-label', isEn ? 'Sample Rx · Salt Match · Store Verified' : 'सैंपल पर्ची · साल्ट मिलान · स्टोर सत्यापित');
+    setText('bento-rx-head-badge', isEn ? '4 Lines Matched' : '4 लाइनें मिलान');
+    setText('bento-rx-summary-label', isEn ? 'Readiness & Avg. Confidence' : 'तैयारी और औसत सटीकता');
+    setText('bento-rx-chip-1', isEn ? '3 Salt Ready' : '3 साल्ट तैयार');
+    setText('bento-rx-chip-2', isEn ? '1 Store Check' : '1 स्टोर जांच');
+    setText('bento-rx-foot-label', isEn ? 'Licensed pharmacist + Admin approval required before patient release' : 'मरीज़ को दिखाने से पहले लाइसेंसी फार्मासिस्ट व एडमिन स्वीकृति अनिवार्य');
+
     setText('bento-mock-warn-sub', isEn ? 'Verify 1mg vs 2mg at partner medical store' : 'पार्टनर मेडिकल स्टोर से 1mg बनाम 2mg सत्यापित कराएं');
     setText('bento-bar-brand-label', isEn ? 'Januvia 100 (MRP)' : 'Januvia 100 (ब्रांडेड MRP)');
     setText('bento-bar-gen-label', isEn ? 'Sitagliptin 100mg (PMBJP)' : 'Sitagliptin 100mg (जन औषधि)');
@@ -845,6 +963,12 @@
     setText('bento-chk-2', isEn ? '100% exact medicine & salt confirmed' : '100% सटीक दवा व सक्रिय साल्ट की पुष्टि');
     setText('bento-chk-3', isEn ? 'Patient notified + scanner accuracy trained' : 'मरीज़ को सूचना व स्कैनर सटीकता अपडेट');
 
+    setText('scrolly-sign-1-title', isEn ? 'Admin Gate' : 'एडमिन गेट');
+    setText('scrolly-sign-1-pill', isEn ? 'Routed' : 'रूटेड');
+    setText('scrolly-sign-2-title', isEn ? 'Pharmacist Check' : 'फार्मासिस्ट जांच');
+    setText('scrolly-sign-2-pill', isEn ? '100% Verified' : '100% सत्यापित');
+    setText('scrolly-sign-3-title', isEn ? 'Patient Release' : 'मरीज़ रिलीज़');
+    setText('scrolly-sign-3-pill', isEn ? 'COD Ready' : 'COD तैयार');
     setText('scrolly-sign-1', isEn ? 'Admin routes Rx to partner store' : 'एडमिन द्वारा पार्टनर स्टोर को रूटिंग');
     setText('scrolly-sign-2', isEn ? 'Store confirms 100% medicine & salt' : 'स्टोर द्वारा 100% दवा व साल्ट पुष्टि');
     setText('scrolly-sign-3', isEn ? 'Patient notification & scanner feedback saved' : 'मरीज़ को सूचना व फीडबैक सुरक्षित');
@@ -852,6 +976,21 @@
     setText('scrolly-cap-1', isEn ? 'PMBJP / NLEM-2022 / CDSCO matching with numeric % confidence' : 'PMBJP / NLEM-2022 / CDSCO मिलान व (%) सटीकता स्कोर');
     setText('scrolly-cap-2', isEn ? '100% verified prescriptions appear in patient notifications' : '100% पुष्ट पर्चियां मरीज़ की सूचनाओं में दिखती हैं');
     setText('scrolly-cap-3', isEn ? 'Cash-on-Delivery checkout for medicines & home lab tests' : 'दवा व होम लैब टेस्ट के लिए कैश ऑन डिलीवरी (COD)');
+
+    setText('rx-perk-1', isEn ? 'Private cloud storage & DPDP Act 2023 consent log' : 'निजी क्लाउड स्टोरेज व DPDP अधिनियम 2023 सहमति लॉग');
+    setText('rx-perk-2', isEn ? 'Licensed pharmacist & Admin final approval gate' : 'लाइसेंसी फार्मासिस्ट व एडमिन अंतिम स्वीकृति गेट');
+    setText('rx-perk-3', isEn ? 'Live verification alerts & Jan Aushadhi COD ordering' : 'लाइव सत्यापन सूचना व जन औषधि COD ऑर्डरिंग');
+    setText('rx-sample-eyebrow', isEn ? 'Read-Only Sample Output Preview' : 'रीड-ओनली सैंपल आउटपुट प्रीव्यू');
+    setText('rx-sample-lock-label', isEn ? 'Admin Final Approval Required' : 'एडमिन अंतिम स्वीकृति अनिवार्य');
+    setText('rx-sample-title', isEn ? 'Verified & Admin-Approved Scan Output' : 'सत्यापित व एडमिन-स्वीकृत स्कैन आउटपुट');
+    setText('rx-sample-sub', isEn ? 'Illustrative sample preview showing exact line-by-line safety gating — no fake submission possible.' : 'सुरक्षा गेटिंग दिखाने हेतु केवल उदाहरण प्रीव्यू — बिना साइन-इन कोई सबमिशन नहीं।');
+    setText('rx-sample-read-label', isEn ? 'Readability Check' : 'पठनीयता जांच');
+    setText('rx-sample-read-score', isEn ? '4 of 5 = 80%' : '5 में से 4 = 80%');
+    setText('rx-sample-alt-1', isEn ? 'Jan Aushadhi same-salt:' : 'जन औषधि समान साल्ट:');
+    setText('rx-sample-alt-2', isEn ? 'Jan Aushadhi same-salt:' : 'जन औषधि समान साल्ट:');
+    setText('rx-sample-unread-title', isEn ? 'Line 3 · Unclear Handwriting' : 'लाइन 3 · अस्पष्ट लिखावट');
+    setText('rx-sample-unread-note', isEn ? 'Flagged for doctor check or retake — never guessed' : 'डॉक्टर जांच या रीटेक हेतु चिह्नित — कोई अनुमान नहीं');
+    setText('rx-sample-foot-text', isEn ? 'Read-only preview · Real prescriptions release only after licensed Pharmacist + Admin sign-off.' : 'रीड-ओनली प्रीव्यू · असली पर्चियां केवल फार्मासिस्ट + एडमिन स्वीकृति के बाद खुलती हैं।');
 
     setText('impact-sub-1', isEn ? '9 therapeutic categories' : '9 प्रमुख उपचार श्रेणियां');
     setText('impact-sub-2', isEn ? 'PMBJP / NLEM-2022 benchmark' : 'PMBJP / NLEM-2022 मानक');
@@ -863,16 +1002,17 @@
     const isTouchOnly = typeof window.matchMedia === 'function' && window.matchMedia('(hover: none)').matches;
     if (isTouchOnly) return;
 
-    document.querySelectorAll('.spotlight-card').forEach((card) => {
-      card.addEventListener('pointermove', (ev) => {
-        if (ev.pointerType === 'touch') return;
-        const rect = card.getBoundingClientRect();
-        const x = ev.clientX - rect.left;
-        const y = ev.clientY - rect.top;
-        card.style.setProperty('--mx', x.toFixed(1) + 'px');
-        card.style.setProperty('--my', y.toFixed(1) + 'px');
-      }, { passive: true });
-    });
+    const SELECTOR = '.lux-sheen, .lux-sheen-bg, .spotlight-card, .bento-card, .scrolly-step, .pricing-card, .impact-card';
+    document.addEventListener('pointermove', (ev) => {
+      if (ev.pointerType === 'touch') return;
+      const target = ev.target && ev.target.closest ? ev.target.closest(SELECTOR) : null;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+      target.style.setProperty('--mx', x.toFixed(1) + 'px');
+      target.style.setProperty('--my', y.toFixed(1) + 'px');
+    }, { passive: true });
   }
 
   function setActiveScrollyStep(index) {
@@ -2273,6 +2413,7 @@
     initScrollytelling();
     initCountUps();
     initScrollTransitions();
+    initFooterFabObserver();
 
     if (window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.init === 'function') {
       window.ArogyaMitraPlatform.init();

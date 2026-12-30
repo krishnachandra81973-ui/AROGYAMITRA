@@ -182,43 +182,47 @@
       <div class="editorial-hero">
         <div class="hero-mesh-1" aria-hidden="true"></div>
         <div class="hero-mesh-2" aria-hidden="true"></div>
+        <div class="hero-mesh-gold" aria-hidden="true"></div>
         <div class="container editorial-hero-grid">
           <div class="hero-editorial-copy">
-            <div class="hero-brand-lockup">
-              <img src="/assets/logo-badge.png" alt="ArogyaMitra official logo emblem" width="54" height="54" class="hero-brand-badge">
-              <span class="hero-eyebrow" data-i18n="heroEyebrow">End-to-End Indian Healthcare Platform</span>
-            </div>
+            <span class="hero-eyebrow" data-i18n="heroEyebrow">End-to-End Indian Healthcare Platform</span>
             <h1 id="landing-hero-title" class="hero-editorial-title">
               <span data-i18n="heroTitleLine1">Connected healthcare,</span><br>
               <em class="editorial-italic" data-i18n="heroTitleItalic">verified end to end.</em>
             </h1>
             <p class="hero-lead" data-i18n="heroLead">Start with guided symptom triage and doctor consultations, decode prescriptions against the official Indian government medicine &amp; salt dataset, get 100% partner medical-store verification, and order medicines or home pathology tests via COD.</p>
-            <div class="hero-cta-row">
-              <a href="#triage" class="btn btn-hero-primary btn-lg" data-route="triage">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-stethoscope"/></svg>
-                <span data-i18n="heroCtaTriage">Check Symptoms &amp; Book Doctor</span>
-              </a>
-              <a href="#scanner" class="btn btn-hero-outline btn-lg" data-route="scanner">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg>
-                <span data-i18n="heroCtaPrimary">Scan Prescription</span>
-              </a>
-              <button type="button" class="btn btn-ghost btn-pill btn-sm" data-open-auth="login">
-                <span data-i18n="heroCtaDemo">Sign In via Gmail OTP</span>
-                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-              </button>
+            <div class="hero-cta-group">
+              <div class="hero-cta-row">
+                <a href="#triage" class="btn btn-hero-primary btn-lg" data-route="triage">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-stethoscope"/></svg>
+                  <span data-i18n="heroCtaTriage">Check Symptoms &amp; Book Doctor</span>
+                </a>
+                <a href="#scanner" class="btn btn-hero-outline btn-lg" data-route="scanner">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg>
+                  <span data-i18n="heroCtaPrimary">Scan Prescription</span>
+                </a>
+              </div>
+              <div class="hero-signin-caption">
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-lock"/></svg>
+                <span id="hero-signin-prefix">Verified patient access:</span>
+                <button type="button" class="hero-signin-link" data-open-auth="login">
+                  <span data-i18n="heroCtaDemo">Sign In via Gmail OTP</span>
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </button>
+              </div>
             </div>
             <div class="hero-trust-inline">
               <span>
                 <svg class="icon icon-xs" aria-hidden="true"><use href="#i-pill"/></svg>
-                <span id="hero-trust-med-count" data-i18n="heroTrust1">90 Govt Salt Medicines</span>
+                <span id="hero-trust-med-count" class="tabular-nums" data-i18n="heroTrust1">90 Govt Salt Medicines</span>
               </span>
               <span>
                 <svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield-check"/></svg>
-                <span data-i18n="heroTrust2">100% Store-Verified Rx</span>
+                <span class="tabular-nums" data-i18n="heroTrust2">100% Store-Verified Rx</span>
               </span>
               <span>
                 <svg class="icon icon-xs" aria-hidden="true"><use href="#i-phone"/></svg>
-                <span data-i18n="heroTrust3">112 Emergency Guard</span>
+                <span class="tabular-nums" data-i18n="heroTrust3">112 Emergency Guard</span>
               </span>
             </div>
           </div>
@@ -240,12 +244,12 @@
                 <button type="button" role="tab" class="rx-demo-tab" aria-selected="false" data-rx-tab-idx="3">Augmentin</button>
               </div>
 
-              <div class="rx-preview-box">
+              <div class="rx-preview-box rx-transition-target">
                 <img id="rx-showcase-img" src="assets/hero-rx-1.svg" alt="Sample prescription preview for Januvia 100" width="640" height="360">
                 <div class="scan-beam" aria-hidden="true"></div>
               </div>
 
-              <div class="rx-decoded-box">
+              <div class="rx-decoded-box rx-transition-target">
                 <div class="rx-decoded-top">
                   <span class="rx-decoded-label" data-i18n="heroShowcaseDecoded">Matched Active Salt (Govt Registry)</span>
                   <span id="rx-showcase-demo-tag" class="badge badge-primary">PMBJP / NLEM</span>
@@ -257,21 +261,21 @@
                   <div id="rx-showcase-conf-bar" class="conf-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96" aria-label="Scan confidence meter">
                     <div id="rx-showcase-conf-fill" class="conf-fill" style="--conf-pct: 96%;"></div>
                   </div>
-                  <span id="rx-showcase-conf-val" class="conf-value">96%</span>
+                  <span id="rx-showcase-conf-val" class="conf-value tabular-nums">96%</span>
                 </div>
               </div>
 
-              <div class="rx-compare-foot">
+              <div class="rx-compare-foot rx-transition-target">
                 <div>
-                  <div class="rx-price-pair">
-                    <span id="rx-showcase-mrp" class="price-mrp">₹385.00</span>
-                    <span id="rx-showcase-pmbjp" class="price-pmbjp">₹48.00</span>
-                    <span id="rx-showcase-pct" class="price-save">-88%</span>
+                  <div class="rx-price-pair tabular-nums">
+                    <span id="rx-showcase-mrp" class="price-mrp tabular-nums">₹385.00</span>
+                    <span id="rx-showcase-pmbjp" class="price-pmbjp tabular-nums">₹48.00</span>
+                    <span id="rx-showcase-pct" class="price-save tabular-nums">-88%</span>
                   </div>
                   <button type="button" id="rx-showcase-catalog-btn" class="ask-doctor-chip" style="margin-top: 0.5rem;">View in Catalog</button>
                 </div>
                 <div class="rx-savings-wrap">
-                  <span id="rx-showcase-save" class="rx-savings-num">₹337</span>
+                  <span id="rx-showcase-save" class="rx-savings-num tabular-nums">₹337</span>
                   <span class="rx-savings-caption" data-i18n="heroShowcaseSaveLabel">Indicative savings per strip</span>
                 </div>
               </div>
@@ -295,7 +299,7 @@
           </div>
 
           <div class="bento-grid">
-            <a href="#scanner" class="bento-card bento-hero spotlight-card" data-route="scanner" data-reveal="up" style="--reveal-delay:0ms">
+            <a href="#scanner" class="bento-card bento-hero spotlight-card lux-sheen" data-route="scanner" data-reveal="up" style="--reveal-delay:0ms">
               <div class="card-body">
                 <span class="eyebrow" data-i18n="bentoRxTag">Govt Salt Dataset + Store Loop</span>
                 <h3 class="bento-title" data-i18n="bentoRxTitle">Upgraded Prescription Scanner</h3>
@@ -303,33 +307,58 @@
               </div>
               <div class="bento-scan-mock" aria-hidden="true">
                 <div class="scan-beam"></div>
+                <div class="bento-rx-head">
+                  <span class="bento-rx-head-title">
+                    <span class="bento-live-dot"></span>
+                    <span id="bento-rx-head-label">Sample Rx · Salt Match · Store Verified</span>
+                  </span>
+                  <span id="bento-rx-head-badge" class="badge badge-primary tabular-nums">4 Lines Matched</span>
+                </div>
+                <div class="bento-rx-summary">
+                  <div class="bento-rx-summary-top">
+                    <span id="bento-rx-summary-label" class="bento-rx-summary-label">Readiness &amp; Avg. Confidence</span>
+                    <span class="bento-rx-summary-pct tabular-nums">84%</span>
+                  </div>
+                  <div class="conf-meter bento-rx-meter">
+                    <div class="conf-fill" style="--conf-pct: 84%;"></div>
+                  </div>
+                  <div class="bento-rx-chips tabular-nums">
+                    <span id="bento-rx-chip-1" class="bento-mini-chip is-ok">3 Salt Ready</span>
+                    <span id="bento-rx-chip-2" class="bento-mini-chip is-warn">1 Store Check</span>
+                    <span id="bento-rx-chip-3" class="bento-mini-chip">NLEM-2022 / PMBJP</span>
+                  </div>
+                </div>
                 <div class="bento-scan-mock-row">
                   <div>
                     <strong>Januvia 100</strong>
                     <div class="text-soft">Sitagliptin Phosphate 100mg · NLEM-2022</div>
                   </div>
-                  <span class="badge badge-success">96% Match</span>
+                  <span class="badge badge-success tabular-nums">96% Match</span>
                 </div>
                 <div class="bento-scan-mock-row">
                   <div>
                     <strong>Amaryl 1mg</strong>
                     <div id="bento-mock-warn-sub" class="text-soft">Verify 1mg vs 2mg at partner medical store</div>
                   </div>
-                  <span class="badge badge-warn">61% — Store Check</span>
+                  <span class="badge badge-warn tabular-nums">61% — Store Check</span>
                 </div>
                 <div class="bento-scan-mock-row">
                   <div>
                     <strong>Atorva 10</strong>
                     <div class="text-soft">Atorvastatin Calcium IP 10mg · PMBJP</div>
                   </div>
-                  <span class="badge badge-primary">82% Match</span>
+                  <span class="badge badge-primary tabular-nums">82% Match</span>
                 </div>
                 <div class="bento-scan-mock-row">
                   <div>
                     <strong>Pan 40</strong>
-                    <div class="text-soft">Pantoprazole 40mg · ₹98 → ₹12.50</div>
+                    <div class="text-soft tabular-nums">Pantoprazole 40mg · ₹98 → ₹12.50</div>
                   </div>
-                  <span class="badge badge-success">87% savings</span>
+                  <span class="badge badge-success tabular-nums">87% savings</span>
+                </div>
+                <div class="bento-rx-foot">
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield-check"/></svg>
+                  <span id="bento-rx-foot-label">Licensed pharmacist + Admin approval required before patient release</span>
                 </div>
               </div>
               <span class="bento-link">
@@ -338,7 +367,7 @@
               </span>
             </a>
 
-            <a href="#catalog" class="bento-card bento-wide spotlight-card" data-route="catalog" data-reveal="up" style="--reveal-delay:80ms">
+            <a href="#catalog" class="bento-card bento-wide spotlight-card lux-sheen" data-route="catalog" data-reveal="up" style="--reveal-delay:80ms">
               <div class="card-body">
                 <span class="eyebrow" data-i18n="bentoCatTag">Official Indian Dataset</span>
                 <h3 class="bento-title" data-i18n="bentoCatTitle">90-Medicine Govt Salt Catalog</h3>
@@ -346,18 +375,18 @@
               </div>
               <div class="bento-price-bars" aria-hidden="true">
                 <div class="price-bar-row">
-                  <div class="price-bar-label">
+                  <div class="price-bar-label tabular-nums">
                     <span id="bento-bar-brand-label">Januvia 100 (MRP)</span>
-                    <span>₹385.00</span>
+                    <span class="tabular-nums">₹385.00</span>
                   </div>
                   <div class="price-bar-track">
                     <div class="price-bar-fill" style="width: 100%;"></div>
                   </div>
                 </div>
                 <div class="price-bar-row">
-                  <div class="price-bar-label">
+                  <div class="price-bar-label tabular-nums">
                     <span id="bento-bar-gen-label">Sitagliptin 100mg (PMBJP)</span>
-                    <span>₹48.00</span>
+                    <span class="tabular-nums">₹48.00</span>
                   </div>
                   <div class="price-bar-track">
                     <div class="price-bar-fill is-generic" style="width: 13%;"></div>
@@ -370,11 +399,11 @@
               </span>
             </a>
 
-            <a href="#store-confirm" class="bento-card bento-half spotlight-card" data-route="store-confirm" data-reveal="up" style="--reveal-delay:140ms">
+            <a href="#store-confirm" class="bento-card bento-half spotlight-card lux-sheen" data-route="store-confirm" data-reveal="up" style="--reveal-delay:140ms">
               <div class="card-body">
                 <span class="eyebrow" data-i18n="bentoPharmaTag">Partner Medical Store Loop</span>
                 <h3 class="bento-title" data-i18n="bentoPharmaTitle">Medical Store 100% Confirmation Desk</h3>
-                <p data-i18n="bentoPharmaDesc">Admin-routed prescriptions appear with the original Rx image and scanner output so partner stores confirm 100% exact medicine &amp; salt, notifying the patient immediately.</p>
+                <p data-i18n="bentoPharmaDesc">Admin-routed prescriptions appear with the original Rx image and scanner output so partner stores confirm 100% exact medicine &amp; salt, returning verified reviews for Admin final approval before patient release.</p>
               </div>
               <div class="bento-checklist-mini" aria-hidden="true">
                 <div class="bento-check-item">
@@ -396,7 +425,7 @@
               </span>
             </a>
 
-            <a href="#triage" class="bento-card bento-full bento-dark spotlight-card" data-route="triage" data-reveal="up" style="--reveal-delay:180ms">
+            <a href="#triage" class="bento-card bento-full bento-dark spotlight-card lux-sheen" data-route="triage" data-reveal="up" style="--reveal-delay:180ms">
               <div class="card-body">
                 <span class="eyebrow" data-i18n="bentoVoiceTag">Symptom Triage &amp; Consultation</span>
                 <h3 class="bento-title" data-i18n="bentoVoiceTitle">Interactive Symptom Triage, Immediate Remedies &amp; Doctors</h3>
@@ -437,61 +466,134 @@
             <div class="scrolly-sticky">
               <div class="scrolly-frame" aria-live="polite">
                 <div class="scrolly-visual is-active" data-scrolly-visual="0">
-                  <span class="eyebrow" data-i18n="scrollyStage1Label">01 · Triage &amp; Doctor</span>
-                  <div class="scrolly-visual-stage">
-                    <div class="bento-scan-mock" style="width: 100%;">
-                      <div class="bento-scan-mock-row">
-                        <div><strong>Symptom: Stomach Pain</strong><div class="text-soft">Follow-up: Severity · Duration · Food Intake</div></div>
-                        <span class="badge badge-primary">Guided</span>
+                  <div class="pipe-stage-head">
+                    <span class="eyebrow" data-i18n="scrollyStage1Label">01 · Triage &amp; Doctor</span>
+                    <span class="pipe-index-pill tabular-nums">01 / 04</span>
+                  </div>
+                  <div class="scrolly-visual-stage pipe-stage-grid">
+                    <div class="pipe-stack">
+                      <div class="pipe-mini-card">
+                        <div class="pipe-mini-top">
+                          <span class="pipe-mini-title">Symptom: Stomach Pain</span>
+                          <span class="badge badge-primary">Guided</span>
+                        </div>
+                        <div class="pipe-chip-row">
+                          <span class="pipe-tag">Severity</span>
+                          <span class="pipe-tag">Duration</span>
+                          <span class="pipe-tag">Food Intake</span>
+                        </div>
                       </div>
-                      <div class="bento-scan-mock-row">
-                        <div><strong>Immediate Remedies + Partner Doctors</strong><div class="text-soft">Book Video / Audio / Clinic Slot</div></div>
-                        <span class="badge badge-success">Ready</span>
+                      <div class="pipe-mini-card is-highlight">
+                        <div class="pipe-mini-top">
+                          <span class="pipe-mini-title">Immediate Remedies + Partner Doctor</span>
+                          <span class="badge badge-success">Ready</span>
+                        </div>
+                        <div class="pipe-mini-meta tabular-nums">Video / Audio / Clinic · 112 Guard Active</div>
                       </div>
                     </div>
                   </div>
-                  <div class="rx-decoded-meta" id="scrolly-cap-0">112 Emergency Guardrail + Partner Doctor Booking</div>
+                  <div class="rx-decoded-meta tabular-nums" id="scrolly-cap-0">112 Emergency Guardrail + Partner Doctor Booking</div>
                 </div>
 
                 <div class="scrolly-visual" data-scrolly-visual="1">
-                  <span class="eyebrow" data-i18n="scrollyStage2Label">02 · Rx Scan (%)</span>
-                  <div class="scrolly-visual-stage">
-                    <img src="assets/hero-rx-1.svg" alt="Sample prescription scan preview" loading="lazy" width="640" height="360" style="max-height: 225px; width: 100%;">
+                  <div class="pipe-stage-head">
+                    <span class="eyebrow" data-i18n="scrollyStage2Label">02 · Rx Scan (%)</span>
+                    <span class="pipe-index-pill tabular-nums">02 / 04</span>
+                  </div>
+                  <div class="scrolly-visual-stage pipe-stage-grid">
+                    <div class="pipe-scan-stack">
+                      <div class="pipe-scan-frame">
+                        <img src="assets/hero-rx-1.svg" alt="Sample prescription scan preview" loading="lazy" width="640" height="360">
+                        <div class="scan-beam" aria-hidden="true"></div>
+                      </div>
+                      <div class="pipe-mini-card is-compact">
+                        <div class="pipe-mini-top">
+                          <span class="pipe-mini-title">Sitagliptin Phosphate 100mg</span>
+                          <span class="badge badge-success tabular-nums">96% Match</span>
+                        </div>
+                        <div class="pipe-chip-row">
+                          <span class="pipe-tag is-teal">PMBJP / NLEM-2022</span>
+                          <span class="pipe-tag tabular-nums">₹385 → ₹48</span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                   <div class="rx-decoded-meta" id="scrolly-cap-1">PMBJP / NLEM-2022 / CDSCO matching with numeric % confidence</div>
                 </div>
 
                 <div class="scrolly-visual" data-scrolly-visual="2">
-                  <span class="eyebrow" data-i18n="scrollyStage3Label">03 · Store 100% Confirm</span>
-                  <div class="scrolly-visual-stage">
-                    <div class="bento-checklist-mini" style="width: 100%;">
-                      <div class="bento-check-item">
-                        <span class="bento-check-dot"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
-                        <span id="scrolly-sign-1">Admin routes Rx to partner store</span>
+                  <div class="pipe-stage-head">
+                    <span class="eyebrow" data-i18n="scrollyStage3Label">03 · Store 100% Confirm</span>
+                    <span class="pipe-index-pill tabular-nums">03 / 04</span>
+                  </div>
+                  <div class="scrolly-visual-stage pipe-stage-grid">
+                    <div class="pipe-tl-stack">
+                      <div class="pipe-tl-card">
+                        <span class="pipe-tl-node is-route" aria-hidden="true"><svg class="icon icon-xs"><use href="#i-lock"/></svg></span>
+                        <div class="pipe-tl-body">
+                          <div class="pipe-mini-top">
+                            <strong id="scrolly-sign-1-title">Admin Gate</strong>
+                            <span id="scrolly-sign-1-pill" class="badge badge-primary">Routed</span>
+                          </div>
+                          <span id="scrolly-sign-1" class="pipe-mini-meta">Admin routes Rx to partner store</span>
+                        </div>
                       </div>
-                      <div class="bento-check-item">
-                        <span class="bento-check-dot"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
-                        <span id="scrolly-sign-2">Store confirms 100% medicine &amp; salt</span>
+                      <div class="pipe-tl-card is-verified">
+                        <span class="pipe-tl-node is-ok" aria-hidden="true"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
+                        <div class="pipe-tl-body">
+                          <div class="pipe-mini-top">
+                            <strong id="scrolly-sign-2-title">Pharmacist Check</strong>
+                            <span id="scrolly-sign-2-pill" class="badge badge-success tabular-nums">100% Verified</span>
+                          </div>
+                          <span id="scrolly-sign-2" class="pipe-mini-meta">Store confirms 100% medicine &amp; salt</span>
+                          <div class="pipe-chip-row">
+                            <span class="pipe-tag is-teal">Sitagliptin 100mg</span>
+                            <span class="pipe-tag">Exact Salt Match</span>
+                          </div>
+                        </div>
                       </div>
-                      <div class="bento-check-item">
-                        <span class="bento-check-dot"><svg class="icon icon-xs"><use href="#i-check"/></svg></span>
-                        <span id="scrolly-sign-3">Patient notification &amp; scanner feedback saved</span>
+                      <div class="pipe-tl-card">
+                        <span class="pipe-tl-node is-release" aria-hidden="true"><svg class="icon icon-xs"><use href="#i-shield-check"/></svg></span>
+                        <div class="pipe-tl-body">
+                          <div class="pipe-mini-top">
+                            <strong id="scrolly-sign-3-title">Patient Release</strong>
+                            <span id="scrolly-sign-3-pill" class="pipe-tag is-gold">COD Ready</span>
+                          </div>
+                          <span id="scrolly-sign-3" class="pipe-mini-meta">Patient notification &amp; scanner feedback saved</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <div class="rx-decoded-meta" id="scrolly-cap-2">100% verified prescriptions appear in patient notifications</div>
+                  <div class="rx-decoded-meta tabular-nums" id="scrolly-cap-2">100% verified prescriptions appear in patient notifications</div>
                 </div>
 
                 <div class="scrolly-visual" data-scrolly-visual="3">
-                  <span class="eyebrow" data-i18n="scrollyStage4Label">04 · COD Orders &amp; Labs</span>
-                  <div class="scrolly-visual-stage">
-                    <div class="bento-price-bars" style="width: 100%;">
-                      <div class="price-bar-row">
-                        <div class="price-bar-label"><span>Nearest Jan Aushadhi Store (COD)</span><span>110024</span></div>
+                  <div class="pipe-stage-head">
+                    <span class="eyebrow" data-i18n="scrollyStage4Label">04 · COD Orders &amp; Labs</span>
+                    <span class="pipe-index-pill tabular-nums">04 / 04</span>
+                  </div>
+                  <div class="scrolly-visual-stage pipe-stage-grid">
+                    <div class="pipe-stack">
+                      <div class="pipe-mini-card is-highlight">
+                        <div class="pipe-mini-top">
+                          <span class="pipe-mini-title">Nearest Jan Aushadhi Store</span>
+                          <span class="pipe-tag is-gold">COD</span>
+                        </div>
+                        <div class="pipe-bar-meta tabular-nums">
+                          <span>Pincode 110024</span>
+                          <span class="text-primary"><strong>88% match</strong></span>
+                        </div>
                         <div class="price-bar-track"><div class="price-bar-fill is-generic" style="width: 88%;"></div></div>
                       </div>
-                      <div class="price-bar-row">
-                        <div class="price-bar-label"><span>NABL Home Pathology Collection (COD)</span><span>08:00 AM Slot</span></div>
+                      <div class="pipe-mini-card">
+                        <div class="pipe-mini-top">
+                          <span class="pipe-mini-title">NABL Home Pathology Collection</span>
+                          <span class="badge badge-primary tabular-nums">08:00 AM</span>
+                        </div>
+                        <div class="pipe-bar-meta tabular-nums">
+                          <span>Home Sample Slot</span>
+                          <span><strong>92% ready</strong></span>
+                        </div>
                         <div class="price-bar-track"><div class="price-bar-fill" style="width: 92%;"></div></div>
                       </div>
                     </div>
@@ -502,26 +604,26 @@
             </div>
 
             <div class="scrolly-steps">
-              <article class="scrolly-step is-active" data-scrolly-step="0" tabindex="0">
-                <span class="step-serif-num">01</span>
+              <article class="scrolly-step lux-sheen-bg is-active" data-scrolly-step="0" tabindex="0">
+                <span class="step-serif-num tabular-nums">01</span>
                 <h3 data-i18n="scrollyStep1Title">01 · Symptom Triage &amp; Doctor Consultation</h3>
                 <p data-i18n="scrollyStep1Desc">Share symptoms, answer targeted follow-up questions on severity, duration, and triggers, receive immediate remedies, and book a partner doctor.</p>
               </article>
 
-              <article class="scrolly-step" data-scrolly-step="1" tabindex="0">
-                <span class="step-serif-num">02</span>
+              <article class="scrolly-step lux-sheen-bg" data-scrolly-step="1" tabindex="0">
+                <span class="step-serif-num tabular-nums">02</span>
                 <h3 data-i18n="scrollyStep2Title">02 · Govt Salt Rx Scan &amp; % Confidence</h3>
                 <p data-i18n="scrollyStep2Desc">Upload a prescription photo to extract medicines and salts via PMBJP / NLEM / CDSCO registries with condition predictions and numeric % confidence.</p>
               </article>
 
-              <article class="scrolly-step" data-scrolly-step="2" tabindex="0">
-                <span class="step-serif-num">03</span>
+              <article class="scrolly-step lux-sheen-bg" data-scrolly-step="2" tabindex="0">
+                <span class="step-serif-num tabular-nums">03</span>
                 <h3 data-i18n="scrollyStep3Title">03 · Admin Routing &amp; 100% Store Confirmation</h3>
-                <p data-i18n="scrollyStep3Desc">Submit your scan for verification. Company admin routes it to a partner medical store who confirms 100% exact medicine &amp; salt and notifies you.</p>
+                <p data-i18n="scrollyStep3Desc">Submit your scan for verification. Company admin routes it to a partner medical store who confirms 100% exact medicine &amp; salt, then Admin approves before notifying you.</p>
               </article>
 
-              <article class="scrolly-step" data-scrolly-step="3" tabindex="0">
-                <span class="step-serif-num">04</span>
+              <article class="scrolly-step lux-sheen-bg" data-scrolly-step="3" tabindex="0">
+                <span class="step-serif-num tabular-nums">04</span>
                 <h3 data-i18n="scrollyStep4Title">04 · Nearest Store Medicines &amp; Pathology (COD)</h3>
                 <p data-i18n="scrollyStep4Desc">Find the nearest partner medical store by pincode or book NABL home pathology sample collection with Cash-on-Delivery checkout.</p>
               </article>
@@ -537,18 +639,18 @@
             <span class="eyebrow" data-i18n="impactTag">Govt Registry &amp; Partner Network</span>
           </div>
           <div class="impact-grid">
-            <article class="impact-card" data-reveal="up" style="--reveal-delay:0ms">
-              <span id="impact-med-count" class="impact-num" data-count-to="90">90</span>
+            <article class="impact-card lux-sheen" data-reveal="up" style="--reveal-delay:0ms">
+              <span id="impact-med-count" class="impact-num tabular-nums" data-count-to="90">90</span>
               <span class="impact-label" data-i18n="impact1Label">Govt Medicines &amp; Salts</span>
               <span id="impact-sub-1" class="impact-sub">9 therapeutic categories</span>
             </article>
-            <article class="impact-card" data-reveal="up" style="--reveal-delay:80ms">
-              <span class="impact-num" data-count-to="93" data-count-suffix="%">93%</span>
+            <article class="impact-card lux-sheen" data-reveal="up" style="--reveal-delay:80ms">
+              <span class="impact-num tabular-nums" data-count-to="93" data-count-suffix="%">93%</span>
               <span class="impact-label" data-i18n="impact2Label">Max Generic Savings</span>
               <span id="impact-sub-2" class="impact-sub">PMBJP / NLEM-2022 benchmark</span>
             </article>
-            <article class="impact-card" data-reveal="up" style="--reveal-delay:160ms">
-              <span class="impact-num" data-count-to="100" data-count-suffix="%">100%</span>
+            <article class="impact-card lux-sheen" data-reveal="up" style="--reveal-delay:160ms">
+              <span class="impact-num tabular-nums" data-count-to="100" data-count-suffix="%">100%</span>
               <span class="impact-label" data-i18n="impact3Label">Store Confirmation Target</span>
               <span id="impact-sub-3" class="impact-sub">Partner medical-store verification</span>
             </article>
@@ -595,13 +697,13 @@
           </div>
 
           <div class="pricing-grid roadmap-summary">
-            <article class="pricing-card" data-reveal="up" style="--reveal-delay:0ms">
+            <article class="pricing-card lux-sheen" data-reveal="up" style="--reveal-delay:0ms">
               <div class="pricing-head">
                 <h3 data-i18n="trialTitle">Core Care Access</h3>
                 <span class="badge badge-success" data-i18n="plannedBadge">Active</span>
               </div>
               <div class="pricing-price-row">
-                <span class="pricing-price" data-i18n="trialPrice">₹0</span>
+                <span class="pricing-price tabular-nums" data-i18n="trialPrice">₹0</span>
                 <span class="pricing-period" data-i18n="trialPeriod">/ platform use</span>
               </div>
               <p class="text-muted" data-i18n="trialDesc">Symptom triage, govt salt prescription scanner, and partner medical-store verification.</p>
@@ -613,13 +715,13 @@
               <button type="button" class="btn btn-outline btn-pill btn-block" data-open-auth="login" data-i18n="btnStartTrial">Sign In via Gmail OTP</button>
             </article>
 
-            <article class="pricing-card" data-reveal="up" style="--reveal-delay:80ms">
+            <article class="pricing-card lux-sheen" data-reveal="up" style="--reveal-delay:80ms">
               <div class="pricing-head">
                 <h3 data-i18n="monthTitle">Home Pathology Checkups</h3>
                 <span class="badge badge-primary" data-i18n="monthBadge">COD Enabled</span>
               </div>
               <div class="pricing-price-row">
-                <span class="pricing-price" data-i18n="monthPrice">₹250+</span>
+                <span class="pricing-price tabular-nums" data-i18n="monthPrice">₹250+</span>
                 <span class="pricing-period" data-i18n="monthPeriod">/ test package</span>
               </div>
               <p class="text-muted" data-i18n="monthDesc">Home sample collection from NABL-accredited partner pathology labs.</p>
@@ -631,13 +733,13 @@
               <a href="#orders" class="btn btn-outline btn-pill btn-block" data-route="orders" data-i18n="btnInterestMonthly">Book Home Pathology</a>
             </article>
 
-            <article class="pricing-card pricing-card-featured" data-reveal="scale" style="--reveal-delay:160ms">
+            <article class="pricing-card pricing-card-featured lux-sheen" data-reveal="scale" style="--reveal-delay:160ms">
               <div class="pricing-head">
                 <h3 data-i18n="yearTitle">Partner Doctor Consults</h3>
                 <span class="badge badge-terracotta" data-i18n="yearBadge">Video / Audio / Clinic</span>
               </div>
               <div class="pricing-price-row">
-                <span class="pricing-price" data-i18n="yearPrice">₹299+</span>
+                <span class="pricing-price tabular-nums" data-i18n="yearPrice">₹299+</span>
                 <span class="pricing-period" data-i18n="yearPeriod">/ consult</span>
               </div>
               <p class="text-muted" data-i18n="yearDesc">Book appointments with verified physicians, gastroenterologists, cardiologists, and diabetologists.</p>
@@ -684,10 +786,12 @@
       </div>
 
       <!-- 1.9 Editorial Closing CTA Band -->
-      <div class="section" style="padding-top: 0;">
+      <div class="closing-cta-section">
         <div class="container">
           <div class="closing-cta" data-reveal="scale">
-            <div>
+            <div class="closing-cta-orb-1" aria-hidden="true"></div>
+            <div class="closing-cta-orb-2" aria-hidden="true"></div>
+            <div class="closing-cta-copy">
               <h2 data-i18n="landingCtaTitle">Check symptoms, verify prescriptions, and order from home.</h2>
               <p data-i18n="landingCtaDesc">Sign in with Gmail OTP to receive 100% medical-store Rx confirmations, book doctors, and track COD orders.</p>
             </div>
@@ -940,19 +1044,105 @@
           </button>
         </div>
 
-        <!-- STEP 1: LOGIN -->
-        <div id="rx-panel-step-1" class="card no-print">
-          <div class="card-header">
-            <h2 data-i18n="rxStepLoginTitle" style="font-size:1.2rem;">Sign in via Gmail OTP to submit a prescription</h2>
-            <span id="rx-login-status-badge" class="badge badge-warn">Sign In Required</span>
-          </div>
-          <div class="card-body">
-            <p class="text-muted" id="rx-login-desc" data-i18n="rxStepLoginDesc">Authentication protects private prescription images and unlocks verification status tracking.</p>
-            <div class="cta-band-actions">
-              <button type="button" id="btn-rx-open-login" class="btn btn-primary btn-pill" data-open-auth="login" data-i18n="btnLogin">Log In</button>
-              <button type="button" id="btn-rx-next-consent" class="btn btn-secondary btn-pill hidden" data-i18n="rxStep2">2. Consent</button>
+        <!-- STEP 1: LOGIN + READ-ONLY SAMPLE VERIFIED OUTPUT PREVIEW -->
+        <div id="rx-panel-step-1" class="rx-step1-grid no-print">
+          <div class="card rx-login-gate-card">
+            <div class="card-header">
+              <h2 data-i18n="rxStepLoginTitle" style="font-size:1.2rem;">Sign in via Gmail OTP to submit a prescription</h2>
+              <span id="rx-login-status-badge" class="badge badge-warn">Sign In Required</span>
+            </div>
+            <div class="card-body rx-panel-stack">
+              <p class="text-muted" id="rx-login-desc" data-i18n="rxStepLoginDesc">Authentication protects private prescription images and unlocks verification status tracking.</p>
+              <ul class="rx-login-perks">
+                <li><svg class="icon icon-xs" aria-hidden="true"><use href="#i-lock"/></svg><span id="rx-perk-1">Private cloud storage &amp; DPDP Act 2023 consent log</span></li>
+                <li><svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield-check"/></svg><span id="rx-perk-2">Licensed pharmacist &amp; Admin final approval gate</span></li>
+                <li><svg class="icon icon-xs" aria-hidden="true"><use href="#i-bell"/></svg><span id="rx-perk-3">Live verification alerts &amp; Jan Aushadhi COD ordering</span></li>
+              </ul>
+              <div class="cta-band-actions">
+                <button type="button" id="btn-rx-open-login" class="btn btn-primary btn-pill" data-open-auth="login" data-i18n="btnLogin">Log In</button>
+                <button type="button" id="btn-rx-next-consent" class="btn btn-secondary btn-pill hidden" data-i18n="rxStep2">2. Consent</button>
+              </div>
             </div>
           </div>
+
+          <aside class="card rx-sample-output-card lux-sheen" aria-label="Read-Only Sample Output Preview">
+            <div class="rx-sample-head">
+              <span id="rx-sample-eyebrow" class="rx-sample-eyebrow">Read-Only Sample Output Preview</span>
+              <span class="rx-lock-pill">
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-lock"/></svg>
+                <span id="rx-sample-lock-label">Admin Final Approval Required</span>
+              </span>
+            </div>
+            <div class="rx-sample-title-wrap">
+              <h3 id="rx-sample-title">Verified &amp; Admin-Approved Scan Output</h3>
+              <p id="rx-sample-sub" class="text-muted">Illustrative sample preview showing exact line-by-line safety gating — no fake submission possible.</p>
+            </div>
+
+            <div class="rx-sample-readability">
+              <div class="rx-sample-read-top tabular-nums">
+                <span id="rx-sample-read-label">Readability Check</span>
+                <strong id="rx-sample-read-score">4 of 5 = 80%</strong>
+              </div>
+              <div class="rx-seg-bar" role="img" aria-label="4 of 5 lines legible, 80 percent">
+                <span class="rx-seg is-ok"></span>
+                <span class="rx-seg is-ok"></span>
+                <span class="rx-seg is-ok"></span>
+                <span class="rx-seg is-ok"></span>
+                <span class="rx-seg is-bad"></span>
+              </div>
+            </div>
+
+            <div class="rx-sample-rows">
+              <div class="rx-sample-row">
+                <div class="rx-sample-row-main">
+                  <strong>Januvia 100</strong>
+                  <span class="text-soft">Sitagliptin Phosphate 100mg · Tab</span>
+                  <div class="rx-sample-alt tabular-nums">
+                    <span id="rx-sample-alt-1">Jan Aushadhi same-salt:</span>
+                    <s class="price-mrp tabular-nums">₹385.00</s>
+                    <span class="price-pmbjp tabular-nums">₹48.00</span>
+                    <span class="price-save tabular-nums">-88%</span>
+                  </div>
+                </div>
+                <span class="badge badge-success">Verified</span>
+              </div>
+
+              <div class="rx-sample-row">
+                <div class="rx-sample-row-main">
+                  <strong>Pan 40</strong>
+                  <span class="text-soft">Pantoprazole Gastro-Resistant 40mg · Tab</span>
+                  <div class="rx-sample-alt tabular-nums">
+                    <span id="rx-sample-alt-2">Jan Aushadhi same-salt:</span>
+                    <s class="price-mrp tabular-nums">₹98.00</s>
+                    <span class="price-pmbjp tabular-nums">₹12.50</span>
+                    <span class="price-save tabular-nums">-87%</span>
+                  </div>
+                </div>
+                <span class="badge badge-success">Verified</span>
+              </div>
+
+              <div class="rx-sample-row is-unreadable">
+                <div class="rx-sample-row-main">
+                  <strong id="rx-sample-unread-title">Line 3 · Unclear Handwriting</strong>
+                  <span id="rx-sample-unread-note" class="rx-unread-note">Flagged for doctor check or retake — never guessed</span>
+                </div>
+                <span class="badge badge-danger">UNREADABLE</span>
+              </div>
+
+              <div class="rx-sample-row">
+                <div class="rx-sample-row-main">
+                  <strong>Atorva 10</strong>
+                  <span class="text-soft">Atorvastatin Calcium IP 10mg · Tab</span>
+                </div>
+                <span class="badge badge-success">Verified</span>
+              </div>
+            </div>
+
+            <div class="rx-sample-foot">
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield-check"/></svg>
+              <span id="rx-sample-foot-text">Read-only preview · Real prescriptions release only after licensed Pharmacist + Admin sign-off.</span>
+            </div>
+          </aside>
         </div>
 
         <!-- STEP 2: EXPLICIT ITEMIZED DPDP CONSENT GATE -->
@@ -1757,9 +1947,9 @@
 
       <div class="footer-bottom">
         <span data-i18n="footerCopyright">© 2026 ArogyaMitra</span>
-        <span class="footer-helplines">
-          <a href="tel:112" class="footer-helpline-pill" data-i18n="footerEmergencyLine">National Emergency: 112</a>
-          <a href="tel:14416" class="footer-helpline-pill" data-i18n="footerTeleManas">Mental Health (Tele-MANAS): 14416</a>
+        <span class="footer-helplines tabular-nums">
+          <a href="tel:112" class="footer-helpline-pill tabular-nums" data-i18n="footerEmergencyLine">National Emergency: 112</a>
+          <a href="tel:14416" class="footer-helpline-pill tabular-nums" data-i18n="footerTeleManas">Mental Health (Tele-MANAS): 14416</a>
         </span>
       </div>
     </div>
