@@ -188,71 +188,216 @@
     if ($('auth-location') && !$('auth-location').value.trim()) $('auth-location').value = loc;
   }
 
+  function getGeolocationOnce(options) {
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, options);
+    });
+  }
+
+  async function resolveReverseGeocode(lat, lng) {
+    // 1. Prefer server-side reverse geocode (Nominatim w/ User-Agent + BigDataCloud fallback)
+    try {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? window.setTimeout(() => controller.abort(), 7000) : null;
+      const resp = await fetch(
+        '/api/partners?action=reverse-geocode&lat=' +
+          encodeURIComponent(lat) +
+          '&lng=' +
+          encodeURIComponent(lng),
+        { headers: { Accept: 'application/json' }, signal: controller ? controller.signal : undefined }
+      );
+      if (timer) window.clearTimeout(timer);
+      if (resp.ok) {
+        const data = await resp.json().catch(() => null);
+        if (data && data.ok) {
+          return {
+            area: data.area || '',
+            city: data.city || '',
+            state: data.state || '',
+            pincode: String(data.pincode || '').replace(/\D/g, '').slice(0, 6),
+            formatted: data.formatted || ''
+          };
+        }
+      }
+    } catch (_) {
+      /* continue to client fallback */
+    }
+
+    // 2. Direct client fallback (BigDataCloud allows browser CORS without User-Agent limits)
+    try {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? window.setTimeout(() => controller.abort(), 5000) : null;
+      const resp = await fetch(
+        'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' +
+          encodeURIComponent(lat) +
+          '&longitude=' +
+          encodeURIComponent(lng) +
+          '&localityLanguage=en',
+        { headers: { Accept: 'application/json' }, signal: controller ? controller.signal : undefined }
+      );
+      if (timer) window.clearTimeout(timer);
+      if (resp.ok) {
+        const geo = await resp.json().catch(() => null);
+        if (geo) {
+          const area = geo.locality || '';
+          const city = geo.city || geo.locality || '';
+          const state = geo.principalSubdivision || '';
+          const pincode = String(geo.postcode || '').replace(/\D/g, '').slice(0, 6);
+          const formatted = [area !== city ? area : '', city || state, pincode]
+            .filter(Boolean)
+            .join(', ')
+            .slice(0, 160);
+          return { area, city, state, pincode, formatted };
+        }
+      }
+    } catch (_) {
+      /* coords-only fallback below */
+    }
+
+    return {
+      area: '',
+      city: '',
+      state: '',
+      pincode: '',
+      formatted: Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4)
+    };
+  }
+
+  async function detectApproxNetworkLocation() {
+    try {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = controller ? window.setTimeout(() => controller.abort(), 6000) : null;
+      const resp = await fetch('/api/partners?action=locate', {
+        headers: { Accept: 'application/json' },
+        signal: controller ? controller.signal : undefined
+      });
+      if (timer) window.clearTimeout(timer);
+      if (!resp.ok) return null;
+      const data = await resp.json().catch(() => null);
+      return data && data.ok ? data : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function detectBestLocation(opts = {}) {
+    let gpsError = null;
+    if (navigator.geolocation) {
+      // First try accurate fix (if requested), then automatically retry coarse/Wi-Fi fix
+      const attempts = opts.highAccuracy
+        ? [
+            { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+          ]
+        : [
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 180000 }
+          ];
+
+      for (const cfg of attempts) {
+        try {
+          const pos = await getGeolocationOnce(cfg);
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          const rev = await resolveReverseGeocode(lat, lng);
+          return {
+            ok: true,
+            approx: false,
+            source: 'gps',
+            lat,
+            lng,
+            area: rev.area,
+            city: rev.city,
+            state: rev.state,
+            pincode: rev.pincode,
+            formatted: rev.formatted || lat.toFixed(4) + ', ' + lng.toFixed(4)
+          };
+        } catch (err) {
+          gpsError = err;
+          // Do not retry if the user explicitly denied location permission
+          if (err && err.code === 1) break;
+        }
+      }
+    }
+
+    // Fallback: Vercel IP geolocation headers (no third-party tracker, works indoors/desktop)
+    const approx = await detectApproxNetworkLocation();
+    if (approx) {
+      return {
+        ok: true,
+        approx: true,
+        source: approx.source || 'network',
+        lat: approx.lat !== null && approx.lat !== undefined ? Number(approx.lat) : null,
+        lng: approx.lng !== null && approx.lng !== undefined ? Number(approx.lng) : null,
+        area: approx.area || '',
+        city: approx.city || '',
+        state: approx.state || '',
+        pincode: String(approx.pincode || '').replace(/\D/g, '').slice(0, 6),
+        formatted: approx.formatted || '',
+        gpsErrorCode: gpsError ? gpsError.code : null
+      };
+    }
+
+    return {
+      ok: false,
+      gpsErrorCode: gpsError ? gpsError.code : null,
+      hasApi: Boolean(navigator.geolocation)
+    };
+  }
+
+  function formatLocationFailureMessage(result) {
+    if (!result || !result.hasApi) {
+      return t('authLocationFallback');
+    }
+    if (result.gpsErrorCode === 1) {
+      return state.lang === 'hi'
+        ? 'ब्राउज़र में लोकेशन अनुमति बंद है। एड्रेस बार के लॉक/सेटिंग्स आइकन से Location Allow करें या 6 अंकों का पिनकोड मैन्युअली डालें।'
+        : 'Location permission is blocked in your browser. Click the site-info/lock icon in the address bar to Allow Location, or enter your 6-digit pincode manually.';
+    }
+    if (result.gpsErrorCode === 3) {
+      return state.lang === 'hi'
+        ? 'GPS सिग्नल टाइमआउट हो गया। कृपया दोबारा प्रयास करें या अपना 6 अंकों का पिनकोड / शहर मैन्युअली लिखें।'
+        : 'GPS signal timed out. Please try again or enter your 6-digit pincode / city manually.';
+    }
+    return t('authLocationFallback');
+  }
+
   async function handleDetectLocation() {
     const btn = $('btn-auth-detect-location');
     const input = $('auth-location');
     const hint = $('auth-location-hint');
     if (!input) return;
 
-    if (!navigator.geolocation) {
-      if (hint) hint.textContent = t('authLocationFallback');
-      showToast(t('authLocationFallback'), 'warn');
-      return;
-    }
-
     if (btn) btn.disabled = true;
     if (hint) hint.textContent = t('authLocationDetecting');
 
-    const getPosition = () => new Promise((resolve, reject) => {
-      navigator.geolocation.getCurrentPosition(resolve, reject, {
-        enableHighAccuracy: false,
-        timeout: 6000,
-        maximumAge: 120000
-      });
-    });
-
     try {
-      const pos = await getPosition();
-      const lat = pos.coords.latitude;
-      const lon = pos.coords.longitude;
-      let formatted = lat.toFixed(4) + ', ' + lon.toFixed(4);
-      pState.scanner.lat = lat;
-      pState.scanner.lng = lon;
-
-      try {
-        const controller = typeof AbortController === 'function' ? new AbortController() : null;
-        const timer = controller ? window.setTimeout(() => controller.abort(), 5000) : null;
-        const resp = await fetch(
-          'https://nominatim.openstreetmap.org/reverse?format=json&lat=' +
-            encodeURIComponent(lat) +
-            '&lon=' +
-            encodeURIComponent(lon),
-          { headers: { Accept: 'application/json' }, signal: controller ? controller.signal : undefined }
-        );
-        if (timer) window.clearTimeout(timer);
-        if (resp.ok) {
-          const geo = await resp.json().catch(() => null);
-          const addr = geo && geo.address ? geo.address : null;
-          if (addr) {
-            const parts = [
-              addr.suburb || addr.neighbourhood || addr.road,
-              addr.city || addr.town || addr.village || addr.state_district || addr.county,
-              addr.postcode
-            ].filter(Boolean);
-            if (parts.length) formatted = parts.join(', ').slice(0, 160);
-            if (addr.postcode) pState.scanner.pincode = String(addr.postcode).replace(/\D/g, '').slice(0, 6);
-          }
+      const result = await detectBestLocation({ highAccuracy: false });
+      if (result.ok) {
+        pState.scanner.lat = result.lat;
+        pState.scanner.lng = result.lng;
+        if (result.pincode) {
+          pState.scanner.pincode = result.pincode;
+          if ($('rx-pincode-input')) $('rx-pincode-input').value = result.pincode;
         }
-      } catch (_) {
-        /* fallback to coords string */
+        if (result.city) {
+          pState.scanner.city = result.city;
+          if ($('rx-city-input')) $('rx-city-input').value = result.city;
+        }
+        pState.scanner.locationText = result.formatted;
+        input.value = result.formatted;
+        const msg = result.approx
+          ? (state.lang === 'hi'
+            ? 'अनुमानित नेटवर्क लोकेशन मिल गई (' + result.formatted + ') — कृपया पिनकोड जांच लें।'
+            : 'Approximate city detected from network — please verify your pincode.')
+          : t('authLocationDetected');
+        if (hint) hint.textContent = msg;
+        showToast(msg, result.approx ? 'info' : 'success');
+        renderScannerStepUI();
+      } else {
+        const msg = formatLocationFailureMessage(result);
+        if (hint) hint.textContent = msg;
+        showToast(msg, 'warn');
       }
-
-      input.value = formatted;
-      if (hint) hint.textContent = t('authLocationDetected');
-      showToast(t('authLocationDetected'), 'success');
-    } catch (_) {
-      if (hint) hint.textContent = t('authLocationFallback');
-      showToast(t('authLocationFallback'), 'warn');
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -769,60 +914,57 @@
   async function handleRxUseGps() {
     const btn = $('btn-rx-use-gps');
     const readout = $('rx-gps-coords-readout');
-    if (!navigator.geolocation) {
-      showToast('Browser GPS unavailable — please enter your pincode or city.', 'warn');
-      return;
-    }
     if (btn) btn.disabled = true;
-    if (readout) readout.textContent = 'Detecting GPS location...';
+    if (readout) {
+      readout.textContent = state.lang === 'hi' ? 'लोकेशन खोजी जा रही है...' : 'Detecting GPS location...';
+    }
 
     try {
-      const pos = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true,
-          timeout: 8000,
-          maximumAge: 60000
-        });
-      });
-      pState.scanner.lat = Number(pos.coords.latitude.toFixed(6));
-      pState.scanner.lng = Number(pos.coords.longitude.toFixed(6));
-      if (readout) {
-        readout.textContent = 'GPS: ' + pState.scanner.lat.toFixed(4) + ', ' + pState.scanner.lng.toFixed(4);
-      }
-      // Best-effort reverse geocode for pincode
-      try {
-        const resp = await fetch(
-          'https://nominatim.openstreetmap.org/reverse?format=json&lat=' +
-            encodeURIComponent(pState.scanner.lat) +
-            '&lon=' +
-            encodeURIComponent(pState.scanner.lng),
-          { headers: { Accept: 'application/json' } }
-        );
-        if (resp.ok) {
-          const geo = await resp.json().catch(() => null);
-          const addr = geo && geo.address ? geo.address : null;
-          if (addr) {
-            const pc = String(addr.postcode || '').replace(/\D/g, '').slice(0, 6);
-            const city = addr.city || addr.town || addr.village || addr.state_district || '';
-            if (pc && $('rx-pincode-input')) {
-              $('rx-pincode-input').value = pc;
-              pState.scanner.pincode = pc;
-            }
-            if (city && $('rx-city-input')) {
-              $('rx-city-input').value = city;
-              pState.scanner.city = city;
-            }
-            pState.scanner.locationText = [addr.suburb || addr.road, city, pc].filter(Boolean).join(', ');
+      const result = await detectBestLocation({ highAccuracy: true });
+      if (result.ok) {
+        pState.scanner.lat = result.lat;
+        pState.scanner.lng = result.lng;
+        if (result.pincode && $('rx-pincode-input')) {
+          $('rx-pincode-input').value = result.pincode;
+          pState.scanner.pincode = result.pincode;
+        }
+        if (result.city && $('rx-city-input')) {
+          $('rx-city-input').value = result.city;
+          pState.scanner.city = result.city;
+        }
+        pState.scanner.locationText = result.formatted;
+        if ($('auth-location') && !$('auth-location').value.trim()) {
+          $('auth-location').value = result.formatted;
+        }
+        if (readout) {
+          if (result.approx) {
+            readout.textContent =
+              (state.lang === 'hi' ? 'अनुमानित लोकेशन: ' : 'Approx. network location: ') +
+              (result.formatted || (result.lat !== null ? result.lat.toFixed(4) + ', ' + result.lng.toFixed(4) : '')) +
+              (state.lang === 'hi' ? ' — कृपया पिनकोड जांच लें।' : ' — please verify pincode.');
+          } else {
+            readout.textContent =
+              'GPS: ' +
+              result.formatted +
+              (result.lat !== null && result.lng !== null
+                ? ' (' + result.lat.toFixed(4) + ', ' + result.lng.toFixed(4) + ')'
+                : '');
           }
         }
-      } catch (_) {
-        /* GPS coords are still sufficient */
+        renderScannerStepUI();
+        showToast(
+          result.approx
+            ? (state.lang === 'hi'
+              ? 'अनुमानित लोकेशन मिल गई — कृपया पिनकोड सत्यापित करें।'
+              : 'Approximate location detected — please verify your pincode.')
+            : (state.lang === 'hi' ? 'GPS लोकेशन मिल गई।' : 'GPS location captured.'),
+          result.approx ? 'info' : 'success'
+        );
+      } else {
+        const msg = formatLocationFailureMessage(result);
+        if (readout) readout.textContent = msg;
+        showToast(msg, 'warn');
       }
-      renderScannerStepUI();
-      showToast('GPS location captured.', 'success');
-    } catch (_) {
-      if (readout) readout.textContent = 'GPS permission denied — enter pincode/city manually.';
-      showToast('Please enter your pincode or city manually.', 'warn');
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -2715,6 +2857,19 @@
     if ($('btn-rx-next-consent')) $('btn-rx-next-consent').addEventListener('click', () => goToRxStep(2));
     if ($('btn-save-rx-consent')) $('btn-save-rx-consent').addEventListener('click', handleSaveRxConsent);
     if ($('btn-rx-use-gps')) $('btn-rx-use-gps').addEventListener('click', handleRxUseGps);
+    if ($('rx-pincode-input')) {
+      $('rx-pincode-input').addEventListener('input', (ev) => {
+        const cleanPin = String(ev.target.value || '').replace(/\D/g, '').slice(0, 6);
+        if (ev.target.value !== cleanPin) ev.target.value = cleanPin;
+        if (cleanPin !== pState.scanner.pincode) {
+          // Clear stale GPS coords when user explicitly types a different pincode
+          pState.scanner.lat = null;
+          pState.scanner.lng = null;
+        }
+        pState.scanner.pincode = cleanPin;
+        renderScannerStepUI();
+      });
+    }
     if ($('btn-rx-continue-photo')) $('btn-rx-continue-photo').addEventListener('click', handleRxContinuePhoto);
     if ($('btn-load-fixture-clear')) {
       $('btn-load-fixture-clear').addEventListener('click', () => loadSyntheticFixture('synthetic-rx-clear.png', 'Synthetic Clear Fixture'));
