@@ -44,6 +44,10 @@
       tabPartners: 'Partners',
       tabOrders: 'Orders',
       tabConsults: 'Consultations',
+      tabAccuracy: 'Learning Loop',
+      tabAccounts: 'Pharmacist Accounts',
+      tabAudit: 'Audit Log',
+      accHeading: 'Learning Loop & Real Accuracy Benchmarks',
       usersHeading: 'Registered Users',
       usersSub: 'Verified Gmail OTP accounts across ArogyaMitra.',
       usersSearchPh: 'Filter by name, phone, Gmail, or location...',
@@ -191,6 +195,10 @@
       tabPartners: 'पार्टनर्स',
       tabOrders: 'ऑर्डर',
       tabConsults: 'परामर्श',
+      tabAccuracy: 'लर्निंग लूप',
+      tabAccounts: 'फार्मासिस्ट खाते',
+      tabAudit: 'ऑडिट लॉग',
+      accHeading: 'लर्निंग लूप और वास्तविक सटीकता बेंचमार्क',
       usersHeading: 'पंजीकृत यूज़र्स',
       usersSub: 'आरोग्यमित्र पर सत्यापित Gmail OTP खाते।',
       usersSearchPh: 'नाम, फ़ोन, Gmail या लोकेशन से खोजें...',
@@ -324,8 +332,14 @@
     doctors: [],
     orders: [],
     consultations: [],
+    accuracy: null,
+    storeAccounts: [],
+    auditLogs: [],
     pendingDelete: null, // { type, id, name }
-    lightboxZoom: 1
+    pendingRejectScanId: null,
+    lightboxZoom: 1,
+    lightboxRotate: 0,
+    rxRotations: {}
   };
 
   function $(id) {
@@ -427,9 +441,10 @@
 
   function statusBadgeClass(status) {
     const s = String(status || '').toLowerCase();
-    if (s === 'store_confirmed' || s === 'confirmed' || s === 'completed') return 'badge-success';
-    if (s === 'pending_admin_routing' || s === 'placed' || s === 'in_progress') return 'badge-warn';
-    if (s === 'cancelled' || s === 'urgent') return 'badge-danger';
+    if (s === 'approved' || s === 'store_confirmed' || s === 'confirmed' || s === 'completed') return 'badge-success';
+    if (s === 'awaiting_admin_approval') return 'badge-terracotta';
+    if (s === 'pending_admin_review' || s === 'pending_admin_routing' || s === 'placed' || s === 'in_progress') return 'badge-warn';
+    if (s === 'cancelled' || s === 'rejected' || s === 'blurry_retake' || s === 'no_nearby_shop' || s === 'urgent') return 'badge-danger';
     if (s === 'routed_to_store' || s === 'booked' || s === 'priority') return 'badge-primary';
     return 'badge-neutral';
   }
@@ -716,11 +731,14 @@
     if (refreshBtn) refreshBtn.disabled = true;
 
     try {
-      const [uRes, rxRes, pRes, oRes] = await Promise.all([
+      const [uRes, rxRes, pRes, oRes, accRes, acctRes, auditRes] = await Promise.all([
         apiJson('/api/admin?action=users', { method: 'GET' }),
         apiJson('/api/admin?action=prescriptions', { method: 'GET' }),
         apiJson('/api/admin?action=partners&type=all', { method: 'GET' }),
-        apiJson('/api/admin?action=orders', { method: 'GET' })
+        apiJson('/api/admin?action=orders', { method: 'GET' }),
+        apiJson('/api/admin?action=accuracy-stats', { method: 'GET' }).catch(() => null),
+        apiJson('/api/admin?action=store-accounts', { method: 'GET' }).catch(() => null),
+        apiJson('/api/privacy?action=audit&limit=100', { method: 'GET' }).catch(() => null)
       ]);
 
       state.users = Array.isArray(uRes.users) ? uRes.users : [];
@@ -732,6 +750,9 @@
       state.doctors = Array.isArray(pRes.doctors) ? pRes.doctors : [];
       state.orders = Array.isArray(oRes.orders) ? oRes.orders : [];
       state.consultations = Array.isArray(oRes.consultations) ? oRes.consultations : [];
+      state.accuracy = accRes || null;
+      state.storeAccounts = acctRes && Array.isArray(acctRes.accounts) ? acctRes.accounts : (acctRes && Array.isArray(acctRes.storeAccounts) ? acctRes.storeAccounts : []);
+      state.auditLogs = auditRes && Array.isArray(auditRes.auditLogs) ? auditRes.auditLogs : [];
       state.lastSyncIso = new Date().toISOString();
 
       renderAll();
@@ -755,6 +776,9 @@
     renderPartners();
     renderOrders();
     renderConsultations();
+    renderAccuracy();
+    renderStoreAccounts();
+    renderAuditLogs();
 
     const syncEl = $('admin-last-sync');
     if (syncEl) {
@@ -764,9 +788,10 @@
 
   function renderKpis() {
     const verifiedUsers = state.users.filter((u) => Boolean(u.email_verified)).length;
-    const pendingRx = state.prescriptions.filter((r) => r.status === 'pending_admin_routing').length;
+    const pendingRx = state.prescriptions.filter((r) => r.status === 'pending_admin_routing' || r.status === 'pending_admin_review' || r.status === 'awaiting_admin_approval').length;
     const routedRx = state.prescriptions.filter((r) => r.status === 'routed_to_store').length;
-    const confirmedRx = state.prescriptions.filter((r) => r.status === 'store_confirmed').length;
+    const confirmedRx = state.prescriptions.filter((r) => r.status === 'approved' || r.status === 'store_confirmed').length;
+    if ($('tab-count-accounts')) $('tab-count-accounts').textContent = String(state.storeAccounts.length);
     const activeStores = state.stores.filter((s) => s.active !== false).length;
     const activeLabs = state.labs.filter((l) => l.active !== false).length;
     const activeDoctors = state.doctors.filter((d) => d.active !== false).length;
@@ -864,98 +889,147 @@
         const imgSrc = safeImageUrl(rx.image_url, rx.id);
         const pct = Math.round(Number(rx.overall_confidence_pct || 0));
         const assignedStore = rx.assigned_store_id ? storeById.get(rx.assigned_store_id) : null;
-        const meds = Array.isArray(rx.extracted_medicines) ? rx.extracted_medicines : [];
-        const preds = Array.isArray(rx.condition_predictions) ? rx.condition_predictions : [];
+        const aiMeds = Array.isArray(rx.ai_raw_medicines) && rx.ai_raw_medicines.length
+          ? rx.ai_raw_medicines
+          : (Array.isArray(rx.extracted_medicines) ? rx.extracted_medicines : []);
+        const phMeds = Array.isArray(rx.pharmacist_medicines) ? rx.pharmacist_medicines : [];
+        const readCount = Number((rx.readability && rx.readability.readCount) ?? rx.read_count ?? 0);
+        const totalCount = Number((rx.readability && rx.readability.totalCount) ?? rx.total_count ?? aiMeds.length ?? 0);
+        const readPct = (rx.readability && rx.readability.readabilityPct !== undefined)
+          ? Math.round(Number(rx.readability.readabilityPct))
+          : (rx.readability_pct !== undefined && rx.readability_pct !== null
+            ? Math.round(Number(rx.readability_pct))
+            : (totalCount > 0 ? Math.round((readCount / totalCount) * 100) : 0));
+        const readLabel = (rx.readability && rx.readability.readabilityLabel) || (totalCount > 0 ? (readCount + ' of ' + totalCount + ' = ' + readPct + '%') : '—');
+        const rot = Number(state.rxRotations[rx.id] || 0);
 
-        const medsHtml = meds.length
-          ? meds
+        const aiHtml = aiMeds.length
+          ? aiMeds
               .map((m) => {
-                const brand = m.brandName || (m.catalogMatch && m.catalogMatch.brand_name) || m.rawText || 'Unknown';
-                const salt = m.genericSalt || m.chemical_salt || m.salt || (m.catalogMatch && m.catalogMatch.chemical_salt) || '';
-                const mPct = Math.round(Number(m.confidencePct || 0));
-                const metaParts = [salt, m.strength || '', m.dosageFrequency || ''].filter(Boolean).join(' · ');
+                const brand = m.name || m.brandName || (m.catalogMatch && m.catalogMatch.brand_name) || m.rawText || 'Unknown';
+                const salt = m.salt || m.genericSalt || m.chemical_salt || '';
+                const unread = String(m.status || '').toUpperCase() === 'UNREADABLE';
+                const mPct = Math.round(Number(m.confidencePct ?? m.confidence ?? 0));
+                const meta = [salt, m.strength || '', m.form || '', m.dosage || m.dosageFrequency || '', m.duration || ''].filter(Boolean).join(' · ');
                 return (
                   '<div class="admin-med-row">' +
                     '<div style="min-width:0;flex:1;">' +
                       '<strong>' + escapeHtml(brand) + '</strong>' +
-                      (metaParts ? '<div class="admin-meta-line">' + escapeHtml(metaParts) + '</div>' : '') +
+                      (unread ? ' <span class="badge badge-danger">UNREADABLE</span>' : '') +
+                      (meta ? '<div class="admin-meta-line">' + escapeHtml(meta) + '</div>' : '') +
                     '</div>' +
                     '<span class="conf-pct-pill ' + escapeHtml(confClass(mPct)) + '">' + escapeHtml(mPct) + '%</span>' +
                   '</div>'
                 );
               })
               .join('')
-          : '<p class="text-muted" style="font-size:var(--text-sm);">' + escapeHtml(t('rxNoMeds')) + '</p>';
+          : '<p class="text-muted" style="font-size:var(--text-xs);">' + escapeHtml(t('rxNoMeds')) + '</p>';
 
-        const predsHtml = preds.length
-          ? '<div class="admin-items-mini">' +
-              preds.slice(0, 4).map((p) => {
-                const label = typeof p === 'string' ? p : (p.condition || p.name || p.label || '');
-                const prob = typeof p === 'object' && p && p.confidencePct !== undefined ? ' (' + Math.round(Number(p.confidencePct)) + '%)' : '';
-                return label ? '<span class="admin-item-chip">' + escapeHtml(label + prob) + '</span>' : '';
-              }).join('') +
-            '</div>'
-          : '';
+        const phHtml = phMeds.length
+          ? phMeds
+              .map((pm, idx) => {
+                const am = aiMeds[idx] || {};
+                const pName = pm.name || pm.brandName || '';
+                const aName = am.name || am.brandName || '';
+                const pSalt = pm.salt || pm.chemicalSalt || '';
+                const aSalt = am.salt || am.genericSalt || '';
+                const pStr = pm.strength || '';
+                const aStr = am.strength || '';
+                const diffBadge = (aName && pName && pName.toLowerCase() !== aName.toLowerCase()) ||
+                  (aSalt && pSalt && pSalt.toLowerCase() !== aSalt.toLowerCase()) ||
+                  (aStr && pStr && pStr.toLowerCase() !== aStr.toLowerCase());
+                const stLow = String(pm.status || 'confirmed').toLowerCase();
+                return (
+                  '<div class="admin-med-row">' +
+                    '<div style="min-width:0;flex:1;">' +
+                      '<strong>' + escapeHtml(pName || (stLow === 'unreadable' ? 'UNREADABLE' : '—')) + '</strong> ' +
+                      (diffBadge ? '<span class="admin-diff-changed">Edited</span> ' : '') +
+                      '<span class="badge ' + (stLow === 'unreadable' ? 'badge-danger' : stLow === 'out_of_stock' ? 'badge-warn' : 'badge-success') + '">' + escapeHtml(stLow) + '</span>' +
+                      '<div class="admin-meta-line">' + escapeHtml([pSalt, pStr, pm.form, pm.dosage, pm.duration].filter(Boolean).join(' · ')) + '</div>' +
+                      (pm.substituteApproved ? '<div class="admin-meta-line">Substitute approved' + (pm.substituteNote ? ': ' + escapeHtml(pm.substituteNote) : '') + '</div>' : '') +
+                    '</div>' +
+                  '</div>'
+                );
+              })
+              .join('')
+          : '<p class="text-muted" style="font-size:var(--text-xs);">Awaiting pharmacist review edits.</p>';
 
-        const storeOptions = activeStores.length
+        const nearbyList = Array.isArray(rx.nearbyStores) && rx.nearbyStores.length ? rx.nearbyStores : activeStores;
+        const storeOptions = nearbyList.length
           ? '<option value="">' + escapeHtml(t('rxSelectStore')) + '</option>' +
-            activeStores
+            nearbyList
               .map((s) => {
                 const selected = rx.assigned_store_id === s.id ? ' selected' : '';
-                const label = s.name + (s.pincode ? ' (' + s.pincode + ')' : (s.city ? ' (' + s.city + ')' : ''));
+                const dist = Number.isFinite(Number(s.distanceKm ?? s.distance_km))
+                  ? ' · ' + Number(s.distanceKm ?? s.distance_km).toFixed(1) + ' km'
+                  : '';
+                const label = s.name + (s.pincode ? ' (' + s.pincode + ')' : (s.city ? ' (' + s.city + ')' : '')) + dist;
                 return '<option value="' + escapeHtml(s.id) + '"' + selected + '>' + escapeHtml(label) + '</option>';
               })
               .join('')
           : '<option value="">' + escapeHtml(t('rxNoActiveStores')) + '</option>';
 
+        const canApprove = rx.status === 'awaiting_admin_approval' || rx.status === 'store_confirmed';
+
         return (
           '<article class="admin-rx-card">' +
             '<div class="admin-rx-media">' +
               '<button type="button" class="admin-rx-thumb-btn" data-lb-scan="' + escapeHtml(rx.id) + '" data-lb-src="' + escapeHtml(imgSrc) + '" data-lb-patient="' + escapeHtml(rx.user_name || rx.user_email || 'Patient') + '" data-lb-pct="' + escapeHtml(pct) + '">' +
-                '<img src="' + escapeHtml(imgSrc) + '" alt="Prescription ' + escapeHtml(String(rx.id || '').slice(0, 8)) + '" loading="lazy" data-rx-preview="true">' +
+                '<img src="' + escapeHtml(imgSrc) + '" alt="Prescription ' + escapeHtml(String(rx.id || '').slice(0, 8)) + '" loading="lazy" data-rx-preview="true" style="transform:rotate(' + rot + 'deg);">' +
               '</button>' +
-              '<button type="button" class="btn btn-outline btn-pill btn-sm" data-lb-scan="' + escapeHtml(rx.id) + '" data-lb-src="' + escapeHtml(imgSrc) + '" data-lb-patient="' + escapeHtml(rx.user_name || rx.user_email || 'Patient') + '" data-lb-pct="' + escapeHtml(pct) + '">' +
-                '<svg class="icon icon-xs" aria-hidden="true"><use href="#i-eye"/></svg>' +
-                '<span>' + escapeHtml(t('rxPreviewBtn')) + '</span>' +
-              '</button>' +
+              '<div class="admin-rx-thumb-controls">' +
+                '<button type="button" class="btn btn-outline btn-pill btn-sm" style="flex:1;" data-lb-scan="' + escapeHtml(rx.id) + '" data-lb-src="' + escapeHtml(imgSrc) + '" data-lb-patient="' + escapeHtml(rx.user_name || rx.user_email || 'Patient') + '" data-lb-pct="' + escapeHtml(pct) + '">' +
+                  '<svg class="icon icon-xs" aria-hidden="true"><use href="#i-eye"/></svg><span>Zoom</span>' +
+                '</button>' +
+                '<button type="button" class="btn btn-outline btn-pill btn-sm" data-rx-rotate-id="' + escapeHtml(rx.id) + '" aria-label="Rotate preview">↻</button>' +
+              '</div>' +
             '</div>' +
 
             '<div class="admin-rx-content">' +
               '<div class="admin-rx-head">' +
                 '<div>' +
-                  '<div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">' +
+                  '<div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">' +
                     '<strong class="admin-mono">Scan #' + escapeHtml(String(rx.id || '').slice(0, 8)) + '</strong>' +
                     '<span class="badge ' + escapeHtml(statusBadgeClass(rx.status)) + '">' + escapeHtml(humanStatus(rx.status)) + '</span>' +
-                    '<span class="conf-pct-pill ' + escapeHtml(confClass(pct)) + '">' + escapeHtml(t('rxConfLabel')) + ': ' + escapeHtml(pct) + '%</span>' +
+                    '<span class="badge badge-primary">Readability: ' + escapeHtml(readLabel) + '</span>' +
+                    '<span class="conf-pct-pill ' + escapeHtml(confClass(pct)) + '">AI Conf: ' + escapeHtml(pct) + '%</span>' +
                   '</div>' +
                   '<div class="admin-meta-line" style="margin-top:0.25rem;">' +
                     '<strong>' + escapeHtml(rx.user_name || 'Patient') + '</strong> · ' +
                     escapeHtml(rx.user_email || '') +
-                    (rx.user_phone ? ' · ' + escapeHtml(rx.user_phone) : '') +
+                    (rx.patient_pincode ? ' · Pin: ' + escapeHtml(rx.patient_pincode) : '') +
+                    (rx.distance_km ? ' · ' + escapeHtml(Number(rx.distance_km).toFixed(1) + ' km') : '') +
                     ' · ' + escapeHtml(formatDate(rx.created_at)) +
                   '</div>' +
-                  '<div class="admin-meta-line">' +
-                    escapeHtml(t('rxCondLabel')) + ': <strong>' + escapeHtml(rx.detected_condition || '—') + '</strong>' +
-                    (rx.ocr_mode ? ' · ' + escapeHtml(rx.ocr_mode) : '') +
-                  '</div>' +
+                  (rx.rejection_reason ? '<div class="admin-meta-line" style="color:var(--danger);font-weight:600;">Reason: ' + escapeHtml(rx.rejection_reason) + '</div>' : '') +
                 '</div>' +
               '</div>' +
 
-              '<div class="admin-meds-list">' + medsHtml + '</div>' +
-              predsHtml +
+              '<div class="admin-rx-side-grid">' +
+                '<div class="admin-diff-box">' +
+                  '<strong style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.05em;">AI Raw Output (Draft)</strong>' +
+                  aiHtml +
+                '</div>' +
+                '<div class="admin-diff-box is-pharmacist">' +
+                  '<strong style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.05em;">Pharmacist Edits / Diff</strong>' +
+                  phHtml +
+                '</div>' +
+              '</div>' +
 
               (assignedStore
-                ? '<div class="admin-meta-line"><span class="badge badge-primary">' + escapeHtml(t('rxAssignedTo')) + ': ' + escapeHtml(assignedStore.name) + '</span>' +
-                  (rx.routed_at ? ' · ' + escapeHtml(formatDate(rx.routed_at)) : '') + '</div>'
+                ? '<div class="admin-meta-line"><span class="badge badge-primary">' + escapeHtml(t('rxAssignedTo')) + ': ' + escapeHtml(assignedStore.name) + '</span></div>'
                 : '') +
 
               '<div class="admin-route-bar">' +
-                '<select class="form-select" data-route-select="' + escapeHtml(rx.id) + '" aria-label="' + escapeHtml(t('rxSelectStore')) + '"' + (activeStores.length ? '' : ' disabled') + '>' +
+                '<select class="form-select" data-route-select="' + escapeHtml(rx.id) + '" aria-label="' + escapeHtml(t('rxSelectStore')) + '"' + (nearbyList.length ? '' : ' disabled') + '>' +
                   storeOptions +
                 '</select>' +
-                '<button type="button" class="btn btn-primary btn-pill btn-sm" data-route-btn="' + escapeHtml(rx.id) + '"' + (activeStores.length ? '' : ' disabled') + '>' +
-                  escapeHtml(assignedStore ? t('rxRerouteBtn') : t('rxRouteBtn')) +
+                '<button type="button" class="btn btn-outline btn-pill btn-sm" data-route-btn="' + escapeHtml(rx.id) + '"' + (nearbyList.length ? '' : ' disabled') + '>' +
+                  escapeHtml(assignedStore ? t('rxRerouteBtn') : 'Assign Nearby Shop') +
                 '</button>' +
+                '<button type="button" class="btn btn-outline btn-pill btn-sm" data-retake-btn="' + escapeHtml(rx.id) + '">Request Retake</button>' +
+                '<button type="button" class="btn btn-danger btn-pill btn-sm" data-reject-btn="' + escapeHtml(rx.id) + '">Reject Case</button>' +
+                '<button type="button" class="btn btn-terracotta btn-pill btn-sm" data-approve-btn="' + escapeHtml(rx.id) + '"' + (canApprove ? '' : ' disabled title="Available after pharmacist submits for final approval"') + '>Final Approve &amp; Notify</button>' +
               '</div>' +
             '</div>' +
           '</article>'
@@ -969,6 +1043,14 @@
         fallback.className = 'admin-rx-thumb-fallback';
         fallback.innerHTML = '<svg class="icon icon-md" aria-hidden="true"><use href="#i-file-text"/></svg><span>' + escapeHtml(t('rxImgUnavailable')) + '</span>';
         if (img.parentNode) img.parentNode.replaceChild(fallback, img);
+      });
+    });
+
+    listEl.querySelectorAll('[data-rx-rotate-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-rx-rotate-id');
+        state.rxRotations[id] = (Number(state.rxRotations[id] || 0) + 90) % 360;
+        renderPrescriptions();
       });
     });
 
@@ -999,6 +1081,48 @@
             body: { scanId, storeId }
           });
           showToast(t('rxRoutedToast'), 'success');
+          await loadAdminData();
+        } catch (err) {
+          if (!handleUnauthorizedError(err)) showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    listEl.querySelectorAll('[data-retake-btn]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const scanId = btn.getAttribute('data-retake-btn');
+        btn.disabled = true;
+        try {
+          await apiJson('/api/admin?action=request-retake', {
+            method: 'POST',
+            body: { scanId, reason: 'Photo unclear — please upload a sharp daylight retake.' }
+          });
+          showToast('Retake requested and patient notified.', 'info');
+          await loadAdminData();
+        } catch (err) {
+          if (!handleUnauthorizedError(err)) showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    listEl.querySelectorAll('[data-reject-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => openRejectModal(btn.getAttribute('data-reject-btn')));
+    });
+
+    listEl.querySelectorAll('[data-approve-btn]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const scanId = btn.getAttribute('data-approve-btn');
+        btn.disabled = true;
+        try {
+          await apiJson('/api/admin?action=approve-prescription', {
+            method: 'POST',
+            body: { scanId }
+          });
+          showToast('Prescription approved & patient notified with verified medicines + alternatives.', 'success');
           await loadAdminData();
         } catch (err) {
           if (!handleUnauthorizedError(err)) showToast(err.message, 'error');
@@ -1341,14 +1465,219 @@
   /* ------------------------------------------------------------------------
    * Modals (Lightbox & Delete Confirmation)
    * ------------------------------------------------------------------------ */
+  function renderAccuracy() {
+    const acc = state.accuracy || {};
+    const realPct = acc.realAccuracyPct ?? acc.overallAccuracyPct ?? null;
+    const exactPct = acc.exactMatchRatePct ?? acc.exactMatchPct ?? null;
+    const sampleCount = Number(acc.sampleCount ?? acc.exactMatchCount ?? acc.totalPairs ?? 0);
+    const aiConf = acc.avgAiConfidencePct ?? null;
+    const readPct = acc.avgReadabilityPct ?? acc.avgScanReadabilityPct ?? null;
+
+    if ($('acc-real-val')) $('acc-real-val').textContent = realPct !== null && realPct !== undefined ? Math.round(Number(realPct)) + '%' : '—';
+    if ($('acc-real-meta')) {
+      $('acc-real-meta').textContent = (exactPct !== null && exactPct !== undefined ? Math.round(Number(exactPct)) + '% exact match · ' : '') + sampleCount + ' verified pairs';
+    }
+    if ($('acc-conf-val')) $('acc-conf-val').textContent = aiConf !== null && aiConf !== undefined ? Math.round(Number(aiConf)) + '%' : '—';
+    if ($('acc-read-val')) $('acc-read-val').textContent = readPct !== null && readPct !== undefined ? Math.round(Number(readPct)) + '%' : '—';
+
+    const barsBox = $('admin-field-accuracy-bars');
+    if (!barsBox) return;
+    const fields = ['name', 'salt', 'strength', 'dosage', 'duration'];
+    const fieldMap = acc.fieldAccuracy || {};
+    barsBox.innerHTML = fields
+      .map((f) => {
+        const raw = fieldMap[f];
+        const num = raw && typeof raw === 'object' ? raw.accuracyPct : raw;
+        const matchedMeta = raw && typeof raw === 'object' && raw.total !== undefined
+          ? ' (' + raw.matched + '/' + raw.total + ')'
+          : '';
+        const pct = num !== null && num !== undefined && Number.isFinite(Number(num))
+          ? Math.max(0, Math.min(100, Math.round(Number(num))))
+          : null;
+        return (
+          '<div class="admin-acc-bar-row">' +
+            '<div class="admin-acc-bar-head">' +
+              '<span style="text-transform:capitalize;">' + escapeHtml(f) + '</span>' +
+              '<span class="admin-mono">' + (pct !== null ? pct + '%' + escapeHtml(matchedMeta) : 'No samples yet') + '</span>' +
+            '</div>' +
+            '<div class="admin-acc-track"><div class="admin-acc-fill" style="width:' + (pct !== null ? pct : 0) + '%;"></div></div>' +
+          '</div>'
+        );
+      })
+      .join('');
+  }
+
+  function renderStoreAccounts() {
+    const sel = $('acct-store-id');
+    if (sel) {
+      sel.innerHTML = state.stores.length
+        ? state.stores.map((s) => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name + ' (' + s.city + ')') + '</option>').join('')
+        : '<option value="">Add a medical store first</option>';
+    }
+
+    const box = $('admin-store-accounts-list');
+    if (!box) return;
+    if (!state.storeAccounts.length) {
+      box.innerHTML = '<p class="text-muted" style="font-size:var(--text-sm);">No per-shop pharmacist accounts created yet.</p>';
+      return;
+    }
+
+    const storeMap = new Map(state.stores.map((s) => [s.id, s.name]));
+    box.innerHTML = state.storeAccounts
+      .map((a) => {
+        const active = a.active !== false;
+        return (
+          '<div class="admin-record-row">' +
+            '<div class="admin-record-main">' +
+              '<div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">' +
+                '<strong>' + escapeHtml(a.pharmacist_name || a.email) + '</strong>' +
+                '<span class="badge ' + (active ? 'badge-success' : 'badge-warn') + '">' + (active ? 'Active' : 'Disabled') + '</span>' +
+              '</div>' +
+              '<div class="admin-meta-line">' + escapeHtml(a.email) + ' · ' + escapeHtml(storeMap.get(a.store_id) || a.store_id) + (a.reg_no ? ' · Reg: ' + escapeHtml(a.reg_no) : '') + '</div>' +
+            '</div>' +
+            '<div class="admin-record-actions">' +
+              '<button type="button" class="btn btn-outline btn-pill btn-sm" data-acct-toggle-id="' + escapeHtml(a.id) + '" data-acct-next="' + String(!active) + '">' + (active ? 'Disable' : 'Enable') + '</button>' +
+            '</div>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    box.querySelectorAll('[data-acct-toggle-id]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          await apiJson('/api/admin?action=store-accounts', {
+            method: 'PATCH',
+            body: { id: btn.getAttribute('data-acct-toggle-id'), active: btn.getAttribute('data-acct-next') === 'true' }
+          });
+          showToast('Pharmacist account updated.', 'success');
+          await loadAdminData();
+        } catch (err) {
+          if (!handleUnauthorizedError(err)) showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  function renderAuditLogs() {
+    const tbody = $('admin-audit-body');
+    if (!tbody) return;
+    const filter = ($('admin-audit-filter-action') ? $('admin-audit-filter-action').value : '').trim().toLowerCase();
+    const rows = state.auditLogs.filter((l) => !filter || String(l.action || '').toLowerCase().includes(filter) || String(l.entity_type || '').toLowerCase().includes(filter));
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-muted" style="text-align:center;padding:1.5rem;">No audit log entries match this filter.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows
+      .map((l) => (
+        '<tr>' +
+          '<td data-label="Time"><span class="admin-meta-line">' + escapeHtml(formatDate(l.created_at)) + '</span></td>' +
+          '<td data-label="Actor">' + escapeHtml(l.actor_email || '—') + '</td>' +
+          '<td data-label="Role"><span class="badge badge-neutral">' + escapeHtml(l.actor_role || '—') + '</span></td>' +
+          '<td data-label="Action"><code class="admin-mono">' + escapeHtml(l.action || '—') + '</code></td>' +
+          '<td data-label="Entity">' + escapeHtml([l.entity_type, l.entity_id ? String(l.entity_id).slice(0, 8) : ''].filter(Boolean).join(': ')) + '</td>' +
+          '<td data-label="Metadata"><span class="admin-meta-line">' + escapeHtml(JSON.stringify(l.metadata || {}).slice(0, 120)) + '</span></td>' +
+        '</tr>'
+      ))
+      .join('');
+  }
+
+  async function handleExportDataset(format) {
+    try {
+      const resp = await fetch('/api/admin?action=export-dataset&format=' + encodeURIComponent(format), { credentials: 'same-origin' });
+      if (!resp.ok) throw new Error('Export failed (' + resp.status + ')');
+      const text = await resp.text();
+      const blob = new Blob([text], { type: format === 'csv' ? 'text/csv' : 'application/x-ndjson' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'arogyamitra-deidentified-learning.' + (format === 'csv' ? 'csv' : 'jsonl');
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('De-identified ' + format.toUpperCase() + ' dataset exported.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function handleCreateStoreAccount(ev) {
+    ev.preventDefault();
+    const storeId = ($('acct-store-id') ? $('acct-store-id').value : '').trim();
+    const email = ($('acct-email') ? $('acct-email').value : '').trim().toLowerCase();
+    const pharmacistName = ($('acct-name') ? $('acct-name').value : '').trim();
+    const regNo = ($('acct-reg') ? $('acct-reg').value : '').trim();
+    const password = ($('acct-password') ? $('acct-password').value : '');
+    if (!storeId || !email || !pharmacistName || password.length < 8) {
+      showToast('Store, email, name, and password (min 8 chars) are required.', 'warn');
+      return;
+    }
+    const btn = $('btn-create-store-acct');
+    if (btn) btn.disabled = true;
+    try {
+      await apiJson('/api/admin?action=store-accounts', {
+        method: 'POST',
+        body: { storeId, email, pharmacistName, regNo, password }
+      });
+      showToast('Pharmacist account created.', 'success');
+      if ($('admin-store-account-form')) $('admin-store-account-form').reset();
+      await loadAdminData();
+    } catch (err) {
+      if (!handleUnauthorizedError(err)) showToast(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function openRejectModal(scanId) {
+    state.pendingRejectScanId = scanId;
+    if ($('reject-reason-input')) $('reject-reason-input').value = '';
+    if ($('admin-reject-modal')) $('admin-reject-modal').classList.remove('hidden');
+  }
+
+  function closeRejectModal() {
+    state.pendingRejectScanId = null;
+    if ($('admin-reject-modal')) $('admin-reject-modal').classList.add('hidden');
+  }
+
+  async function executeRejectPrescription() {
+    const scanId = state.pendingRejectScanId;
+    const reason = ($('reject-reason-input') ? $('reject-reason-input').value : '').trim();
+    if (!scanId) return;
+    if (!reason) {
+      showToast('Please enter a rejection reason.', 'warn');
+      return;
+    }
+    const btn = $('btn-reject-confirm');
+    if (btn) btn.disabled = true;
+    try {
+      await apiJson('/api/admin?action=reject-prescription', {
+        method: 'POST',
+        body: { scanId, reason, rejectionReason: reason }
+      });
+      closeRejectModal();
+      showToast('Case rejected and patient notified.', 'info');
+      await loadAdminData();
+    } catch (err) {
+      if (!handleUnauthorizedError(err)) showToast(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function openLightbox(scanId, rawUrl, patient, pct) {
     const safeUrl = safeImageUrl(rawUrl, scanId);
     state.lightboxZoom = 1;
+    state.lightboxRotate = 0;
     const img = $('lightbox-img');
     const openLink = $('lb-open-raw');
     if (img) {
       img.src = safeUrl;
-      img.style.transform = 'scale(1)';
+      img.style.transform = 'scale(1) rotate(0deg)';
     }
     if (openLink) openLink.href = safeUrl;
     if ($('lb-zoom-readout')) $('lb-zoom-readout').textContent = '100%';
@@ -1401,10 +1730,18 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
-    ['users', 'prescriptions', 'partners', 'orders', 'consultations'].forEach((name) => {
+    ['users', 'prescriptions', 'partners', 'orders', 'consultations', 'accuracy', 'accounts', 'audit'].forEach((name) => {
       const panel = $('admin-panel-' + name);
       if (panel) panel.classList.toggle('hidden', name !== tab);
     });
+    if (tab === 'audit' && state.authenticated) {
+      apiJson('/api/privacy?action=audit&limit=100', { method: 'GET' })
+        .then((res) => {
+          state.auditLogs = Array.isArray(res.auditLogs) ? res.auditLogs : [];
+          renderAuditLogs();
+        })
+        .catch(() => {});
+    }
   }
 
   function bindEvents() {
@@ -1486,15 +1823,43 @@
     if ($('btn-lb-zoom-in')) {
       $('btn-lb-zoom-in').addEventListener('click', () => {
         state.lightboxZoom = Math.min(2.6, Number((state.lightboxZoom + 0.25).toFixed(2)));
-        if ($('lightbox-img')) $('lightbox-img').style.transform = 'scale(' + state.lightboxZoom + ')';
+        if ($('lightbox-img')) $('lightbox-img').style.transform = 'scale(' + state.lightboxZoom + ') rotate(' + state.lightboxRotate + 'deg)';
         if ($('lb-zoom-readout')) $('lb-zoom-readout').textContent = Math.round(state.lightboxZoom * 100) + '%';
       });
     }
     if ($('btn-lb-zoom-out')) {
       $('btn-lb-zoom-out').addEventListener('click', () => {
         state.lightboxZoom = Math.max(0.75, Number((state.lightboxZoom - 0.25).toFixed(2)));
-        if ($('lightbox-img')) $('lightbox-img').style.transform = 'scale(' + state.lightboxZoom + ')';
+        if ($('lightbox-img')) $('lightbox-img').style.transform = 'scale(' + state.lightboxZoom + ') rotate(' + state.lightboxRotate + 'deg)';
         if ($('lb-zoom-readout')) $('lb-zoom-readout').textContent = Math.round(state.lightboxZoom * 100) + '%';
+      });
+    }
+    if ($('btn-lb-rotate')) {
+      $('btn-lb-rotate').addEventListener('click', () => {
+        state.lightboxRotate = (state.lightboxRotate + 90) % 360;
+        if ($('lightbox-img')) $('lightbox-img').style.transform = 'scale(' + state.lightboxZoom + ') rotate(' + state.lightboxRotate + 'deg)';
+      });
+    }
+    if ($('btn-export-jsonl')) $('btn-export-jsonl').addEventListener('click', () => handleExportDataset('jsonl'));
+    if ($('btn-export-csv')) $('btn-export-csv').addEventListener('click', () => handleExportDataset('csv'));
+    if ($('admin-store-account-form')) $('admin-store-account-form').addEventListener('submit', handleCreateStoreAccount);
+    if ($('admin-audit-filter-action')) $('admin-audit-filter-action').addEventListener('input', renderAuditLogs);
+    if ($('btn-audit-refresh')) {
+      $('btn-audit-refresh').addEventListener('click', () => {
+        if (!state.authenticated) return;
+        apiJson('/api/privacy?action=audit&limit=100', { method: 'GET' })
+          .then((res) => {
+            state.auditLogs = Array.isArray(res.auditLogs) ? res.auditLogs : [];
+            renderAuditLogs();
+          })
+          .catch((err) => showToast(err.message, 'error'));
+      });
+    }
+    if ($('btn-reject-cancel')) $('btn-reject-cancel').addEventListener('click', closeRejectModal);
+    if ($('btn-reject-confirm')) $('btn-reject-confirm').addEventListener('click', executeRejectPrescription);
+    if ($('admin-reject-modal')) {
+      $('admin-reject-modal').addEventListener('click', (ev) => {
+        if (ev.target === $('admin-reject-modal')) closeRejectModal();
       });
     }
     if ($('admin-lightbox-modal')) {

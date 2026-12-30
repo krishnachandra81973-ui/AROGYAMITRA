@@ -16,6 +16,11 @@
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/pages.css">
   <style>
+    html, body.admin-body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
     body.admin-body {
       min-height: 100vh;
       display: flex;
@@ -24,6 +29,28 @@
         radial-gradient(ellipse 80% 42% at 15% -6%, rgba(14, 132, 128, 0.08), transparent 60%),
         radial-gradient(ellipse 68% 36% at 88% 0%, rgba(201, 164, 97, 0.12), transparent 58%),
         var(--bg);
+    }
+
+    .admin-main,
+    #page-admin,
+    #admin-desk-panel,
+    #admin-desk-panel .card,
+    #admin-desk-panel .table-wrap,
+    .admin-toolbar {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .admin-main .data-table td {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    body.admin-body .toast-container {
+      top: auto;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      right: auto;
     }
 
     @media (max-width: 960px) {
@@ -356,40 +383,38 @@
     /* Tab Bar */
     .admin-tabs-wrap {
       overflow-x: auto;
-      scrollbar-width: none;
+      scrollbar-width: thin;
       margin-bottom: var(--sp-5);
       padding-bottom: 2px;
-    }
-
-    .admin-tabs-wrap::-webkit-scrollbar {
-      display: none;
+      max-width: 100%;
     }
 
     .admin-tab-bar {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.3rem;
       padding: 5px;
-      border-radius: var(--r-full);
+      border-radius: 18px;
       background-color: var(--surface-muted);
       border: 1px solid var(--border-gold);
       box-shadow: inset 0 1px 2px rgba(5, 38, 45, 0.06);
       margin-bottom: 0;
-      flex-wrap: nowrap;
-      min-width: max-content;
+      flex-wrap: wrap;
+      width: 100%;
+      min-width: 0;
     }
 
     .admin-tab-btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      min-height: 40px;
-      padding: 0.45rem 1rem;
+      gap: 0.38rem;
+      min-height: 38px;
+      padding: 0.4rem 0.78rem;
       border: 0;
       border-radius: var(--r-full);
       background: transparent;
       color: var(--text-muted);
-      font-size: var(--text-sm);
+      font-size: 0.82rem;
       font-weight: 600;
       white-space: nowrap;
       transition: background-color var(--t-fast) ease, color var(--t-fast) ease, box-shadow var(--t-fast) ease;
@@ -708,6 +733,83 @@
       color: rgba(235, 245, 242, 0.78);
     }
 
+    /* Side-by-side diff, accuracy bars, readability banner, audit table */
+    .admin-rx-side-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-3);
+    }
+
+    .admin-diff-box {
+      padding: var(--sp-3);
+      border-radius: 12px;
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border-gold-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .admin-diff-box.is-pharmacist {
+      background-color: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .admin-diff-changed {
+      background-color: var(--warn-bg);
+      color: var(--warn-fg);
+      border: 1px solid var(--warn-border);
+      padding: 0.08rem 0.35rem;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .admin-accuracy-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--sp-4);
+    }
+
+    .admin-acc-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .admin-acc-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+
+    .admin-acc-track {
+      height: 10px;
+      border-radius: var(--r-full);
+      background-color: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .admin-acc-fill {
+      height: 100%;
+      border-radius: var(--r-full);
+      background: linear-gradient(90deg, #074B58 0%, #0E8480 60%, #126B4A 100%);
+      transition: width 320ms ease;
+    }
+
+    .admin-rx-thumb-controls {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .admin-rx-side-grid,
+      .admin-accuracy-cards {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
     /* Responsive breakpoints */
     @media (max-width: 1080px) {
       .admin-kpi-grid {
@@ -1005,6 +1107,19 @@
               <span data-i18n="tabConsults">Consultations</span>
               <span id="tab-count-consults" class="admin-tab-count">0</span>
             </button>
+            <button type="button" role="tab" class="admin-tab-btn" data-admin-tab="accuracy" aria-selected="false" aria-controls="admin-panel-accuracy">
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#i-shield-check"/></svg>
+              <span data-i18n="tabAccuracy">Learning Loop</span>
+            </button>
+            <button type="button" role="tab" class="admin-tab-btn" data-admin-tab="accounts" aria-selected="false" aria-controls="admin-panel-accounts">
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#i-lock"/></svg>
+              <span data-i18n="tabAccounts">Pharmacist Accounts</span>
+              <span id="tab-count-accounts" class="admin-tab-count">0</span>
+            </button>
+            <button type="button" role="tab" class="admin-tab-btn" data-admin-tab="audit" aria-selected="false" aria-controls="admin-panel-audit">
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#i-file-text"/></svg>
+              <span data-i18n="tabAudit">Audit Log</span>
+            </button>
           </div>
         </div>
 
@@ -1044,9 +1159,13 @@
             </div>
             <div class="pill-scroll" id="admin-rx-filters" role="group" aria-label="Filter prescriptions">
               <button type="button" class="pill-filter active" data-rx-filter="all" data-i18n="filterAll">All</button>
-              <button type="button" class="pill-filter" data-rx-filter="pending_admin_routing" data-i18n="rxStatusPending">Pending Routing</button>
+              <button type="button" class="pill-filter" data-rx-filter="pending_admin_review">Pending Review</button>
               <button type="button" class="pill-filter" data-rx-filter="routed_to_store" data-i18n="rxStatusRouted">Routed</button>
-              <button type="button" class="pill-filter" data-rx-filter="store_confirmed" data-i18n="rxStatusConfirmed">Confirmed</button>
+              <button type="button" class="pill-filter" data-rx-filter="awaiting_admin_approval">Awaiting Approval</button>
+              <button type="button" class="pill-filter" data-rx-filter="approved">Approved</button>
+              <button type="button" class="pill-filter" data-rx-filter="blurry_retake">Blurry Retake</button>
+              <button type="button" class="pill-filter" data-rx-filter="no_nearby_shop">No Nearby Shop</button>
+              <button type="button" class="pill-filter" data-rx-filter="rejected">Rejected</button>
             </div>
           </div>
           <div id="admin-rx-list" class="admin-stack"></div>
@@ -1168,6 +1287,119 @@
           </div>
           <div id="admin-consults-list" class="admin-stack"></div>
         </div>
+
+        <!-- 6. LEARNING LOOP & REAL ACCURACY TAB -->
+        <div id="admin-panel-accuracy" class="admin-stack hidden" role="tabpanel">
+          <div class="card">
+            <div class="admin-toolbar">
+              <div>
+                <h2 style="font-size: 1.35rem;" data-i18n="accHeading">Learning Loop &amp; Real Accuracy Benchmarks</h2>
+                <p class="admin-meta-line">Real Accuracy (AI vs Pharmacist) is strictly separated from AI self-reported Confidence % and image Readability %.</p>
+              </div>
+              <div class="cta-band-actions">
+                <button type="button" id="btn-export-jsonl" class="btn btn-primary btn-pill btn-sm">Export De-identified JSONL</button>
+                <button type="button" id="btn-export-csv" class="btn btn-secondary btn-pill btn-sm">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="admin-accuracy-cards" style="margin-bottom: var(--sp-5);">
+              <div class="admin-kpi-card is-highlight">
+                <span class="kpi-label">Real Accuracy (AI vs Pharmacist)</span>
+                <div id="acc-real-val" class="kpi-value">—</div>
+                <div id="acc-real-meta" class="kpi-meta">Exact match rate · 0 verified pairs</div>
+              </div>
+              <div class="admin-kpi-card">
+                <span class="kpi-label">Avg AI Confidence %</span>
+                <div id="acc-conf-val" class="kpi-value">—</div>
+                <div class="kpi-meta">Model self-reported (NOT ground truth)</div>
+              </div>
+              <div class="admin-kpi-card">
+                <span class="kpi-label">Avg Readability %</span>
+                <div id="acc-read-val" class="kpi-value">—</div>
+                <div class="kpi-meta">Readable lines / total prescription lines</div>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <h3 style="font-size: 1.05rem;">Per-Field Accuracy (AI vs Pharmacist Verified)</h3>
+              <div id="admin-field-accuracy-bars" class="admin-stack"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. PHARMACIST ACCOUNTS TAB -->
+        <div id="admin-panel-accounts" class="admin-stack hidden" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 style="font-size: 1.35rem;">Create Per-Shop Pharmacist Account</h2>
+                <p class="admin-meta-line">Assign a dedicated email + password login scoped strictly to one connected medical store.</p>
+              </div>
+            </div>
+            <form id="admin-store-account-form" class="card-body" novalidate>
+              <div class="admin-partner-form-grid">
+                <div class="form-group">
+                  <label for="acct-store-id" class="form-label">Medical Store *</label>
+                  <select id="acct-store-id" class="form-select" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="acct-email" class="form-label">Pharmacist Email *</label>
+                  <input type="email" id="acct-email" class="form-input" placeholder="pharmacist@shop.in" required>
+                </div>
+                <div class="form-group">
+                  <label for="acct-name" class="form-label">Pharmacist Name *</label>
+                  <input type="text" id="acct-name" class="form-input" placeholder="Full Name" required>
+                </div>
+                <div class="form-group">
+                  <label for="acct-reg" class="form-label">Registration No.</label>
+                  <input type="text" id="acct-reg" class="form-input" placeholder="e.g. DL-PHARM-1234">
+                </div>
+                <div class="form-group">
+                  <label for="acct-password" class="form-label">Initial Password *</label>
+                  <input type="password" id="acct-password" class="form-input" placeholder="Min 8 characters" minlength="8" required>
+                </div>
+              </div>
+              <div class="cta-band-actions">
+                <button type="submit" id="btn-create-store-acct" class="btn btn-primary btn-pill">Create Pharmacist Account</button>
+              </div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 style="font-size: 1.1rem;">Active &amp; Disabled Pharmacist Accounts</h3>
+            </div>
+            <div id="admin-store-accounts-list" class="card-body admin-stack"></div>
+          </div>
+        </div>
+
+        <!-- 8. IMMUTABLE AUDIT LOG TAB -->
+        <div id="admin-panel-audit" class="card hidden" role="tabpanel">
+          <div class="admin-toolbar">
+            <div>
+              <h2 style="font-size: 1.35rem;">Immutable Audit Log</h2>
+              <p class="admin-meta-line">Read-only compliance trail of consent, image views, routing, approvals, rejections, exports, and erasures.</p>
+            </div>
+            <div class="cta-band-actions">
+              <input type="search" id="admin-audit-filter-action" class="form-input admin-search-input" placeholder="Filter action (e.g. approve, image_view)...">
+              <button type="button" id="btn-audit-refresh" class="btn btn-outline btn-pill btn-sm">Reload Logs</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table table-cards">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Actor</th>
+                  <th>Role</th>
+                  <th>Action</th>
+                  <th>Entity</th>
+                  <th>Metadata</th>
+                </tr>
+              </thead>
+              <tbody id="admin-audit-body"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -1195,6 +1427,7 @@
           <button type="button" id="btn-lb-zoom-in" class="btn btn-outline btn-sm" aria-label="Zoom in">
             <svg class="icon icon-xs" aria-hidden="true"><use href="#i-zoom-in"/></svg>
           </button>
+          <button type="button" id="btn-lb-rotate" class="btn btn-outline btn-sm" aria-label="Rotate image 90 degrees">↻</button>
           <a id="lb-open-raw" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
             <svg class="icon icon-xs" aria-hidden="true"><use href="#i-external"/></svg>
           </a>
@@ -1220,6 +1453,22 @@
           <svg class="icon icon-xs" aria-hidden="true"><use href="#i-trash"/></svg>
           <span data-i18n="deleteBtn">Delete</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reject Prescription Case Modal -->
+  <div id="admin-reject-modal" class="admin-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reject-title">
+    <div class="admin-modal-box is-narrow">
+      <h3 id="reject-title">Reject Prescription Case?</h3>
+      <p class="text-muted" style="font-size: var(--text-sm);">Provide a clear reason to notify the patient honestly (no raw AI drafts will be disclosed).</p>
+      <div class="form-group">
+        <label for="reject-reason-input" class="form-label">Rejection Reason *</label>
+        <textarea id="reject-reason-input" class="form-textarea" rows="3" placeholder="e.g., Image does not contain a valid prescription or signature is missing."></textarea>
+      </div>
+      <div class="cta-band-actions" style="justify-content: flex-end;">
+        <button type="button" id="btn-reject-cancel" class="btn btn-outline btn-pill btn-sm">Cancel</button>
+        <button type="button" id="btn-reject-confirm" class="btn btn-danger btn-pill btn-sm">Reject Case</button>
       </div>
     </div>
   </div>

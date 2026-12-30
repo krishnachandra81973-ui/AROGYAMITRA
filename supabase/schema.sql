@@ -14,8 +14,11 @@ CREATE TABLE IF NOT EXISTS public.users (
   email text NOT NULL UNIQUE,
   city text DEFAULT '',
   location text DEFAULT '',
-  role text NOT NULL DEFAULT 'patient',
+  role text NOT NULL DEFAULT 'patient' CHECK (role IN ('patient', 'user', 'pharmacist', 'admin')),
   email_verified boolean NOT NULL DEFAULT false,
+  is_deleted boolean NOT NULL DEFAULT false,
+  erased_at timestamptz,
+  consent_version text DEFAULT '',
   last_login_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -43,6 +46,11 @@ CREATE INDEX IF NOT EXISTS idx_otp_codes_active ON public.otp_codes (email, cons
 
 -- Idempotent column upgrades for existing deployments
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS location text DEFAULT '';
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS is_deleted boolean NOT NULL DEFAULT false;
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS erased_at timestamptz;
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS consent_version text DEFAULT '';
+ALTER TABLE public.users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE public.users ADD CONSTRAINT users_role_check CHECK (role IN ('patient', 'user', 'pharmacist', 'admin'));
 ALTER TABLE public.otp_codes ADD COLUMN IF NOT EXISTS location text DEFAULT '';
 
 -- 3. Partner Medical Stores (Tie-ups)
@@ -56,9 +64,18 @@ CREATE TABLE IF NOT EXISTS public.partners_medical_stores (
   license_no text NOT NULL,
   is_jan_aushadhi boolean NOT NULL DEFAULT true,
   timings text NOT NULL DEFAULT '08:00 AM - 10:00 PM',
+  lat double precision,
+  lng double precision,
+  service_radius_km numeric DEFAULT 25,
+  pharmacist_email text DEFAULT '',
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.partners_medical_stores ADD COLUMN IF NOT EXISTS lat double precision;
+ALTER TABLE public.partners_medical_stores ADD COLUMN IF NOT EXISTS lng double precision;
+ALTER TABLE public.partners_medical_stores ADD COLUMN IF NOT EXISTS service_radius_km numeric DEFAULT 25;
+ALTER TABLE public.partners_medical_stores ADD COLUMN IF NOT EXISTS pharmacist_email text DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_stores_pincode_active ON public.partners_medical_stores (pincode, active);
 CREATE INDEX IF NOT EXISTS idx_stores_city_active ON public.partners_medical_stores (city, active);
@@ -113,17 +130,101 @@ CREATE TABLE IF NOT EXISTS public.prescription_scans (
   condition_predictions jsonb NOT NULL DEFAULT '[]'::jsonb,
   overall_confidence_pct numeric NOT NULL DEFAULT 0,
   status text NOT NULL DEFAULT 'scanned' CHECK (
-    status IN ('scanned', 'pending_admin_routing', 'routed_to_store', 'store_confirmed', 'clarification_requested')
+    status IN (
+      'scanned',
+      'pending_admin_routing',
+      'pending_admin_review',
+      'routed_to_store',
+      'awaiting_admin_approval',
+      'store_confirmed',
+      'approved',
+      'rejected',
+      'blurry_retake',
+      'no_nearby_shop',
+      'clarification_requested'
+    )
   ),
   assigned_store_id uuid REFERENCES public.partners_medical_stores(id) ON DELETE SET NULL,
+  patient_lat double precision,
+  patient_lng double precision,
+  patient_pincode text DEFAULT '',
+  patient_location_text text DEFAULT '',
+  consent_id uuid,
+  image_quality_score numeric,
+  is_blurry boolean NOT NULL DEFAULT false,
+  image_encrypted boolean NOT NULL DEFAULT false,
+  read_count integer NOT NULL DEFAULT 0,
+  total_count integer NOT NULL DEFAULT 0,
+  readability_pct numeric NOT NULL DEFAULT 0,
+  admin_notes text DEFAULT '',
+  rejection_reason text DEFAULT '',
+  approved_by text DEFAULT '',
+  approved_at timestamptz,
+  rejected_at timestamptz,
+  pharmacist_submitted_at timestamptz,
+  retention_class text NOT NULL DEFAULT 'standard' CHECK (
+    retention_class IN ('standard', 'schedule_h1', 'schedule_x')
+  ),
+  retention_until timestamptz,
+  distance_km numeric,
+  ai_raw_medicines jsonb NOT NULL DEFAULT '[]'::jsonb,
+  pharmacist_medicines jsonb NOT NULL DEFAULT '[]'::jsonb,
   routed_at timestamptz,
   confirmed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Idempotent column upgrades for existing prescription_scans deployments
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS patient_lat double precision;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS patient_lng double precision;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS patient_pincode text DEFAULT '';
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS patient_location_text text DEFAULT '';
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS consent_id uuid;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS image_quality_score numeric;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS is_blurry boolean NOT NULL DEFAULT false;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS image_encrypted boolean NOT NULL DEFAULT false;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS read_count integer NOT NULL DEFAULT 0;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS total_count integer NOT NULL DEFAULT 0;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS readability_pct numeric NOT NULL DEFAULT 0;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS admin_notes text DEFAULT '';
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS rejection_reason text DEFAULT '';
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS approved_by text DEFAULT '';
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS approved_at timestamptz;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS rejected_at timestamptz;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS pharmacist_submitted_at timestamptz;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS retention_class text NOT NULL DEFAULT 'standard';
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS retention_until timestamptz;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS distance_km numeric;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS ai_raw_medicines jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE public.prescription_scans ADD COLUMN IF NOT EXISTS pharmacist_medicines jsonb NOT NULL DEFAULT '[]'::jsonb;
+
+ALTER TABLE public.prescription_scans DROP CONSTRAINT IF EXISTS prescription_scans_status_check;
+ALTER TABLE public.prescription_scans ADD CONSTRAINT prescription_scans_status_check CHECK (
+  status IN (
+    'scanned',
+    'pending_admin_routing',
+    'pending_admin_review',
+    'routed_to_store',
+    'awaiting_admin_approval',
+    'store_confirmed',
+    'approved',
+    'rejected',
+    'blurry_retake',
+    'no_nearby_shop',
+    'clarification_requested'
+  )
+);
+
+ALTER TABLE public.prescription_scans DROP CONSTRAINT IF EXISTS prescription_scans_retention_class_check;
+ALTER TABLE public.prescription_scans ADD CONSTRAINT prescription_scans_retention_class_check CHECK (
+  retention_class IN ('standard', 'schedule_h1', 'schedule_x')
+);
+
 CREATE INDEX IF NOT EXISTS idx_scans_user_email ON public.prescription_scans (user_email, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_scans_status_store ON public.prescription_scans (status, assigned_store_id);
 CREATE INDEX IF NOT EXISTS idx_scans_image_hash ON public.prescription_scans (image_hash);
+CREATE INDEX IF NOT EXISTS idx_scans_retention_class ON public.prescription_scans (retention_class, retention_until);
+CREATE INDEX IF NOT EXISTS idx_scans_patient_pincode ON public.prescription_scans (patient_pincode);
 
 -- 7. Partner Medical Store Confirmations
 CREATE TABLE IF NOT EXISTS public.store_confirmations (
@@ -148,8 +249,22 @@ CREATE TABLE IF NOT EXISTS public.scanner_feedback (
   predicted_medicines jsonb NOT NULL DEFAULT '[]'::jsonb,
   confirmed_medicines jsonb NOT NULL DEFAULT '[]'::jsonb,
   salt_mappings jsonb NOT NULL DEFAULT '[]'::jsonb,
+  accuracy_pct numeric,
+  field_metrics jsonb NOT NULL DEFAULT '{}'::jsonb,
+  is_exact_match boolean NOT NULL DEFAULT false,
+  model_version text DEFAULT '',
+  pharmacist_id text DEFAULT '',
+  deidentified boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Idempotent column upgrades for existing scanner_feedback deployments
+ALTER TABLE public.scanner_feedback ADD COLUMN IF NOT EXISTS accuracy_pct numeric;
+ALTER TABLE public.scanner_feedback ADD COLUMN IF NOT EXISTS field_metrics jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE public.scanner_feedback ADD COLUMN IF NOT EXISTS is_exact_match boolean NOT NULL DEFAULT false;
+ALTER TABLE public.scanner_feedback ADD COLUMN IF NOT EXISTS model_version text DEFAULT '';
+ALTER TABLE public.scanner_feedback ADD COLUMN IF NOT EXISTS pharmacist_id text DEFAULT '';
+ALTER TABLE public.scanner_feedback ADD COLUMN IF NOT EXISTS deidentified boolean NOT NULL DEFAULT true;
 
 CREATE INDEX IF NOT EXISTS idx_scanner_feedback_hash ON public.scanner_feedback (image_hash);
 
@@ -222,6 +337,113 @@ CREATE TABLE IF NOT EXISTS public.consultations (
 CREATE INDEX IF NOT EXISTS idx_consultations_user_email ON public.consultations (user_email, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_consultations_doctor_id ON public.consultations (doctor_id);
 
+-- 12. DPDP Act 2023 Itemized User Consents
+CREATE TABLE IF NOT EXISTS public.consents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid REFERENCES public.users(id) ON DELETE SET NULL,
+  user_email text NOT NULL,
+  purpose text NOT NULL,
+  consent_version text NOT NULL,
+  disclosure_text_hash text DEFAULT '',
+  granted boolean NOT NULL DEFAULT true,
+  granted_at timestamptz NOT NULL DEFAULT now(),
+  withdrawn_at timestamptz,
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb
+);
+
+CREATE INDEX IF NOT EXISTS idx_consents_user_purpose ON public.consents (user_email, purpose, granted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_consents_user_id ON public.consents (user_id);
+
+-- 13. Immutable Audit Logs (Append-Only)
+CREATE TABLE IF NOT EXISTS public.audit_logs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_email text NOT NULL,
+  actor_role text NOT NULL,
+  actor_id text,
+  action text NOT NULL,
+  entity_type text NOT NULL,
+  entity_id text DEFAULT '',
+  ip_hash text DEFAULT '',
+  user_agent text DEFAULT '',
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON public.audit_logs (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_action_entity ON public.audit_logs (action, entity_type);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_actor ON public.audit_logs (actor_email);
+
+CREATE OR REPLACE FUNCTION public.prevent_audit_log_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  RAISE EXCEPTION 'public.audit_logs is append-only; UPDATE and DELETE are prohibited';
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_audit_logs_immutable ON public.audit_logs;
+CREATE TRIGGER trg_audit_logs_immutable
+  BEFORE UPDATE OR DELETE ON public.audit_logs
+  FOR EACH ROW
+  EXECUTE FUNCTION public.prevent_audit_log_mutation();
+
+-- 14. Per-Shop Pharmacist Accounts (RBAC)
+CREATE TABLE IF NOT EXISTS public.store_accounts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  store_id uuid REFERENCES public.partners_medical_stores(id) ON DELETE CASCADE,
+  email text NOT NULL UNIQUE,
+  pharmacist_name text NOT NULL DEFAULT '',
+  reg_no text DEFAULT '',
+  password_hash text NOT NULL,
+  active boolean NOT NULL DEFAULT true,
+  last_login_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_accounts_email ON public.store_accounts (email);
+CREATE INDEX IF NOT EXISTS idx_store_accounts_store_active ON public.store_accounts (store_id, active);
+
+-- 15. DPDP Privacy Requests (Erasure / Export Ledger — No Raw PII)
+CREATE TABLE IF NOT EXISTS public.privacy_requests (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_email_hash text NOT NULL,
+  request_type text NOT NULL,
+  status text NOT NULL DEFAULT 'completed',
+  reason text DEFAULT '',
+  summary jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_privacy_requests_hash ON public.privacy_requests (user_email_hash, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_privacy_requests_type_status ON public.privacy_requests (request_type, status);
+
+-- 16. Per-Shop Medicine Inventory (Live Stock, Pricing & Schedule Class)
+CREATE TABLE IF NOT EXISTS public.store_inventory (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  store_id uuid NOT NULL REFERENCES public.partners_medical_stores(id) ON DELETE CASCADE,
+  drug_code text NOT NULL,
+  medicine_name text NOT NULL,
+  brand_name text DEFAULT '',
+  salt_normalized text NOT NULL,
+  strength_normalized text NOT NULL,
+  form_normalized text NOT NULL,
+  release_type text DEFAULT '',
+  pack_size text DEFAULT '',
+  mrp numeric NOT NULL DEFAULT 0,
+  store_price numeric NOT NULL DEFAULT 0,
+  stock_qty integer NOT NULL DEFAULT 0,
+  in_stock boolean NOT NULL DEFAULT true,
+  schedule_class text NOT NULL DEFAULT 'OTC',
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (store_id, drug_code)
+);
+
+ALTER TABLE public.store_inventory ADD COLUMN IF NOT EXISTS release_type text DEFAULT '';
+
+CREATE INDEX IF NOT EXISTS idx_store_inventory_store_stock ON public.store_inventory (store_id, in_stock);
+CREATE INDEX IF NOT EXISTS idx_store_inventory_salt_match ON public.store_inventory (salt_normalized, strength_normalized, form_normalized);
+
 -- ==============================================================================
 -- Row Level Security (Lock down direct anon / authenticated PostgREST access)
 -- Server-side Node API uses SUPABASE_SERVICE_ROLE_KEY which bypasses RLS.
@@ -238,6 +460,11 @@ ALTER TABLE public.scanner_feedback ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.consultations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.consents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.store_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.privacy_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.store_inventory ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS deny_public_users ON public.users;
 CREATE POLICY deny_public_users ON public.users FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
@@ -272,6 +499,21 @@ CREATE POLICY deny_public_orders ON public.orders FOR ALL TO anon, authenticated
 DROP POLICY IF EXISTS deny_public_consultations ON public.consultations;
 CREATE POLICY deny_public_consultations ON public.consultations FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
 
+DROP POLICY IF EXISTS deny_public_consents ON public.consents;
+CREATE POLICY deny_public_consents ON public.consents FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+
+DROP POLICY IF EXISTS deny_public_audit_logs ON public.audit_logs;
+CREATE POLICY deny_public_audit_logs ON public.audit_logs FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+
+DROP POLICY IF EXISTS deny_public_store_accounts ON public.store_accounts;
+CREATE POLICY deny_public_store_accounts ON public.store_accounts FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+
+DROP POLICY IF EXISTS deny_public_privacy_requests ON public.privacy_requests;
+CREATE POLICY deny_public_privacy_requests ON public.privacy_requests FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+
+DROP POLICY IF EXISTS deny_public_store_inventory ON public.store_inventory;
+CREATE POLICY deny_public_store_inventory ON public.store_inventory FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
+
 -- ==============================================================================
 -- Private Storage Bucket for Prescription Images
 -- ==============================================================================
@@ -284,13 +526,30 @@ ON CONFLICT (id) DO NOTHING;
 -- Idempotent Seed Partner Data
 -- ==============================================================================
 
-INSERT INTO public.partners_medical_stores (id, name, city, area, pincode, phone, license_no, is_jan_aushadhi, timings, active)
+INSERT INTO public.partners_medical_stores (id, name, city, area, pincode, phone, license_no, is_jan_aushadhi, timings, lat, lng, service_radius_km, active)
 VALUES
-  ('11111111-1111-4111-8111-111111111001', 'Pradhan Mantri Jan Aushadhi Kendra - Lajpat Nagar', 'New Delhi', 'Lajpat Nagar II', '110024', '+91-11-41203301', 'DL-20B-2024-1109', true, '08:00 AM - 10:00 PM', true),
-  ('11111111-1111-4111-8111-111111111002', 'ArogyaSeva Generic Pharmacy & Jan Aushadhi', 'Bengaluru', 'Indiranagar 100ft Rd', '560038', '+91-80-41528810', 'KA-20B-2024-4418', true, '07:30 AM - 11:00 PM', true),
-  ('11111111-1111-4111-8111-111111111003', 'Swasthya Bharat Jan Aushadhi Store', 'Mumbai', 'Andheri West', '400053', '+91-22-48902114', 'MH-20B-2024-7721', true, '08:00 AM - 10:30 PM', true),
-  ('11111111-1111-4111-8111-111111111004', 'Navjeevan Generic Medical & Care', 'Lucknow', 'Gomti Nagar', '226010', '+91-522-4019283', 'UP-20B-2024-3190', true, '08:00 AM - 10:00 PM', true)
+  ('11111111-1111-4111-8111-111111111001', 'Pradhan Mantri Jan Aushadhi Kendra - Lajpat Nagar', 'New Delhi', 'Lajpat Nagar II', '110024', '+91-11-41203301', 'DL-20B-2024-1109', true, '08:00 AM - 10:00 PM', 28.5677, 77.2433, 25, true),
+  ('11111111-1111-4111-8111-111111111002', 'ArogyaSeva Generic Pharmacy & Jan Aushadhi', 'Bengaluru', 'Indiranagar 100ft Rd', '560038', '+91-80-41528810', 'KA-20B-2024-4418', true, '07:30 AM - 11:00 PM', 12.9719, 77.6412, 25, true),
+  ('11111111-1111-4111-8111-111111111003', 'Swasthya Bharat Jan Aushadhi Store', 'Mumbai', 'Andheri West', '400053', '+91-22-48902114', 'MH-20B-2024-7721', true, '08:00 AM - 10:30 PM', 19.1363, 72.8277, 25, true),
+  ('11111111-1111-4111-8111-111111111004', 'Navjeevan Generic Medical & Care', 'Lucknow', 'Gomti Nagar', '226010', '+91-522-4019283', 'UP-20B-2024-3190', true, '08:00 AM - 10:00 PM', 26.8467, 80.9462, 25, true)
 ON CONFLICT (id) DO NOTHING;
+
+-- Idempotent geo-coordinate backfill for existing seed stores
+UPDATE public.partners_medical_stores
+SET lat = 28.5677, lng = 77.2433, service_radius_km = COALESCE(service_radius_km, 25)
+WHERE id = '11111111-1111-4111-8111-111111111001' AND (lat IS NULL OR lng IS NULL);
+
+UPDATE public.partners_medical_stores
+SET lat = 12.9719, lng = 77.6412, service_radius_km = COALESCE(service_radius_km, 25)
+WHERE id = '11111111-1111-4111-8111-111111111002' AND (lat IS NULL OR lng IS NULL);
+
+UPDATE public.partners_medical_stores
+SET lat = 19.1363, lng = 72.8277, service_radius_km = COALESCE(service_radius_km, 25)
+WHERE id = '11111111-1111-4111-8111-111111111003' AND (lat IS NULL OR lng IS NULL);
+
+UPDATE public.partners_medical_stores
+SET lat = 26.8467, lng = 80.9462, service_radius_km = COALESCE(service_radius_km, 25)
+WHERE id = '11111111-1111-4111-8111-111111111004' AND (lat IS NULL OR lng IS NULL);
 
 INSERT INTO public.partners_pathology_labs (id, name, city, area, pincode, phone, accreditation, home_collection, packages, active)
 VALUES

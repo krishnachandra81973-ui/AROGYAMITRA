@@ -1,0 +1,2467 @@
+{
+  "metadata": {
+    "name": "ArogyaMitra PMBJP & Local Govt Medicine Catalog",
+    "endpoint": "https://janaushadhi.gov.in:8443/api/v1/website/getAllProductForWeb",
+    "generated_at": "2026-12-30T21:06:40.150Z",
+    "is_live_complete": false,
+    "live_fetch_status": "http_401",
+    "live_fetch_note": "PMBJP endpoint returned HTTP 401: {\"timestamp\":\"2026-12-30T21:06:40.051+00:00\",\"path\":\"/api/v1/website/getAllProductForWeb\",\"status\":401,\"error\":\"Unauthorized\",\"requestId\":\"d7cb7bd3-758864\"}",
+    "total_entries": 90,
+    "source_counts": {
+      "pmbjp_live": 0,
+      "pmbjp_csv": 0,
+      "govt_dataset_fallback": 90
+    },
+    "govt_dataset_brand_mappings_total": 90,
+    "pmbjp_rows_enriched_with_brands": 0,
+    "notes": "Live PMBJP API was not accessible in this run (no SKUs fabricated). Catalog contains normalized rows strictly from local data/govt_medicines_dataset.json tagged source=\"govt_dataset_fallback\". Pass --csv <official_pmbjp_export.csv> or PMBJP_API_TOKEN to load official PMBJP rows."
+  },
+  "products": [
+    {
+      "drug_code": "PMBJP-0101",
+      "catalog_code": "AM-1001",
+      "generic_name": "Paracetamol Tablets IP 650mg",
+      "brand_name": "Dolo 650",
+      "brand_names": [
+        "Dolo 650"
+      ],
+      "aliases": [
+        "Paracetamol 650"
+      ],
+      "salt_raw": "Paracetamol IP 650mg",
+      "salt_normalized": "paracetamol",
+      "strength_raw": "650mg",
+      "strength_normalized": "650mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 9.5,
+      "branded_mrp": 34,
+      "nlem_ceiling_price": 10.2,
+      "rx_required": false,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0102",
+      "catalog_code": "AM-1002",
+      "generic_name": "Paracetamol Tablets IP 500mg",
+      "brand_name": "Crocin 500",
+      "brand_names": [
+        "Crocin 500"
+      ],
+      "aliases": [
+        "Paracetamol 500"
+      ],
+      "salt_raw": "Paracetamol IP 500mg",
+      "salt_normalized": "paracetamol",
+      "strength_raw": "500mg",
+      "strength_normalized": "500mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 6,
+      "branded_mrp": 24,
+      "nlem_ceiling_price": 6.8,
+      "rx_required": false,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0103",
+      "catalog_code": "AM-1003",
+      "generic_name": "Ibuprofen 400mg + Paracetamol 325mg Tablets",
+      "brand_name": "Combiflam",
+      "brand_names": [
+        "Combiflam"
+      ],
+      "aliases": [
+        "Ibuprofen Paracetamol"
+      ],
+      "salt_raw": "Ibuprofen (400mg) + Paracetamol (325mg)",
+      "salt_normalized": "ibuprofen + paracetamol",
+      "strength_raw": "400mg/325mg",
+      "strength_normalized": "400mg/325mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 11.2,
+      "branded_mrp": 52,
+      "nlem_ceiling_price": 12.5,
+      "rx_required": false,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0104",
+      "catalog_code": "AM-1004",
+      "generic_name": "Aceclofenac 100mg + Paracetamol 325mg + Serratiopeptidase 15mg Tablets",
+      "brand_name": "Zerodol-SP",
+      "brand_names": [
+        "Zerodol-SP"
+      ],
+      "aliases": [
+        "Aceclofenac SP"
+      ],
+      "salt_raw": "Aceclofenac (100mg) + Paracetamol (325mg) + Serratiopeptidase (15mg)",
+      "salt_normalized": "aceclofenac + paracetamol + serratiopeptidase",
+      "strength_raw": "100mg/325mg/15mg",
+      "strength_normalized": "100mg/325mg/15mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 26.5,
+      "branded_mrp": 132,
+      "nlem_ceiling_price": 29,
+      "rx_required": true,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0105",
+      "catalog_code": "AM-1005",
+      "generic_name": "Aceclofenac 100mg + Paracetamol 325mg Tablets",
+      "brand_name": "Zerodol-P",
+      "brand_names": [
+        "Zerodol-P"
+      ],
+      "aliases": [
+        "Aceclofenac Paracetamol"
+      ],
+      "salt_raw": "Aceclofenac (100mg) + Paracetamol (325mg)",
+      "salt_normalized": "aceclofenac + paracetamol",
+      "strength_raw": "100mg/325mg",
+      "strength_normalized": "100mg/325mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 15,
+      "branded_mrp": 72,
+      "nlem_ceiling_price": 16.5,
+      "rx_required": true,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0106",
+      "catalog_code": "AM-1006",
+      "generic_name": "Dicyclomine 10mg + Mefenamic Acid 250mg Tablets",
+      "brand_name": "Meftal-Spas",
+      "brand_names": [
+        "Meftal-Spas"
+      ],
+      "aliases": [
+        "Dicyclomine Mefenamic Acid"
+      ],
+      "salt_raw": "Mefenamic Acid (250mg) + Dicyclomine (10mg)",
+      "salt_normalized": "dicyclomine + mefenamic acid",
+      "strength_raw": "10mg/250mg",
+      "strength_normalized": "10mg/250mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 9.8,
+      "branded_mrp": 52,
+      "nlem_ceiling_price": 11,
+      "rx_required": true,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0107",
+      "catalog_code": "AM-1007",
+      "generic_name": "Diclofenac Gastro-resistant Tablets IP 50mg",
+      "brand_name": "Voveran 50",
+      "brand_names": [
+        "Voveran 50"
+      ],
+      "aliases": [
+        "Diclofenac 50"
+      ],
+      "salt_raw": "Diclofenac Sodium IP 50mg",
+      "salt_normalized": "diclofenac sodium",
+      "strength_raw": "50mg",
+      "strength_normalized": "50mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "dr",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 6.5,
+      "branded_mrp": 96,
+      "nlem_ceiling_price": 7.5,
+      "rx_required": true,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0201",
+      "catalog_code": "AM-1008",
+      "generic_name": "Pantoprazole 40mg + Domperidone 30mg SR Capsules",
+      "brand_name": "Pan-D",
+      "brand_names": [
+        "Pan-D"
+      ],
+      "aliases": [
+        "Pantoprazole Domperidone"
+      ],
+      "salt_raw": "Pantoprazole (40mg) + Domperidone (30mg SR)",
+      "salt_normalized": "domperidone + pantoprazole",
+      "strength_raw": "30mg/40mg",
+      "strength_normalized": "30mg/40mg",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "sr",
+      "pack_size": "10 Capsules / Strip",
+      "mrp": 27,
+      "branded_mrp": 195,
+      "nlem_ceiling_price": 29.5,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0202",
+      "catalog_code": "AM-1009",
+      "generic_name": "Pantoprazole Gastro-resistant Tablets IP 40mg",
+      "brand_name": "Pan 40",
+      "brand_names": [
+        "Pan 40"
+      ],
+      "aliases": [
+        "Pantoprazole 40"
+      ],
+      "salt_raw": "Pantoprazole Sodium IP 40mg",
+      "salt_normalized": "pantoprazole sodium",
+      "strength_raw": "40mg",
+      "strength_normalized": "40mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "dr",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 12.5,
+      "branded_mrp": 98,
+      "nlem_ceiling_price": 14,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0203",
+      "catalog_code": "AM-1010",
+      "generic_name": "Omeprazole Capsules IP 20mg",
+      "brand_name": "Omez 20",
+      "brand_names": [
+        "Omez 20"
+      ],
+      "aliases": [
+        "Omeprazole 20"
+      ],
+      "salt_raw": "Omeprazole IP 20mg",
+      "salt_normalized": "omeprazole",
+      "strength_raw": "20mg",
+      "strength_normalized": "20mg",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "ir",
+      "pack_size": "10 Capsules / Strip",
+      "mrp": 6.2,
+      "branded_mrp": 62,
+      "nlem_ceiling_price": 7.2,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0204",
+      "catalog_code": "AM-1011",
+      "generic_name": "Rabeprazole 20mg + Domperidone 30mg SR Capsules",
+      "brand_name": "Razo-D",
+      "brand_names": [
+        "Razo-D"
+      ],
+      "aliases": [
+        "Rabeprazole Domperidone"
+      ],
+      "salt_raw": "Rabeprazole (20mg) + Domperidone (30mg SR)",
+      "salt_normalized": "domperidone + rabeprazole",
+      "strength_raw": "30mg/20mg",
+      "strength_normalized": "30mg/20mg",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "sr",
+      "pack_size": "10 Capsules / Strip",
+      "mrp": 28.5,
+      "branded_mrp": 225,
+      "nlem_ceiling_price": 31,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0205",
+      "catalog_code": "AM-1012",
+      "generic_name": "Ondansetron Tablets IP 4mg",
+      "brand_name": "Emeset 4",
+      "brand_names": [
+        "Emeset 4"
+      ],
+      "aliases": [
+        "Ondansetron 4"
+      ],
+      "salt_raw": "Ondansetron Hydrochloride 4mg",
+      "salt_normalized": "ondansetron",
+      "strength_raw": "4mg",
+      "strength_normalized": "4mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 8,
+      "branded_mrp": 58,
+      "nlem_ceiling_price": 9,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0301",
+      "catalog_code": "AM-1013",
+      "generic_name": "Telmisartan Tablets IP 40mg",
+      "brand_name": "Telma 40",
+      "brand_names": [
+        "Telma 40"
+      ],
+      "aliases": [
+        "Telmisartan 40"
+      ],
+      "salt_raw": "Telmisartan IP 40mg",
+      "salt_normalized": "telmisartan",
+      "strength_raw": "40mg",
+      "strength_normalized": "40mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 22,
+      "branded_mrp": 138,
+      "nlem_ceiling_price": 24.5,
+      "rx_required": true,
+      "group_name": "Antihypertensives",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0302",
+      "catalog_code": "AM-1014",
+      "generic_name": "Telmisartan 40mg + Hydrochlorothiazide 12.5mg Tablets",
+      "brand_name": "Telma-H",
+      "brand_names": [
+        "Telma-H"
+      ],
+      "aliases": [
+        "Telma-H 40/12.5",
+        "Telmisartan HCTZ"
+      ],
+      "salt_raw": "Telmisartan (40mg) + Hydrochlorothiazide (12.5mg)",
+      "salt_normalized": "hydrochlorothiazide + telmisartan",
+      "strength_raw": "12.5mg/40mg",
+      "strength_normalized": "12.5mg/40mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 29.5,
+      "branded_mrp": 182,
+      "nlem_ceiling_price": 32,
+      "rx_required": true,
+      "group_name": "Antihypertensives",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0303",
+      "catalog_code": "AM-1015",
+      "generic_name": "Telmisartan 40mg + Amlodipine 5mg Tablets",
+      "brand_name": "Telma-AM",
+      "brand_names": [
+        "Telma-AM"
+      ],
+      "aliases": [
+        "Telmisartan Amlodipine"
+      ],
+      "salt_raw": "Telmisartan (40mg) + Amlodipine (5mg)",
+      "salt_normalized": "amlodipine + telmisartan",
+      "strength_raw": "5mg/40mg",
+      "strength_normalized": "5mg/40mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 32,
+      "branded_mrp": 210,
+      "nlem_ceiling_price": 35,
+      "rx_required": true,
+      "group_name": "Antihypertensives",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0304",
+      "catalog_code": "AM-1016",
+      "generic_name": "Amlodipine Tablets IP 5mg",
+      "brand_name": "Amlong 5",
+      "brand_names": [
+        "Amlong 5"
+      ],
+      "aliases": [
+        "Amlong 5mg",
+        "Amlodipine 5"
+      ],
+      "salt_raw": "Amlodipine Besylate IP 5mg",
+      "salt_normalized": "amlodipine besylate",
+      "strength_raw": "5mg",
+      "strength_normalized": "5mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 6.8,
+      "branded_mrp": 58,
+      "nlem_ceiling_price": 7.8,
+      "rx_required": true,
+      "group_name": "Antihypertensives",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0401",
+      "catalog_code": "AM-1017",
+      "generic_name": "Bisoprolol Tablets IP 5mg",
+      "brand_name": "Concor 5",
+      "brand_names": [
+        "Concor 5"
+      ],
+      "aliases": [
+        "Bisoprolol 5"
+      ],
+      "salt_raw": "Bisoprolol Fumarate 5mg",
+      "salt_normalized": "bisoprolol fumarate",
+      "strength_raw": "5mg",
+      "strength_normalized": "5mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 19.5,
+      "branded_mrp": 128,
+      "nlem_ceiling_price": 21.5,
+      "rx_required": true,
+      "group_name": "Cardiovascular & Lipid-Lowering",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0402",
+      "catalog_code": "AM-1018",
+      "generic_name": "Aspirin Gastro-resistant Tablets IP 75mg",
+      "brand_name": "Ecosprin 75",
+      "brand_names": [
+        "Ecosprin 75"
+      ],
+      "aliases": [
+        "Aspirin 75"
+      ],
+      "salt_raw": "Aspirin (Acetylsalicylic Acid) 75mg",
+      "salt_normalized": "aspirin",
+      "strength_raw": "75mg",
+      "strength_normalized": "75mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "dr",
+      "pack_size": "14 Tablets / Strip",
+      "mrp": 3.8,
+      "branded_mrp": 9.5,
+      "nlem_ceiling_price": 4.5,
+      "rx_required": true,
+      "group_name": "Cardiovascular & Lipid-Lowering",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0501",
+      "catalog_code": "AM-1019",
+      "generic_name": "Metformin Hydrochloride Sustained Release Tablets IP 500mg",
+      "brand_name": "Glycomet 500",
+      "brand_names": [
+        "Glycomet 500"
+      ],
+      "aliases": [
+        "Metformin 500",
+        "Metformin 500mg SR"
+      ],
+      "salt_raw": "Metformin Hydrochloride IP 500mg SR",
+      "salt_normalized": "metformin",
+      "strength_raw": "500mg",
+      "strength_normalized": "500mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "sr",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 8.5,
+      "branded_mrp": 42,
+      "nlem_ceiling_price": 9.5,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0502",
+      "catalog_code": "AM-1020",
+      "generic_name": "Glimepiride 2mg + Metformin 500mg Tablets",
+      "brand_name": "Glycomet-GP 2",
+      "brand_names": [
+        "Glycomet-GP 2"
+      ],
+      "aliases": [
+        "Glimepiride Metformin 2/500"
+      ],
+      "salt_raw": "Metformin (500mg) + Glimepiride (2mg)",
+      "salt_normalized": "glimepiride + metformin",
+      "strength_raw": "2mg/500mg",
+      "strength_normalized": "2mg/500mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 28,
+      "branded_mrp": 145,
+      "nlem_ceiling_price": 31,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0503",
+      "catalog_code": "AM-1021",
+      "generic_name": "Glimepiride Tablets IP 1mg",
+      "brand_name": "Amaryl 1mg",
+      "brand_names": [
+        "Amaryl 1mg"
+      ],
+      "aliases": [
+        "Glimepiride 1mg"
+      ],
+      "salt_raw": "Glimepiride IP 1mg",
+      "salt_normalized": "glimepiride",
+      "strength_raw": "1mg",
+      "strength_normalized": "1mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 11.5,
+      "branded_mrp": 88,
+      "nlem_ceiling_price": 13,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0504",
+      "catalog_code": "AM-1022",
+      "generic_name": "Dapagliflozin Tablets 10mg",
+      "brand_name": "Forxiga 10",
+      "brand_names": [
+        "Forxiga 10"
+      ],
+      "aliases": [
+        "Dapagliflozin 10"
+      ],
+      "salt_raw": "Dapagliflozin 10mg",
+      "salt_normalized": "dapagliflozin",
+      "strength_raw": "10mg",
+      "strength_normalized": "10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 65,
+      "branded_mrp": 480,
+      "nlem_ceiling_price": 70,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0505",
+      "catalog_code": "AM-1023",
+      "generic_name": "Sitagliptin Tablets IP 100mg",
+      "brand_name": "Januvia 100",
+      "brand_names": [
+        "Januvia 100"
+      ],
+      "aliases": [
+        "Januvia 100mg",
+        "Sitagliptin 100"
+      ],
+      "salt_raw": "Sitagliptin Phosphate 100mg",
+      "salt_normalized": "sitagliptin phosphate",
+      "strength_raw": "100mg",
+      "strength_normalized": "100mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 48,
+      "branded_mrp": 385,
+      "nlem_ceiling_price": 52,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0403",
+      "catalog_code": "AM-1024",
+      "generic_name": "Atorvastatin Tablets IP 10mg",
+      "brand_name": "Atorva 10",
+      "brand_names": [
+        "Atorva 10"
+      ],
+      "aliases": [
+        "Lipitor 10mg",
+        "Atorvastatin 10"
+      ],
+      "salt_raw": "Atorvastatin Calcium IP 10mg",
+      "salt_normalized": "atorvastatin calcium",
+      "strength_raw": "10mg",
+      "strength_normalized": "10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 14.2,
+      "branded_mrp": 115,
+      "nlem_ceiling_price": 16,
+      "rx_required": true,
+      "group_name": "Cardiovascular & Lipid-Lowering",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0404",
+      "catalog_code": "AM-1025",
+      "generic_name": "Rosuvastatin Tablets IP 10mg",
+      "brand_name": "Rosuvas 10",
+      "brand_names": [
+        "Rosuvas 10"
+      ],
+      "aliases": [
+        "Rosuvas 10mg",
+        "Rosuvastatin 10"
+      ],
+      "salt_raw": "Rosuvastatin IP 10mg",
+      "salt_normalized": "rosuvastatin",
+      "strength_raw": "10mg",
+      "strength_normalized": "10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 26,
+      "branded_mrp": 178,
+      "nlem_ceiling_price": 28.5,
+      "rx_required": true,
+      "group_name": "Cardiovascular & Lipid-Lowering",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0601",
+      "catalog_code": "AM-1026",
+      "generic_name": "Amoxicillin 500mg + Potassium Clavulanate 125mg Tablets IP",
+      "brand_name": "Augmentin 625 Duo",
+      "brand_names": [
+        "Augmentin 625 Duo"
+      ],
+      "aliases": [
+        "Amoxyclav 625",
+        "Amoxicillin Clavulanate 625"
+      ],
+      "salt_raw": "Amoxicillin (500mg) + Clavulanic Acid (125mg)",
+      "salt_normalized": "amoxicillin + clavulanic acid",
+      "strength_raw": "500mg/125mg",
+      "strength_normalized": "500mg/125mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 60,
+      "branded_mrp": 205,
+      "nlem_ceiling_price": 65,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0602",
+      "catalog_code": "AM-1027",
+      "generic_name": "Azithromycin Tablets IP 500mg",
+      "brand_name": "Azithral 500",
+      "brand_names": [
+        "Azithral 500"
+      ],
+      "aliases": [
+        "Azithromycin 500"
+      ],
+      "salt_raw": "Azithromycin IP 500mg",
+      "salt_normalized": "azithromycin",
+      "strength_raw": "500mg",
+      "strength_normalized": "500mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "5 Tablets / Strip",
+      "mrp": 38,
+      "branded_mrp": 135,
+      "nlem_ceiling_price": 42,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0603",
+      "catalog_code": "AM-1028",
+      "generic_name": "Cefixime Dispersible Tablets IP 200mg",
+      "brand_name": "Taxim-O 200",
+      "brand_names": [
+        "Taxim-O 200"
+      ],
+      "aliases": [
+        "Cefixime 200"
+      ],
+      "salt_raw": "Cefixime IP 200mg",
+      "salt_normalized": "cefixime",
+      "strength_raw": "200mg",
+      "strength_normalized": "200mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 42,
+      "branded_mrp": 118,
+      "nlem_ceiling_price": 46,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0604",
+      "catalog_code": "AM-1029",
+      "generic_name": "Ciprofloxacin Tablets IP 500mg",
+      "brand_name": "Cifran 500",
+      "brand_names": [
+        "Cifran 500"
+      ],
+      "aliases": [
+        "Ciprofloxacin 500"
+      ],
+      "salt_raw": "Ciprofloxacin IP 500mg",
+      "salt_normalized": "ciprofloxacin",
+      "strength_raw": "500mg",
+      "strength_normalized": "500mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 14.5,
+      "branded_mrp": 45,
+      "nlem_ceiling_price": 16,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0605",
+      "catalog_code": "AM-1030",
+      "generic_name": "Metronidazole Tablets IP 400mg",
+      "brand_name": "Flagyl 400",
+      "brand_names": [
+        "Flagyl 400"
+      ],
+      "aliases": [
+        "Metronidazole 400"
+      ],
+      "salt_raw": "Metronidazole IP 400mg",
+      "salt_normalized": "metronidazole",
+      "strength_raw": "400mg",
+      "strength_normalized": "400mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 7.5,
+      "branded_mrp": 24,
+      "nlem_ceiling_price": 8.5,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0701",
+      "catalog_code": "AM-1031",
+      "generic_name": "Levocetirizine 5mg + Montelukast 10mg Tablets",
+      "brand_name": "Montair-LC",
+      "brand_names": [
+        "Montair-LC"
+      ],
+      "aliases": [
+        "Montelukast Levocetirizine"
+      ],
+      "salt_raw": "Montelukast (10mg) + Levocetirizine (5mg)",
+      "salt_normalized": "levocetirizine + montelukast",
+      "strength_raw": "5mg/10mg",
+      "strength_normalized": "5mg/10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 31,
+      "branded_mrp": 198,
+      "nlem_ceiling_price": 34,
+      "rx_required": true,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0702",
+      "catalog_code": "AM-1032",
+      "generic_name": "Cetirizine Tablets IP 10mg",
+      "brand_name": "Cetzine 10",
+      "brand_names": [
+        "Cetzine 10"
+      ],
+      "aliases": [
+        "Cetzine 10mg",
+        "Cetirizine 10"
+      ],
+      "salt_raw": "Cetirizine Hydrochloride IP 10mg",
+      "salt_normalized": "cetirizine",
+      "strength_raw": "10mg",
+      "strength_normalized": "10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 4.5,
+      "branded_mrp": 24,
+      "nlem_ceiling_price": 5.2,
+      "rx_required": false,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0703",
+      "catalog_code": "AM-1033",
+      "generic_name": "Fexofenadine Tablets IP 120mg",
+      "brand_name": "Allegra 120",
+      "brand_names": [
+        "Allegra 120"
+      ],
+      "aliases": [
+        "Fexofenadine 120"
+      ],
+      "salt_raw": "Fexofenadine Hydrochloride 120mg",
+      "salt_normalized": "fexofenadine",
+      "strength_raw": "120mg",
+      "strength_normalized": "120mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 34,
+      "branded_mrp": 218,
+      "nlem_ceiling_price": 38,
+      "rx_required": false,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0704",
+      "catalog_code": "AM-1034",
+      "generic_name": "Ambroxol + Levosalbutamol + Guaiphenesin Syrup",
+      "brand_name": "Ascoril-LS",
+      "brand_names": [
+        "Ascoril-LS"
+      ],
+      "aliases": [
+        "Ambroxol Levosalbutamol Syrup"
+      ],
+      "salt_raw": "Levosalbutamol + Ambroxol + Guaiphenesin",
+      "salt_normalized": "ambroxol + guaiphenesin + levosalbutamol",
+      "strength_raw": "100ml Syrup",
+      "strength_normalized": "",
+      "form_raw": "syrup",
+      "form_normalized": "syrup",
+      "release_type": "ir",
+      "pack_size": "100ml Syrup Bottle",
+      "mrp": 28,
+      "branded_mrp": 125,
+      "nlem_ceiling_price": 32,
+      "rx_required": true,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0901",
+      "catalog_code": "AM-1035",
+      "generic_name": "Thyroxine Sodium Tablets IP 50mcg",
+      "brand_name": "Thyronorm 50mcg",
+      "brand_names": [
+        "Thyronorm 50mcg"
+      ],
+      "aliases": [
+        "Thyroxine 50mcg",
+        "Levothyroxine 50mcg"
+      ],
+      "salt_raw": "Thyroxine Sodium IP 50mcg",
+      "salt_normalized": "thyroxine sodium",
+      "strength_raw": "50mcg",
+      "strength_normalized": "50mcg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "100 Tablets / Bottle",
+      "mrp": 24,
+      "branded_mrp": 165,
+      "nlem_ceiling_price": 26.5,
+      "rx_required": true,
+      "group_name": "Endocrine & Thyroid",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0801",
+      "catalog_code": "AM-1036",
+      "generic_name": "Calcium 500mg with Vitamin D3 250 IU Tablets IP",
+      "brand_name": "Shelcal 500",
+      "brand_names": [
+        "Shelcal 500"
+      ],
+      "aliases": [
+        "Calcium Vitamin D3 500"
+      ],
+      "salt_raw": "Calcium Carbonate (500mg) + Vitamin D3 (250 IU)",
+      "salt_normalized": "calcium carbonate + cholecalciferol",
+      "strength_raw": "500mg/250iu",
+      "strength_normalized": "500mg/250iu",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 20,
+      "branded_mrp": 131,
+      "nlem_ceiling_price": 22,
+      "rx_required": false,
+      "group_name": "Vitamins, Minerals & Hematinics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0802",
+      "catalog_code": "AM-1037",
+      "generic_name": "Vitamin B Complex with Vitamin C & Zinc Capsules",
+      "brand_name": "Becosules Z",
+      "brand_names": [
+        "Becosules Z"
+      ],
+      "aliases": [
+        "Vitamin B Complex Zinc"
+      ],
+      "salt_raw": "Vitamin B-Complex + Vitamin C + Zinc",
+      "salt_normalized": "ascorbic acid + vitamin b-complex + zinc",
+      "strength_raw": "Capsule",
+      "strength_normalized": "",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "ir",
+      "pack_size": "10 Capsules / Strip",
+      "mrp": 12,
+      "branded_mrp": 56,
+      "nlem_ceiling_price": 14,
+      "rx_required": false,
+      "group_name": "Vitamins, Minerals & Hematinics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0803",
+      "catalog_code": "AM-1038",
+      "generic_name": "Vitamin B1 + B6 + B12 Tablets",
+      "brand_name": "Neurobion Forte",
+      "brand_names": [
+        "Neurobion Forte"
+      ],
+      "aliases": [
+        "Vitamin B1 B6 B12"
+      ],
+      "salt_raw": "Vitamin B1 + B6 + B12 (Cyanocobalamin)",
+      "salt_normalized": "cyanocobalamin + pyridoxine + thiamine",
+      "strength_raw": "Multi-Vitamin Tablet",
+      "strength_normalized": "",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 9.2,
+      "branded_mrp": 42,
+      "nlem_ceiling_price": 11,
+      "rx_required": false,
+      "group_name": "Vitamins, Minerals & Hematinics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0804",
+      "catalog_code": "AM-1039",
+      "generic_name": "Ferrous Ascorbate 100mg + Folic Acid 1.5mg Tablets",
+      "brand_name": "Orofer-XT",
+      "brand_names": [
+        "Orofer-XT"
+      ],
+      "aliases": [
+        "Ferrous Ascorbate Folic Acid"
+      ],
+      "salt_raw": "Ferrous Ascorbate (100mg Iron) + Folic Acid (1.5mg)",
+      "salt_normalized": "ferrous ascorbate + folic acid",
+      "strength_raw": "100mg/1.5mg",
+      "strength_normalized": "100mg/1.5mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 24.5,
+      "branded_mrp": 185,
+      "nlem_ceiling_price": 27,
+      "rx_required": false,
+      "group_name": "Vitamins, Minerals & Hematinics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0805",
+      "catalog_code": "AM-1040",
+      "generic_name": "Cholecalciferol (Vitamin D3) Capsules IP 60,000 IU",
+      "brand_name": "Uprise-D3 60K",
+      "brand_names": [
+        "Uprise-D3 60K"
+      ],
+      "aliases": [
+        "Cholecalciferol 60000 IU",
+        "Vitamin D3 Weekly"
+      ],
+      "salt_raw": "Cholecalciferol (Vitamin D3) 60,000 IU",
+      "salt_normalized": "cholecalciferol",
+      "strength_raw": "60,000 IU",
+      "strength_normalized": "60000iu",
+      "form_raw": "weekly_capsule",
+      "form_normalized": "capsule",
+      "release_type": "ir",
+      "pack_size": "4 Capsules / 60,000 IU Weekly",
+      "mrp": 45,
+      "branded_mrp": 310,
+      "nlem_ceiling_price": 49,
+      "rx_required": true,
+      "group_name": "Vitamins, Minerals & Hematinics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0206",
+      "catalog_code": "AM-1041",
+      "generic_name": "Rabeprazole Sodium Gastro-resistant Tablets IP 20mg",
+      "brand_name": "Razo 20",
+      "brand_names": [
+        "Razo 20"
+      ],
+      "aliases": [
+        "Rabeprazole 20"
+      ],
+      "salt_raw": "Rabeprazole Sodium IP 20mg",
+      "salt_normalized": "rabeprazole sodium",
+      "strength_raw": "20mg",
+      "strength_normalized": "20mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "dr",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 18,
+      "branded_mrp": 140,
+      "nlem_ceiling_price": 20,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0506",
+      "catalog_code": "AM-1042",
+      "generic_name": "Vildagliptin Tablets IP 50mg",
+      "brand_name": "Galvus 50",
+      "brand_names": [
+        "Galvus 50"
+      ],
+      "aliases": [
+        "Vildagliptin 50",
+        "Galvus 50mg"
+      ],
+      "salt_raw": "Vildagliptin IP 50mg",
+      "salt_normalized": "vildagliptin",
+      "strength_raw": "50mg",
+      "strength_normalized": "50mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 42,
+      "branded_mrp": 280,
+      "nlem_ceiling_price": 46,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0108",
+      "catalog_code": "AM-1043",
+      "generic_name": "Paracetamol IP 650mg",
+      "brand_name": "Calpol 650",
+      "brand_names": [
+        "Calpol 650"
+      ],
+      "aliases": [
+        "Paracetamol 650",
+        "Acetaminophen 650"
+      ],
+      "salt_raw": "Paracetamol IP 650mg",
+      "salt_normalized": "paracetamol",
+      "strength_raw": "650mg",
+      "strength_normalized": "650mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 12.5,
+      "branded_mrp": 35,
+      "nlem_ceiling_price": 14,
+      "rx_required": false,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0109",
+      "catalog_code": "AM-1044",
+      "generic_name": "Ibuprofen IP 400mg",
+      "brand_name": "Brufen 400",
+      "brand_names": [
+        "Brufen 400"
+      ],
+      "aliases": [
+        "Ibuprofen 400"
+      ],
+      "salt_raw": "Ibuprofen IP 400mg",
+      "salt_normalized": "ibuprofen",
+      "strength_raw": "400mg",
+      "strength_normalized": "400mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 8.4,
+      "branded_mrp": 29,
+      "nlem_ceiling_price": 9.5,
+      "rx_required": false,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0110",
+      "catalog_code": "AM-1045",
+      "generic_name": "Nimesulide IP 100mg",
+      "brand_name": "Nise 100",
+      "brand_names": [
+        "Nise 100"
+      ],
+      "aliases": [
+        "Nimesulide 100"
+      ],
+      "salt_raw": "Nimesulide IP 100mg",
+      "salt_normalized": "nimesulide",
+      "strength_raw": "100mg",
+      "strength_normalized": "100mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 9,
+      "branded_mrp": 98,
+      "nlem_ceiling_price": 11,
+      "rx_required": true,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0111",
+      "catalog_code": "AM-1046",
+      "generic_name": "Paracetamol Oral Suspension IP 250mg/5ml",
+      "brand_name": "Sumo L",
+      "brand_names": [
+        "Sumo L"
+      ],
+      "aliases": [
+        "Paracetamol Pediatric"
+      ],
+      "salt_raw": "Paracetamol Oral Suspension IP 250mg/5ml",
+      "salt_normalized": "paracetamol",
+      "strength_raw": "250mg/5ml",
+      "strength_normalized": "250mg/5ml",
+      "form_raw": "syrup",
+      "form_normalized": "syrup",
+      "release_type": "ir",
+      "pack_size": "60ml Suspension Bottle",
+      "mrp": 16,
+      "branded_mrp": 48,
+      "nlem_ceiling_price": 18,
+      "rx_required": false,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0112",
+      "catalog_code": "AM-1047",
+      "generic_name": "Drotaverine (80mg) + Mefenamic Acid (250mg)",
+      "brand_name": "Drotin-M",
+      "brand_names": [
+        "Drotin-M"
+      ],
+      "aliases": [
+        "Drotaverine Mefenamic Acid"
+      ],
+      "salt_raw": "Drotaverine (80mg) + Mefenamic Acid (250mg)",
+      "salt_normalized": "drotaverine + mefenamic acid",
+      "strength_raw": "80mg/250mg",
+      "strength_normalized": "80mg/250mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 22,
+      "branded_mrp": 138,
+      "nlem_ceiling_price": 25,
+      "rx_required": true,
+      "group_name": "Analgesics, Antipyretics & NSAIDs",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0207",
+      "catalog_code": "AM-1048",
+      "generic_name": "Drotaverine Hydrochloride IP 80mg",
+      "brand_name": "Drotin DS",
+      "brand_names": [
+        "Drotin DS"
+      ],
+      "aliases": [
+        "Drotaverine 80"
+      ],
+      "salt_raw": "Drotaverine Hydrochloride IP 80mg",
+      "salt_normalized": "drotaverine",
+      "strength_raw": "80mg",
+      "strength_normalized": "80mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 17.5,
+      "branded_mrp": 118,
+      "nlem_ceiling_price": 19.5,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0208",
+      "catalog_code": "AM-1049",
+      "generic_name": "Dried Aluminium Hydroxide + Magnesium Hydroxide + Simethicone",
+      "brand_name": "Digene Gel",
+      "brand_names": [
+        "Digene Gel"
+      ],
+      "aliases": [
+        "Antacid Gel",
+        "Magaldrate Simethicone"
+      ],
+      "salt_raw": "Dried Aluminium Hydroxide + Magnesium Hydroxide + Simethicone",
+      "salt_normalized": "aluminum hydroxide + magnesium hydroxide + simethicone",
+      "strength_raw": "200ml Suspension",
+      "strength_normalized": "",
+      "form_raw": "syrup",
+      "form_normalized": "syrup",
+      "release_type": "ir",
+      "pack_size": "200ml Mint Bottle",
+      "mrp": 38,
+      "branded_mrp": 155,
+      "nlem_ceiling_price": 42,
+      "rx_required": false,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0209",
+      "catalog_code": "AM-1050",
+      "generic_name": "Oral Rehydration Salts IP (WHO Formula)",
+      "brand_name": "Electral ORS",
+      "brand_names": [
+        "Electral ORS"
+      ],
+      "aliases": [
+        "ORS Powder",
+        "WHO ORS"
+      ],
+      "salt_raw": "Oral Rehydration Salts IP (WHO Formula)",
+      "salt_normalized": "oral rehydration salts",
+      "strength_raw": "21.8g Sachet",
+      "strength_normalized": "",
+      "form_raw": "powder",
+      "form_normalized": "powder",
+      "release_type": "ir",
+      "pack_size": "21.8g Sachet (1 Litre)",
+      "mrp": 6.5,
+      "branded_mrp": 22,
+      "nlem_ceiling_price": 7.5,
+      "rx_required": false,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0210",
+      "catalog_code": "AM-1051",
+      "generic_name": "Saccharomyces boulardii 250mg",
+      "brand_name": "Econorm 250",
+      "brand_names": [
+        "Econorm 250"
+      ],
+      "aliases": [
+        "Saccharomyces Boulardii"
+      ],
+      "salt_raw": "Saccharomyces boulardii 250mg",
+      "salt_normalized": "saccharomyces boulardii",
+      "strength_raw": "250mg",
+      "strength_normalized": "250mg",
+      "form_raw": "sachet",
+      "form_normalized": "sachet",
+      "release_type": "ir",
+      "pack_size": "10 Sachets / Box",
+      "mrp": 55,
+      "branded_mrp": 280,
+      "nlem_ceiling_price": 62,
+      "rx_required": false,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0211",
+      "catalog_code": "AM-1052",
+      "generic_name": "Domperidone IP 10mg",
+      "brand_name": "Domstal 10",
+      "brand_names": [
+        "Domstal 10"
+      ],
+      "aliases": [
+        "Domperidone 10"
+      ],
+      "salt_raw": "Domperidone IP 10mg",
+      "salt_normalized": "domperidone",
+      "strength_raw": "10mg",
+      "strength_normalized": "10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 6,
+      "branded_mrp": 36,
+      "nlem_ceiling_price": 7.2,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0212",
+      "catalog_code": "AM-1053",
+      "generic_name": "Clidinium (2.5mg) + Chlordiazepoxide (5mg) + Dicyclomine (10mg)",
+      "brand_name": "Normaxin",
+      "brand_names": [
+        "Normaxin"
+      ],
+      "aliases": [
+        "Chlordiazepoxide Clidinium Dicyclomine"
+      ],
+      "salt_raw": "Clidinium (2.5mg) + Chlordiazepoxide (5mg) + Dicyclomine (10mg)",
+      "salt_normalized": "chlordiazepoxide + clidinium + dicyclomine",
+      "strength_raw": "5mg/2.5mg/10mg",
+      "strength_normalized": "5mg/2.5mg/10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 14,
+      "branded_mrp": 58,
+      "nlem_ceiling_price": 16.5,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0213",
+      "catalog_code": "AM-1054",
+      "generic_name": "Rabeprazole (20mg) + Levosulpiride (75mg SR)",
+      "brand_name": "Udapa 10",
+      "brand_names": [
+        "Udapa 10"
+      ],
+      "aliases": [
+        "Rabeprazole 20 Levosulpiride"
+      ],
+      "salt_raw": "Rabeprazole (20mg) + Levosulpiride (75mg SR)",
+      "salt_normalized": "levosulpiride + rabeprazole",
+      "strength_raw": "75mg/20mg",
+      "strength_normalized": "75mg/20mg",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "sr",
+      "pack_size": "10 Capsules / Strip",
+      "mrp": 39,
+      "branded_mrp": 245,
+      "nlem_ceiling_price": 44,
+      "rx_required": true,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0214",
+      "catalog_code": "AM-1055",
+      "generic_name": "Lactulose Solution IP 10g/15ml",
+      "brand_name": "Duphalac 150ml",
+      "brand_names": [
+        "Duphalac 150ml"
+      ],
+      "aliases": [
+        "Lactulose Solution"
+      ],
+      "salt_raw": "Lactulose Solution IP 10g/15ml",
+      "salt_normalized": "lactulose",
+      "strength_raw": "10g/15ml",
+      "strength_normalized": "10g/15ml",
+      "form_raw": "syrup",
+      "form_normalized": "syrup",
+      "release_type": "ir",
+      "pack_size": "150ml Oral Solution",
+      "mrp": 52,
+      "branded_mrp": 185,
+      "nlem_ceiling_price": 58,
+      "rx_required": false,
+      "group_name": "Gastrointestinal & Acid-Peptic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0305",
+      "catalog_code": "AM-1056",
+      "generic_name": "Losartan Potassium IP 50mg",
+      "brand_name": "Losar 50",
+      "brand_names": [
+        "Losar 50"
+      ],
+      "aliases": [
+        "Losartan 50"
+      ],
+      "salt_raw": "Losartan Potassium IP 50mg",
+      "salt_normalized": "losartan potassium",
+      "strength_raw": "50mg",
+      "strength_normalized": "50mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 16.5,
+      "branded_mrp": 120,
+      "nlem_ceiling_price": 18.5,
+      "rx_required": true,
+      "group_name": "Antihypertensives",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0306",
+      "catalog_code": "AM-1057",
+      "generic_name": "Amlodipine Besylate IP 5mg",
+      "brand_name": "Stamlo 5",
+      "brand_names": [
+        "Stamlo 5"
+      ],
+      "aliases": [
+        "Amlodipine 5mg"
+      ],
+      "salt_raw": "Amlodipine Besylate IP 5mg",
+      "salt_normalized": "amlodipine besylate",
+      "strength_raw": "5mg",
+      "strength_normalized": "5mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "30 Tablets / Strip",
+      "mrp": 18,
+      "branded_mrp": 165,
+      "nlem_ceiling_price": 20.5,
+      "rx_required": true,
+      "group_name": "Antihypertensives",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0307",
+      "catalog_code": "AM-1058",
+      "generic_name": "Metoprolol Succinate IP 50mg ER",
+      "brand_name": "Metolar XR 50",
+      "brand_names": [
+        "Metolar XR 50"
+      ],
+      "aliases": [
+        "Metoprolol Succinate 50"
+      ],
+      "salt_raw": "Metoprolol Succinate IP 50mg ER",
+      "salt_normalized": "metoprolol succinate",
+      "strength_raw": "50mg",
+      "strength_normalized": "50mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "er",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 24,
+      "branded_mrp": 145,
+      "nlem_ceiling_price": 27,
+      "rx_required": true,
+      "group_name": "Antihypertensives",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0308",
+      "catalog_code": "AM-1059",
+      "generic_name": "Ramipril IP 5mg",
+      "brand_name": "Cardace 5",
+      "brand_names": [
+        "Cardace 5"
+      ],
+      "aliases": [
+        "Ramipril 5"
+      ],
+      "salt_raw": "Ramipril IP 5mg",
+      "salt_normalized": "ramipril",
+      "strength_raw": "5mg",
+      "strength_normalized": "5mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 19,
+      "branded_mrp": 138,
+      "nlem_ceiling_price": 22,
+      "rx_required": true,
+      "group_name": "Antihypertensives",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0405",
+      "catalog_code": "AM-1060",
+      "generic_name": "Clopidogrel Bisulphate IP 75mg",
+      "brand_name": "Clopilet 75",
+      "brand_names": [
+        "Clopilet 75"
+      ],
+      "aliases": [
+        "Clopidogrel 75"
+      ],
+      "salt_raw": "Clopidogrel Bisulphate IP 75mg",
+      "salt_normalized": "clopidogrel bisulfate",
+      "strength_raw": "75mg",
+      "strength_normalized": "75mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 18,
+      "branded_mrp": 112,
+      "nlem_ceiling_price": 21,
+      "rx_required": true,
+      "group_name": "Cardiovascular & Lipid-Lowering",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0406",
+      "catalog_code": "AM-1061",
+      "generic_name": "Atorvastatin (10mg) + Aspirin (75mg)",
+      "brand_name": "Ecosprin-AV 75/10",
+      "brand_names": [
+        "Ecosprin-AV 75/10"
+      ],
+      "aliases": [
+        "Atorvastatin Aspirin 10/75"
+      ],
+      "salt_raw": "Atorvastatin (10mg) + Aspirin (75mg)",
+      "salt_normalized": "aspirin + atorvastatin",
+      "strength_raw": "75mg/10mg",
+      "strength_normalized": "75mg/10mg",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "ir",
+      "pack_size": "15 Capsules / Strip",
+      "mrp": 18.5,
+      "branded_mrp": 98,
+      "nlem_ceiling_price": 21,
+      "rx_required": true,
+      "group_name": "Cardiovascular & Lipid-Lowering",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0407",
+      "catalog_code": "AM-1062",
+      "generic_name": "Furosemide IP 40mg",
+      "brand_name": "Lasix 40",
+      "brand_names": [
+        "Lasix 40"
+      ],
+      "aliases": [
+        "Furosemide 40"
+      ],
+      "salt_raw": "Furosemide IP 40mg",
+      "salt_normalized": "furosemide",
+      "strength_raw": "40mg",
+      "strength_normalized": "40mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 6.5,
+      "branded_mrp": 19,
+      "nlem_ceiling_price": 7.5,
+      "rx_required": true,
+      "group_name": "Cardiovascular & Lipid-Lowering",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0408",
+      "catalog_code": "AM-1063",
+      "generic_name": "Isosorbide Dinitrate IP 5mg",
+      "brand_name": "Sorbitrate 5",
+      "brand_names": [
+        "Sorbitrate 5"
+      ],
+      "aliases": [
+        "Isosorbide Dinitrate 5"
+      ],
+      "salt_raw": "Isosorbide Dinitrate IP 5mg",
+      "salt_normalized": "isosorbide dinitrate",
+      "strength_raw": "5mg",
+      "strength_normalized": "5mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "50 Tablets / Strip",
+      "mrp": 12,
+      "branded_mrp": 48,
+      "nlem_ceiling_price": 14,
+      "rx_required": true,
+      "group_name": "Cardiovascular & Lipid-Lowering",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0409",
+      "catalog_code": "AM-1064",
+      "generic_name": "Torasemide IP 10mg",
+      "brand_name": "Dytor 10",
+      "brand_names": [
+        "Dytor 10"
+      ],
+      "aliases": [
+        "Torasemide 10"
+      ],
+      "salt_raw": "Torasemide IP 10mg",
+      "salt_normalized": "torasemide",
+      "strength_raw": "10mg",
+      "strength_normalized": "10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 16,
+      "branded_mrp": 95,
+      "nlem_ceiling_price": 18.5,
+      "rx_required": true,
+      "group_name": "Cardiovascular & Lipid-Lowering",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0507",
+      "catalog_code": "AM-1065",
+      "generic_name": "Metformin Hydrochloride IP 1000mg SR",
+      "brand_name": "Glycomet 1000 SR",
+      "brand_names": [
+        "Glycomet 1000 SR"
+      ],
+      "aliases": [
+        "Metformin 1000 SR"
+      ],
+      "salt_raw": "Metformin Hydrochloride IP 1000mg SR",
+      "salt_normalized": "metformin",
+      "strength_raw": "1000mg",
+      "strength_normalized": "1000mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "sr",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 14,
+      "branded_mrp": 58,
+      "nlem_ceiling_price": 16,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0508",
+      "catalog_code": "AM-1066",
+      "generic_name": "Metformin (500mg) + Glimepiride (1mg)",
+      "brand_name": "Glycomet-GP 1",
+      "brand_names": [
+        "Glycomet-GP 1"
+      ],
+      "aliases": [
+        "Glimepiride Metformin 1/500"
+      ],
+      "salt_raw": "Metformin (500mg) + Glimepiride (1mg)",
+      "salt_normalized": "glimepiride + metformin",
+      "strength_raw": "1mg/500mg",
+      "strength_normalized": "1mg/500mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 25,
+      "branded_mrp": 156,
+      "nlem_ceiling_price": 28.5,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0509",
+      "catalog_code": "AM-1067",
+      "generic_name": "Voglibose IP 0.2mg",
+      "brand_name": "Voglitor 0.2",
+      "brand_names": [
+        "Voglitor 0.2"
+      ],
+      "aliases": [
+        "Voglibose 0.2"
+      ],
+      "salt_raw": "Voglibose IP 0.2mg",
+      "salt_normalized": "voglibose",
+      "strength_raw": "0.2mg",
+      "strength_normalized": "0.2mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 14.5,
+      "branded_mrp": 98,
+      "nlem_ceiling_price": 16.5,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0510",
+      "catalog_code": "AM-1068",
+      "generic_name": "Empagliflozin 10mg",
+      "brand_name": "Jardiance 10",
+      "brand_names": [
+        "Jardiance 10"
+      ],
+      "aliases": [
+        "Empagliflozin 10"
+      ],
+      "salt_raw": "Empagliflozin 10mg",
+      "salt_normalized": "empagliflozin",
+      "strength_raw": "10mg",
+      "strength_normalized": "10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 72,
+      "branded_mrp": 540,
+      "nlem_ceiling_price": 80,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0511",
+      "catalog_code": "AM-1069",
+      "generic_name": "Teneligliptin IP 20mg",
+      "brand_name": "Teneligliptin 20",
+      "brand_names": [
+        "Teneligliptin 20"
+      ],
+      "aliases": [
+        "Tenepride 20",
+        "Dynaglipt 20"
+      ],
+      "salt_raw": "Teneligliptin IP 20mg",
+      "salt_normalized": "teneligliptin",
+      "strength_raw": "20mg",
+      "strength_normalized": "20mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 16,
+      "branded_mrp": 118,
+      "nlem_ceiling_price": 18.5,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0512",
+      "catalog_code": "AM-1070",
+      "generic_name": "Pioglitazone IP 15mg",
+      "brand_name": "Pioglit 15",
+      "brand_names": [
+        "Pioglit 15"
+      ],
+      "aliases": [
+        "Pioglitazone 15"
+      ],
+      "salt_raw": "Pioglitazone IP 15mg",
+      "salt_normalized": "pioglitazone",
+      "strength_raw": "15mg",
+      "strength_normalized": "15mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 9,
+      "branded_mrp": 48,
+      "nlem_ceiling_price": 10.5,
+      "rx_required": true,
+      "group_name": "Antidiabetics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0606",
+      "catalog_code": "AM-1071",
+      "generic_name": "Amoxicillin Trihydrate IP 500mg",
+      "brand_name": "Mox 500",
+      "brand_names": [
+        "Mox 500"
+      ],
+      "aliases": [
+        "Amoxicillin 500"
+      ],
+      "salt_raw": "Amoxicillin Trihydrate IP 500mg",
+      "salt_normalized": "amoxicillin",
+      "strength_raw": "500mg",
+      "strength_normalized": "500mg",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "ir",
+      "pack_size": "15 Capsules / Strip",
+      "mrp": 28,
+      "branded_mrp": 112,
+      "nlem_ceiling_price": 32,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0607",
+      "catalog_code": "AM-1072",
+      "generic_name": "Doxycycline Hydrochloride IP 100mg",
+      "brand_name": "Doxy-1 L-Dr",
+      "brand_names": [
+        "Doxy-1 L-Dr"
+      ],
+      "aliases": [
+        "Doxycycline 100"
+      ],
+      "salt_raw": "Doxycycline Hydrochloride IP 100mg",
+      "salt_normalized": "doxycycline",
+      "strength_raw": "100mg",
+      "strength_normalized": "100mg",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "ir",
+      "pack_size": "10 Capsules / Strip",
+      "mrp": 11,
+      "branded_mrp": 45,
+      "nlem_ceiling_price": 13,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0608",
+      "catalog_code": "AM-1073",
+      "generic_name": "Ofloxacin IP 200mg",
+      "brand_name": "Oflox 200",
+      "brand_names": [
+        "Oflox 200"
+      ],
+      "aliases": [
+        "Ofloxacin 200"
+      ],
+      "salt_raw": "Ofloxacin IP 200mg",
+      "salt_normalized": "ofloxacin",
+      "strength_raw": "200mg",
+      "strength_normalized": "200mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 14,
+      "branded_mrp": 68,
+      "nlem_ceiling_price": 16.5,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0609",
+      "catalog_code": "AM-1074",
+      "generic_name": "Ofloxacin (200mg) + Ornidazole (500mg)",
+      "brand_name": "Oflox-OZ",
+      "brand_names": [
+        "Oflox-OZ"
+      ],
+      "aliases": [
+        "Ofloxacin Ornidazole"
+      ],
+      "salt_raw": "Ofloxacin (200mg) + Ornidazole (500mg)",
+      "salt_normalized": "ofloxacin + ornidazole",
+      "strength_raw": "200mg/500mg",
+      "strength_normalized": "200mg/500mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 24,
+      "branded_mrp": 132,
+      "nlem_ceiling_price": 27.5,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0610",
+      "catalog_code": "AM-1075",
+      "generic_name": "Nitrofurantoin IP 100mg SR",
+      "brand_name": "Nitrofurantoin 100 SR",
+      "brand_names": [
+        "Nitrofurantoin 100 SR"
+      ],
+      "aliases": [
+        "Niftas 100",
+        "Martifur 100"
+      ],
+      "salt_raw": "Nitrofurantoin IP 100mg SR",
+      "salt_normalized": "nitrofurantoin",
+      "strength_raw": "100mg",
+      "strength_normalized": "100mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "sr",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 22,
+      "branded_mrp": 118,
+      "nlem_ceiling_price": 25,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0611",
+      "catalog_code": "AM-1076",
+      "generic_name": "Albendazole IP 400mg",
+      "brand_name": "Zentel 400",
+      "brand_names": [
+        "Zentel 400"
+      ],
+      "aliases": [
+        "Albendazole 400"
+      ],
+      "salt_raw": "Albendazole IP 400mg",
+      "salt_normalized": "albendazole",
+      "strength_raw": "400mg",
+      "strength_normalized": "400mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "1 Chewable Tablet",
+      "mrp": 3.5,
+      "branded_mrp": 14,
+      "nlem_ceiling_price": 4.5,
+      "rx_required": true,
+      "group_name": "Anti-infectives & Antibiotics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0705",
+      "catalog_code": "AM-1077",
+      "generic_name": "Salbutamol Sulphate IP 100mcg/puff",
+      "brand_name": "Asthalin 100 Inhaler",
+      "brand_names": [
+        "Asthalin 100 Inhaler"
+      ],
+      "aliases": [
+        "Salbutamol Inhaler"
+      ],
+      "salt_raw": "Salbutamol Sulphate IP 100mcg/puff",
+      "salt_normalized": "salbutamol sulfate",
+      "strength_raw": "100mcg/puff",
+      "strength_normalized": "100mcg/puff",
+      "form_raw": "inhaler",
+      "form_normalized": "inhaler",
+      "release_type": "ir",
+      "pack_size": "200 Metered Doses Inhaler",
+      "mrp": 56,
+      "branded_mrp": 158,
+      "nlem_ceiling_price": 64,
+      "rx_required": true,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0706",
+      "catalog_code": "AM-1078",
+      "generic_name": "Budesonide IP 200mcg/puff",
+      "brand_name": "Budecort 200 Inhaler",
+      "brand_names": [
+        "Budecort 200 Inhaler"
+      ],
+      "aliases": [
+        "Budesonide Inhaler 200"
+      ],
+      "salt_raw": "Budesonide IP 200mcg/puff",
+      "salt_normalized": "budesonide",
+      "strength_raw": "200mcg/puff",
+      "strength_normalized": "200mcg/puff",
+      "form_raw": "inhaler",
+      "form_normalized": "inhaler",
+      "release_type": "ir",
+      "pack_size": "200 Metered Doses Inhaler",
+      "mrp": 112,
+      "branded_mrp": 365,
+      "nlem_ceiling_price": 125,
+      "rx_required": true,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0707",
+      "catalog_code": "AM-1079",
+      "generic_name": "Levocetirizine Hydrochloride IP 5mg",
+      "brand_name": "Levocet 5",
+      "brand_names": [
+        "Levocet 5"
+      ],
+      "aliases": [
+        "Levocetirizine 5"
+      ],
+      "salt_raw": "Levocetirizine Hydrochloride IP 5mg",
+      "salt_normalized": "levocetirizine",
+      "strength_raw": "5mg",
+      "strength_normalized": "5mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 5.5,
+      "branded_mrp": 48,
+      "nlem_ceiling_price": 6.5,
+      "rx_required": false,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0708",
+      "catalog_code": "AM-1080",
+      "generic_name": "Paracetamol (500mg) + Phenylephrine (10mg) + Chlorpheniramine (2mg)",
+      "brand_name": "Sinarest New",
+      "brand_names": [
+        "Sinarest New"
+      ],
+      "aliases": [
+        "Chlorpheniramine Paracetamol Phenylephrine"
+      ],
+      "salt_raw": "Paracetamol (500mg) + Phenylephrine (10mg) + Chlorpheniramine (2mg)",
+      "salt_normalized": "chlorpheniramine + paracetamol + phenylephrine",
+      "strength_raw": "2mg/500mg/10mg",
+      "strength_normalized": "2mg/500mg/10mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "10 Tablets / Strip",
+      "mrp": 12,
+      "branded_mrp": 72,
+      "nlem_ceiling_price": 14.5,
+      "rx_required": false,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0709",
+      "catalog_code": "AM-1081",
+      "generic_name": "Ambroxol Hydrochloride IP 75mg SR",
+      "brand_name": "Mucolite SR",
+      "brand_names": [
+        "Mucolite SR"
+      ],
+      "aliases": [
+        "Ambroxol 75 SR"
+      ],
+      "salt_raw": "Ambroxol Hydrochloride IP 75mg SR",
+      "salt_normalized": "ambroxol",
+      "strength_raw": "75mg",
+      "strength_normalized": "75mg",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "sr",
+      "pack_size": "10 Capsules / Strip",
+      "mrp": 15,
+      "branded_mrp": 94,
+      "nlem_ceiling_price": 17.5,
+      "rx_required": false,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0710",
+      "catalog_code": "AM-1082",
+      "generic_name": "Xylometazoline Hydrochloride IP 0.1% w/v",
+      "brand_name": "Otrivin Adult Nasal Drops",
+      "brand_names": [
+        "Otrivin Adult Nasal Drops"
+      ],
+      "aliases": [
+        "Xylometazoline 0.1%"
+      ],
+      "salt_raw": "Xylometazoline Hydrochloride IP 0.1% w/v",
+      "salt_normalized": "xylometazoline",
+      "strength_raw": "0.1% w/v",
+      "strength_normalized": "0.1%w/v",
+      "form_raw": "drops",
+      "form_normalized": "drops",
+      "release_type": "ir",
+      "pack_size": "10ml Nasal Spray/Drops",
+      "mrp": 19,
+      "branded_mrp": 85,
+      "nlem_ceiling_price": 22,
+      "rx_required": false,
+      "group_name": "Respiratory & Anti-allergic",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0806",
+      "catalog_code": "AM-1083",
+      "generic_name": "Folic Acid IP 5mg",
+      "brand_name": "Folvite 5",
+      "brand_names": [
+        "Folvite 5"
+      ],
+      "aliases": [
+        "Folic Acid 5mg"
+      ],
+      "salt_raw": "Folic Acid IP 5mg",
+      "salt_normalized": "folic acid",
+      "strength_raw": "5mg",
+      "strength_normalized": "5mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "45 Tablets / Strip",
+      "mrp": 11,
+      "branded_mrp": 76,
+      "nlem_ceiling_price": 13,
+      "rx_required": false,
+      "group_name": "Vitamins, Minerals & Hematinics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0807",
+      "catalog_code": "AM-1084",
+      "generic_name": "Tocopheryl Acetate (Vitamin E) IP 400mg",
+      "brand_name": "Evion 400",
+      "brand_names": [
+        "Evion 400"
+      ],
+      "aliases": [
+        "Vitamin E 400"
+      ],
+      "salt_raw": "Tocopheryl Acetate (Vitamin E) IP 400mg",
+      "salt_normalized": "tocopheryl acetate",
+      "strength_raw": "400mg",
+      "strength_normalized": "400mg",
+      "form_raw": "capsule",
+      "form_normalized": "capsule",
+      "release_type": "ir",
+      "pack_size": "10 Capsules / Strip",
+      "mrp": 14,
+      "branded_mrp": 42,
+      "nlem_ceiling_price": 16,
+      "rx_required": false,
+      "group_name": "Vitamins, Minerals & Hematinics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0808",
+      "catalog_code": "AM-1085",
+      "generic_name": "Ascorbic Acid (Vitamin C) IP 500mg",
+      "brand_name": "Limcee 500",
+      "brand_names": [
+        "Limcee 500"
+      ],
+      "aliases": [
+        "Vitamin C 500"
+      ],
+      "salt_raw": "Ascorbic Acid (Vitamin C) IP 500mg",
+      "salt_normalized": "ascorbic acid",
+      "strength_raw": "500mg",
+      "strength_normalized": "500mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Chewable Tablets",
+      "mrp": 8.5,
+      "branded_mrp": 25,
+      "nlem_ceiling_price": 10,
+      "rx_required": false,
+      "group_name": "Vitamins, Minerals & Hematinics",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0809",
+      "catalog_code": "AM-1086",
+      "generic_name": "Multivitamins + Multiminerals + Zinc Sulphate",
+      "brand_name": "Zincovit",
+      "brand_names": [
+        "Zincovit"
+      ],
+      "aliases": [
+        "Multivitamin Zinc"
+      ],
+      "salt_raw": "Multivitamins + Multiminerals + Zinc Sulphate",
+      "salt_normalized": "multiminerals + multivitamins + zinc sulfate",
+      "strength_raw": "20mg Zinc + Vitamins",
+      "strength_normalized": "20mg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "15 Tablets / Strip",
+      "mrp": 22,
+      "branded_mrp": 110,
+      "nlem_ceiling_price": 25,
+      "rx_required": false,
+      "group_name": "Vitamins, Minerals & Hematinics",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-0902",
+      "catalog_code": "AM-1087",
+      "generic_name": "Thyroxine Sodium IP 25mcg",
+      "brand_name": "Eltroxin 25mcg",
+      "brand_names": [
+        "Eltroxin 25mcg"
+      ],
+      "aliases": [
+        "Levothyroxine 25mcg"
+      ],
+      "salt_raw": "Thyroxine Sodium IP 25mcg",
+      "salt_normalized": "thyroxine sodium",
+      "strength_raw": "25mcg",
+      "strength_normalized": "25mcg",
+      "form_raw": "tablet",
+      "form_normalized": "tablet",
+      "release_type": "ir",
+      "pack_size": "100 Tablets / Bottle",
+      "mrp": 18,
+      "branded_mrp": 120,
+      "nlem_ceiling_price": 21,
+      "rx_required": true,
+      "group_name": "Endocrine & Thyroid",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-1001",
+      "catalog_code": "AM-1088",
+      "generic_name": "Betamethasone Valerate (0.1%) + Neomycin (0.5%)",
+      "brand_name": "Betnovate-N Cream",
+      "brand_names": [
+        "Betnovate-N Cream"
+      ],
+      "aliases": [
+        "Betamethasone Neomycin Cream"
+      ],
+      "salt_raw": "Betamethasone Valerate (0.1%) + Neomycin (0.5%)",
+      "salt_normalized": "betamethasone valerate + neomycin",
+      "strength_raw": "0.1%/0.5%",
+      "strength_normalized": "0.1%/0.5%",
+      "form_raw": "cream",
+      "form_normalized": "cream",
+      "release_type": "ir",
+      "pack_size": "20g Topical Cream",
+      "mrp": 15,
+      "branded_mrp": 62,
+      "nlem_ceiling_price": 18,
+      "rx_required": true,
+      "group_name": "Dermatology & Topical Care",
+      "source_registry": "CDSCO",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-1002",
+      "catalog_code": "AM-1089",
+      "generic_name": "Clotrimazole (1% w/w) + Beclometasone (0.025% w/w)",
+      "brand_name": "Candid-B Cream",
+      "brand_names": [
+        "Candid-B Cream"
+      ],
+      "aliases": [
+        "Clotrimazole Beclometasone Cream"
+      ],
+      "salt_raw": "Clotrimazole (1% w/w) + Beclometasone (0.025% w/w)",
+      "salt_normalized": "beclometasone + clotrimazole",
+      "strength_raw": "0.025%w/w + 1%w/w",
+      "strength_normalized": "0.025%w/w + 1%w/w",
+      "form_raw": "cream",
+      "form_normalized": "cream",
+      "release_type": "ir",
+      "pack_size": "15g Antifungal Cream",
+      "mrp": 22,
+      "branded_mrp": 138,
+      "nlem_ceiling_price": 25,
+      "rx_required": true,
+      "group_name": "Dermatology & Topical Care",
+      "source_registry": "PMBJP",
+      "source": "govt_dataset_fallback"
+    },
+    {
+      "drug_code": "PMBJP-1003",
+      "catalog_code": "AM-1090",
+      "generic_name": "Ciprofloxacin Hydrochloride IP 0.3% w/v",
+      "brand_name": "Ciplox Eye/Ear Drops",
+      "brand_names": [
+        "Ciplox Eye/Ear Drops"
+      ],
+      "aliases": [
+        "Ciprofloxacin Drops 0.3%"
+      ],
+      "salt_raw": "Ciprofloxacin Hydrochloride IP 0.3% w/v",
+      "salt_normalized": "ciprofloxacin",
+      "strength_raw": "0.3% w/v",
+      "strength_normalized": "0.3%w/v",
+      "form_raw": "drops",
+      "form_normalized": "drops",
+      "release_type": "ir",
+      "pack_size": "10ml Sterile Drops",
+      "mrp": 7.5,
+      "branded_mrp": 19,
+      "nlem_ceiling_price": 9,
+      "rx_required": true,
+      "group_name": "Dermatology & Topical Care",
+      "source_registry": "NLEM-2022",
+      "source": "govt_dataset_fallback"
+    }
+  ]
+}

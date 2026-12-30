@@ -1,0 +1,64 @@
+{
+  "name": "ArogyaMitra — Prescription Scanner & Care",
+  "short_name": "ArogyaMitra",
+  "description": "Mobile-first Prescription Scanner PWA with pharmacist verification, admin approval, Jan Aushadhi same-salt alternatives, and DPDP Act 2023 privacy controls.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/#scanner",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F1",
+  "theme_color": "#074B58",
+  "categories": ["health", "medical", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/pwa-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan Prescription",
+      "short_name": "Scan Rx",
+      "description": "Upload or capture a prescription for pharmacist-verified decoding",
+      "url": "/#scanner",
+      "icons": [{ "src": "/assets/pwa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Orders & Status",
+      "short_name": "Orders",
+      "description": "Track prescription verification status and medicine orders",
+      "url": "/#orders",
+      "icons": [{ "src": "/assets/pwa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Pharmacist Desk",
+      "short_name": "Store Desk",
+      "description": "Verify assigned prescriptions and confirm stock",
+      "url": "/#store-confirm",
+      "icons": [{ "src": "/assets/pwa-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

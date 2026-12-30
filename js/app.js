@@ -1142,41 +1142,33 @@
 
     stopSpeech();
     state.selectedSampleId = sampleId;
-    state.uploadedFile = null;
     const fileInput = $('rx-file-input');
     if (fileInput) fileInput.value = '';
 
     hideScanUnconfigured();
     renderScannerSamples();
     setPreviewImage(SAMPLE_PREVIEW_MAP[sampleId] || sample.image, state.lang === 'en' ? sample.label_en : sample.label_hi);
-    updateScannerStatusUI('previewStatusScanning', 'badge-primary');
 
-    // Load actual sample image bytes so submission & hashing match server 1:1
-    let dataUrl = '';
+    // Load actual sample image bytes for blur check & consent-gated submission
     try {
       const imgResp = await fetch(sample.image);
       if (imgResp.ok) {
         const blob = await imgResp.blob();
-        dataUrl = await blobToDataUrl(blob);
+        const dataUrl = await blobToDataUrl(blob);
         state.uploadedFile = {
           dataUrl,
           mimeType: sample.mimeType || blob.type || 'image/jpeg',
           name: sampleId + '.jpg',
           size: blob.size
         };
+        updateScannerStatusUI('previewStatusSample', 'badge-primary');
+        if (window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.runClientBlurCheck === 'function') {
+          window.ArogyaMitraPlatform.runClientBlurCheck(dataUrl);
+        }
       }
     } catch (_) {
-      /* continue with sampleId */
+      /* ignore */
     }
-
-    await runApiScan({
-      imageBase64: dataUrl || undefined,
-      mimeType: sample.mimeType || 'image/jpeg',
-      sampleId,
-      conditionHint: sample.conditionHint || '',
-      rawTextHint: sample.rawTextHint || '',
-      fallbackSample: sample
-    });
   }
 
   function computeTotalsFromItems(items) {
@@ -1355,6 +1347,9 @@
       state.uploadedFile = { dataUrl, mimeType: file.type, name: file.name, size: file.size };
       setPreviewImage(dataUrl, file.name);
       updateScannerStatusUI('previewStatusCustom', 'badge-primary');
+      if (window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.runClientBlurCheck === 'function') {
+        window.ArogyaMitraPlatform.runClientBlurCheck(dataUrl);
+      }
     };
     reader.onerror = () => {
       showToast(t('toastInvalidFileType'), 'error');
@@ -1363,148 +1358,17 @@
   }
 
   async function runApiScan(opts) {
-    if (state.scanLoading) return;
-    stopSpeech();
-    hideScanUnconfigured();
-    state.scanLoading = true;
-    const scanBtn = $('btn-start-scan');
-    if (scanBtn) scanBtn.disabled = true;
-    updateScannerStatusUI('previewStatusScanning', 'badge-primary');
-
-    try {
-      const resp = await fetch('/api/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          imageBase64: opts.imageBase64,
-          mimeType: opts.mimeType,
-          sampleId: opts.sampleId,
-          conditionHint: opts.conditionHint,
-          rawTextHint: opts.rawTextHint,
-          lang: state.lang
-        })
-      });
-
-      const data = await resp.json().catch(() => null);
-      if (!resp.ok || !data) {
-        if (opts.fallbackSample) {
-          buildFallbackSampleScan(opts.fallbackSample);
-          return;
-        }
-        showScanUnconfigured((data && data.error) || null);
-        return;
-      }
-
-      const rx = data.prescription || {};
-      const rawMeds = Array.isArray(data.medicines) ? data.medicines : (Array.isArray(rx.medicines) ? rx.medicines : []);
-
-      if (data.isPrescription === false && rawMeds.length === 0) {
-        showScanUnconfigured(null);
-        return;
-      }
-
-      let missingPrices = false;
-      const items = rawMeds.map((m) => {
-        const match = m.catalogMatch || null;
-        if (!match) missingPrices = true;
-        return {
-          catalogId: match ? match.id : null,
-          sourceRegistry: match ? match.source_registry : '',
-          brand: m.brandName || (match ? match.brand_name : ''),
-          salt: m.genericSalt || (match ? match.chemical_salt : ''),
-          generic: match
-            ? (state.lang === 'en' ? match.generic_salt_name : (match.generic_salt_name_hi || match.generic_salt_name))
-            : '',
-          pack: match ? (state.lang === 'en' ? match.pack_size_en : match.pack_size_hi) : (m.form || ''),
-          mrp: match ? match.branded_mrp : NaN,
-          janRate: match ? match.jan_aushadhi_rate : NaN,
-          savingsPct: match ? match.savings_pct : NaN,
-          confidence: m.confidence || 'low',
-          confidencePct: m.confidencePct,
-          feedbackBoosted: Boolean(m.feedbackBoosted),
-          dosage: m.dosageFrequency || '',
-          note: m.uncertaintyNote || ''
-        };
-      });
-
-      const scanResult = {
-        source: data.ocrSource === 'gemini-vision' ? 'live' : 'dataset',
-        ocrSource: data.ocrSource || 'govt-dataset-matcher',
-        sampleId: opts.sampleId || null,
-        imageBase64: opts.imageBase64 || '',
-        mimeType: opts.mimeType || 'image/jpeg',
-        imageHash: data.imageHash || '',
-        detectedCondition: data.detectedCondition || rx.detectedCondition || '',
-        overallConfidencePct: data.overallConfidencePct ?? rx.overallConfidencePct ?? 0,
-        feedbackBoosted: Boolean(data.feedbackBoosted),
-        doctor: [rx.doctorName, rx.prescriptionDate].filter(Boolean).join(' • '),
-        warning: rx.safetyReminder || t('scanLiveWarning'),
-        items,
-        rawMedicines: rawMeds,
-        conditionPredictions: data.conditionPredictions || rx.conditionPredictions || [],
-        totals: computeTotalsFromItems(items),
-        hasMissingPrices: missingPrices || items.length === 0,
-        submittedScanId: null
-      };
-
-      state.currentScanResult = scanResult;
-      const submitStatus = $('scan-submit-status-text');
-      if (submitStatus) submitStatus.textContent = '';
-
-      renderScanResultsTable(scanResult);
-      updateScannerStatusUI('previewStatusLiveDone', 'badge-success');
-      const sec = $('scan-results-section');
-      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (_) {
-      if (opts.fallbackSample) {
-        buildFallbackSampleScan(opts.fallbackSample);
-      } else {
-        showScanUnconfigured(null);
-      }
-    } finally {
-      state.scanLoading = false;
-      if (scanBtn) scanBtn.disabled = false;
+    // Safety gate: never call raw AI OCR directly in client without authenticated
+    // consent-gated prescription submission flow handled by platform.js.
+    if (window.ArogyaMitraPlatform && typeof window.ArogyaMitraPlatform.handleScannerSubmit === 'function') {
+      await window.ArogyaMitraPlatform.handleScannerSubmit(opts);
+      return;
     }
+    showScanUnconfigured(t('rxSafetyGateBody'));
   }
 
-  function buildFallbackSampleScan(sample) {
-    const items = (sample.medicines || []).map((m) => ({
-      catalogId: m.medicineId,
-      sourceRegistry: m.source_registry || 'PMBJP',
-      brand: m.brand,
-      salt: m.salt,
-      generic: state.lang === 'en' ? m.pmbjp : (m.pmbjp_hi || m.pmbjp),
-      pack: state.lang === 'en' ? m.pack_size_en : m.pack_size_hi,
-      mrp: m.mrp,
-      janRate: m.generic,
-      savingsPct: m.savings_pct,
-      confidence: m.confidence || 'medium',
-      confidencePct: m.confidencePct || 85,
-      dosage: state.lang === 'en' ? (m.dosage_en || m.dosage) : (m.dosage_hi || m.dosage),
-      note: state.lang === 'en' ? m.note_en : m.note_hi
-    }));
-    const avgPct = items.length
-      ? Math.round(items.reduce((s, it) => s + Number(it.confidencePct || 80), 0) / items.length)
-      : 85;
-    state.currentScanResult = {
-      source: 'dataset',
-      ocrSource: 'govt-dataset-matcher',
-      sampleId: sample.id,
-      imageBase64: state.uploadedFile ? state.uploadedFile.dataUrl : '',
-      mimeType: sample.mimeType || 'image/jpeg',
-      detectedCondition: sample.conditionHint || '',
-      overallConfidencePct: avgPct,
-      doctor: state.lang === 'en' ? sample.doctor_en : sample.doctor_hi,
-      warning: t('scanDemoWarning'),
-      items,
-      rawMedicines: [],
-      conditionPredictions: [],
-      totals: sample.totals || computeTotalsFromItems(items),
-      hasMissingPrices: false,
-      submittedScanId: null
-    };
-    renderScanResultsTable(state.currentScanResult);
-    updateScannerStatusUI('previewStatusLiveDone', 'badge-success');
+  function buildFallbackSampleScan() {
+    showScanUnconfigured(t('rxSafetyGateBody'));
   }
 
   async function handleStartScan() {
@@ -1734,7 +1598,9 @@
             catalogId: med.id,
             name: med.brand_name,
             salt: med.chemical_salt,
-            unitPrice: med.jan_aushadhi_rate
+            unitPrice: med.jan_aushadhi_rate,
+            rxRequired: Boolean(med.rx_required),
+            scheduleClass: med.rx_required ? 'H' : 'OTC'
           });
         }
       });
@@ -2341,9 +2207,59 @@
     });
   }
 
+  let deferredInstallPrompt = null;
+
+  function initPwa() {
+    if (typeof window === 'undefined') return;
+    const proto = window.location && window.location.protocol;
+    if ((proto === 'http:' || proto === 'https:') && 'serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+          /* graceful no-op if SW registration fails */
+        });
+      });
+    }
+
+    const banner = $('pwa-install-banner');
+    const installBtn = $('btn-pwa-install');
+    const dismissBtn = $('btn-pwa-dismiss');
+
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      deferredInstallPrompt = ev;
+      if (banner) banner.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (banner) banner.classList.add('hidden');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch (_) {
+          /* ignore */
+        }
+        deferredInstallPrompt = null;
+        if (banner) banner.classList.add('hidden');
+      });
+    }
+
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        if (banner) banner.classList.add('hidden');
+      });
+    }
+  }
+
   function init() {
     // Clear legacy/stale user, token, language & theme keys from older versions
     cleanupLegacyStorage();
+    initPwa();
 
     const savedTheme = safeStorageGet(STORAGE_KEYS.theme);
     const savedLang = safeStorageGet(STORAGE_KEYS.lang);

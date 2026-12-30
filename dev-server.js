@@ -12,6 +12,7 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -305,6 +306,12 @@ function createAppServer() {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     res.setHeader('Content-Type', contentType);
+    if (pathname === '/sw.js') {
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+      res.setHeader('Service-Worker-Allowed', '/');
+    } else if (pathname === '/manifest.webmanifest') {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
     res.statusCode = 200;
 
     if (req.method === 'HEAD') {

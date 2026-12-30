@@ -3,6 +3,8 @@
 const auth = require('../lib/auth');
 const db = require('../lib/db');
 const govtDataset = require('../lib/govt-dataset');
+const medicineMatcher = require('../lib/medicine-matcher');
+const { recordAudit } = require('../lib/audit');
 const {
   applyCors,
   readJsonBody,
@@ -12,6 +14,60 @@ const {
 
 const MAX_BODY_BYTES = 64 * 1024;
 const PINCODE_REGEX = /^\d{6}$/;
+
+function isRxRequiredSchedule(scheduleClass, catalogMed, item) {
+  const sc = String(scheduleClass || '').trim().toUpperCase();
+  if (sc === 'H' || sc === 'H1' || sc === 'X') return true;
+  if (sc === 'OTC') {
+    return Boolean(item && (item.rxRequired === true || item.rx_required === true));
+  }
+  if (catalogMed && catalogMed.rx_required === true) return true;
+  if (item && (item.rxRequired === true || item.rx_required === true)) return true;
+  // Non-empty unrecognized schedule class defaults safely to Rx-required
+  if (sc && sc !== 'OTC') return true;
+  return false;
+}
+
+function findMatchingInventoryItem(storeInventory, item, catalogMed) {
+  if (!Array.isArray(storeInventory) || storeInventory.length === 0) return null;
+  const code = sanitizeText(item.drugCode || item.drug_code || '', 80).toLowerCase();
+  if (code) {
+    const byCode = storeInventory.find((r) => String(r.drug_code || '').toLowerCase() === code);
+    if (byCode) return byCode;
+  }
+  const rawName = String(item.name || item.brandName || '').trim().toLowerCase();
+  if (rawName) {
+    const byBrand = storeInventory.find(
+      (r) =>
+        String(r.brand_name || '').toLowerCase() === rawName ||
+        String(r.medicine_name || '').toLowerCase() === rawName
+    );
+    if (byBrand) return byBrand;
+  }
+  if (catalogMed && catalogMed.pmbjp_code) {
+    const byPmbjp = storeInventory.find(
+      (r) => String(r.drug_code || '').toLowerCase() === String(catalogMed.pmbjp_code).toLowerCase()
+    );
+    if (byPmbjp) return byPmbjp;
+  }
+  if (catalogMed) {
+    const parsed = medicineMatcher.parseCompositionLine(
+      `${catalogMed.chemical_salt || ''} ${catalogMed.strength || ''} ${catalogMed.form || ''}`.trim()
+    );
+    if (parsed.salt_normalized && parsed.strength_normalized && parsed.form_normalized) {
+      return (
+        storeInventory.find(
+          (r) =>
+            r.salt_normalized === parsed.salt_normalized &&
+            r.strength_normalized === parsed.strength_normalized &&
+            r.form_normalized === parsed.form_normalized &&
+            (r.release_type || 'ir') === (parsed.release_type || 'ir')
+        ) || null
+      );
+    }
+  }
+  return null;
+}
 
 module.exports = async function handler(req, res) {
   if (!applyCors(req, res)) {
@@ -77,12 +133,13 @@ module.exports = async function handler(req, res) {
       }
 
       const scanId = sanitizeText(body.scanId || body.scan_id || '', 120) || null;
+      let referencedScan = null;
       if (scanId) {
-        const scan = await db.getPrescriptionScanById(scanId);
-        if (!scan) {
+        referencedScan = await db.getPrescriptionScanById(scanId);
+        if (!referencedScan) {
           return sendJson(res, 404, { error: 'Referenced prescription scan was not found.' });
         }
-        if (scan.user_email !== session.user.email) {
+        if (referencedScan.user_email !== session.user.email) {
           return sendJson(res, 403, {
             error: 'Forbidden: you do not have access to the referenced prescription scan.'
           });
@@ -91,6 +148,7 @@ module.exports = async function handler(req, res) {
 
       let partner = null;
       let normalizedItems = [];
+      let orderRequiresRx = false;
 
       if (orderType === 'medicine') {
         partner = await db.getMedicalStoreById(partnerId);
@@ -100,6 +158,8 @@ module.exports = async function handler(req, res) {
         if (partner.active === false) {
           return sendJson(res, 400, { error: 'Selected partner medical store is currently inactive.' });
         }
+
+        const storeInventory = await db.listStoreInventory(partner.id);
 
         for (const item of rawItems) {
           if (!item || typeof item !== 'object') {
@@ -134,6 +194,49 @@ module.exports = async function handler(req, res) {
             ).matched;
           }
 
+          const invItem = findMatchingInventoryItem(storeInventory, item, catalogMed);
+          const scheduleClass = String(
+            item.schedule_class ||
+              item.scheduleClass ||
+              (invItem && invItem.schedule_class) ||
+              (catalogMed && catalogMed.schedule_class) ||
+              (catalogMed && catalogMed.rx_required === true ? 'H' : catalogMed ? 'OTC' : '')
+          )
+            .trim()
+            .toUpperCase();
+
+          // Check mandatory Rx requirement
+          if (isRxRequiredSchedule(scheduleClass, catalogMed, item)) {
+            orderRequiresRx = true;
+          }
+
+          // Reject out-of-stock items at the selected medical store
+          if (invItem) {
+            if (!invItem.in_stock || Number(invItem.stock_qty) <= 0 || Number(invItem.stock_qty) < qty) {
+              return sendJson(res, 400, {
+                error: `Item "${sanitizeText(item.name || invItem.medicine_name || invItem.drug_code, 120)}" is currently out of stock at ${partner.name}.`,
+                code: 'OUT_OF_STOCK',
+                drugCode: invItem.drug_code
+              });
+            }
+          }
+
+          // Enforce pharmacist approval + doctor-consult acknowledgement for substitutes
+          const isSubstitute = Boolean(item.isSubstitute || item.is_substitute);
+          if (isSubstitute) {
+            const pharmacistApproved = Boolean(item.pharmacistApproved || item.pharmacist_approved);
+            const doctorConsultAck = Boolean(
+              item.doctorConsultAcknowledged || item.doctor_consult_acknowledged
+            );
+            if (!pharmacistApproved || !doctorConsultAck) {
+              return sendJson(res, 400, {
+                error:
+                  'Ordering a substitute medicine requires both pharmacist approval and explicit doctor-consultation acknowledgement.',
+                code: 'SUBSTITUTE_ACK_REQUIRED'
+              });
+            }
+          }
+
           let unitPrice;
           let itemName;
           let saltName;
@@ -143,7 +246,14 @@ module.exports = async function handler(req, res) {
             catalogId = catalogMed.id;
             itemName = sanitizeText(item.name || catalogMed.brand_name, 140);
             saltName = sanitizeText(item.salt || catalogMed.chemical_salt, 180);
-            unitPrice = Number(catalogMed.jan_aushadhi_rate);
+            unitPrice =
+              invItem && Number(invItem.store_price) > 0 && item.drug_code
+                ? Number(invItem.store_price)
+                : Number(catalogMed.jan_aushadhi_rate);
+          } else if (invItem && Number(invItem.store_price) > 0) {
+            itemName = sanitizeText(item.name || invItem.medicine_name, 140);
+            saltName = sanitizeText(item.salt || invItem.salt_normalized, 180);
+            unitPrice = Number(invItem.store_price);
           } else {
             itemName = sanitizeText(item.name || item.brandName || '', 140);
             saltName = sanitizeText(item.salt || item.chemicalSalt || '', 180);
@@ -159,12 +269,34 @@ module.exports = async function handler(req, res) {
           const lineTotal = Number((unitPrice * qty).toFixed(2));
           normalizedItems.push({
             catalogId,
+            drugCode: invItem ? invItem.drug_code : sanitizeText(item.drugCode || item.drug_code || '', 60) || null,
             name: itemName,
             salt: saltName,
+            schedule_class: scheduleClass || 'OTC',
+            isSubstitute,
             qty,
             unitPrice,
             lineTotal
           });
+        }
+
+        // MANDATORY PRESCRIPTION ENFORCEMENT:
+        // Any Schedule H / H1 / X / rxRequired medicine order MUST link an Admin-approved prescription scan!
+        if (orderRequiresRx) {
+          if (!scanId || !referencedScan) {
+            return sendJson(res, 400, {
+              error:
+                'A valid Admin-approved prescription (scanId) is required to order Schedule H, H1, or X prescription medicines.',
+              code: 'RX_REQUIRED'
+            });
+          }
+          if (referencedScan.status !== 'approved') {
+            return sendJson(res, 403, {
+              error: `Prescription must be verified by a pharmacist and receive final Admin approval before ordering Rx medicines (current status: ${referencedScan.status}).`,
+              code: 'RX_NOT_APPROVED',
+              status: referencedScan.status
+            });
+          }
         }
       } else {
         partner = await db.getPathologyLabById(partnerId);
@@ -257,6 +389,23 @@ module.exports = async function handler(req, res) {
           orderType,
           partnerId: partner.id,
           partnerName: partner.name,
+          totalAmount,
+          rxVerified: orderRequiresRx
+        }
+      });
+
+      await recordAudit(req, {
+        actorEmail: session.user.email,
+        actorRole: 'patient',
+        actorId: session.user.id,
+        action: 'order_placed',
+        entityType: 'order',
+        entityId: order.id,
+        metadata: {
+          orderType,
+          partnerId: partner.id,
+          scanId,
+          rxVerified: orderRequiresRx,
           totalAmount
         }
       });

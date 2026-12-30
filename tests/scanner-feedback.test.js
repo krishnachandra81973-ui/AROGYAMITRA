@@ -14,6 +14,23 @@ const {
   db
 } = require('./helpers');
 const govtDataset = require('../lib/govt-dataset');
+const scanner = require('../lib/scanner');
+
+const REQUIRED_CONSENTS = [
+  'prescription_processing',
+  'third_party_ai_processing',
+  'location_routing'
+];
+
+async function grantConsents(baseUrl, cookies) {
+  const res = await apiRequest(baseUrl, '/api/privacy?action=consent', {
+    method: 'POST',
+    cookies,
+    body: { purposes: REQUIRED_CONSENTS }
+  });
+  assert.equal(res.status, 201);
+  assert.equal(res.data.allRequiredGranted, true);
+}
 
 describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback Loop (R4)', () => {
   let srv;
@@ -30,29 +47,66 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
     resetState();
   });
 
-  it('scans real samples/*.jpg against govt_medicines_dataset.json with salts, conditionPredictions, and numeric confidencePct', async () => {
+  it('scans real samples/*.jpg internally with salts/confidencePct and blocks raw AI leak on POST /api/scan', async () => {
     const allMeds = govtDataset.getAllMedicines();
     const datasetSalts = new Set(allMeds.map((m) => String(m.chemical_salt || '').toLowerCase()));
 
+    const patient = await authenticatePatientViaOtp(srv.baseUrl, {
+      name: 'Scanner Safety',
+      phone: '9845001100',
+      email: 'scanner.safety@gmail.com'
+    });
+
+    // Anon blocked 401; authenticated without consent blocked 403
+    const sample1 = readSampleBase64('sample1.jpg');
+    const anonRes = await apiRequest(srv.baseUrl, '/api/scan', {
+      method: 'POST',
+      body: { imageBase64: sample1, mimeType: 'image/jpeg', lang: 'en' }
+    });
+    assert.equal(anonRes.status, 401);
+
+    const noConsentRes = await apiRequest(srv.baseUrl, '/api/scan', {
+      method: 'POST',
+      cookies: patient.cookies,
+      body: { imageBase64: sample1, mimeType: 'image/jpeg', lang: 'en' }
+    });
+    assert.equal(noConsentRes.status, 403);
+
+    await grantConsents(srv.baseUrl, patient.cookies);
+
     for (const sampleName of ['sample1.jpg', 'sample2.jpg']) {
       const imageBase64 = readSampleBase64(sampleName);
-      const res = await apiRequest(srv.baseUrl, '/api/scan', {
+
+      // Patient-facing /api/scan returns non-clinical preview ONLY (zero raw AI medicines)
+      const apiRes = await apiRequest(srv.baseUrl, '/api/scan', {
         method: 'POST',
+        cookies: patient.cookies,
         body: {
           imageBase64,
           mimeType: 'image/jpeg',
+          blurScore: 220,
           lang: 'en'
         }
       });
+      assert.equal(apiRes.status, 200, `Expected 200 for ${sampleName}`);
+      assert.equal(apiRes.data.status, 'pending_admin_review');
+      assert.equal(apiRes.data.medicines, undefined, 'Raw AI medicines must NOT leak via /api/scan');
+      assert.equal(apiRes.data.conditionPredictions, undefined);
 
-      assert.equal(res.status, 200, `Expected 200 for ${sampleName}`);
-      assert.equal(res.data.isPrescription, true, `${sampleName} should be recognized as prescription`);
-      assert.ok(Array.isArray(res.data.medicines) && res.data.medicines.length >= 1, `${sampleName} should extract medicines`);
-      assert.equal(typeof res.data.overallConfidencePct, 'number');
-      assert.ok(res.data.overallConfidencePct > 0 && res.data.overallConfidencePct <= 100);
-      assert.ok(Array.isArray(res.data.conditionPredictions) && res.data.conditionPredictions.length >= 1);
+      // Server-side scanner adapter produces full structured salts, readability, and numeric confidence
+      const internalScan = await scanner.scanPrescription({
+        imageBase64,
+        mimeType: 'image/jpeg',
+        blurScore: 220,
+        lang: 'en'
+      });
+      assert.equal(internalScan.isPrescription, true, `${sampleName} should be recognized as prescription`);
+      assert.ok(Array.isArray(internalScan.medicines) && internalScan.medicines.length >= 1, `${sampleName} should extract medicines`);
+      assert.equal(typeof internalScan.overallConfidencePct, 'number');
+      assert.ok(internalScan.overallConfidencePct > 0 && internalScan.overallConfidencePct <= 100);
+      assert.ok(Array.isArray(internalScan.conditionPredictions) && internalScan.conditionPredictions.length >= 1);
 
-      for (const med of res.data.medicines) {
+      for (const med of internalScan.medicines) {
         assert.equal(typeof med.confidencePct, 'number', 'Each medicine must have numeric confidencePct');
         assert.ok(med.confidencePct >= 0 && med.confidencePct <= 100);
         const salt = String(
@@ -75,23 +129,39 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
     }
   });
 
-  it('rejects a blank 1x1 PNG without hints as non-prescription with 0% confidence', async () => {
-    const res = await apiRequest(srv.baseUrl, '/api/scan', {
+  it('flags a blank 1x1 PNG as blurry_retake on /api/scan and non-prescription internally with 0% confidence', async () => {
+    const patient = await authenticatePatientViaOtp(srv.baseUrl, {
+      name: 'Blank Image',
+      phone: '9845002200',
+      email: 'blank.image@gmail.com'
+    });
+    await grantConsents(srv.baseUrl, patient.cookies);
+
+    const apiRes = await apiRequest(srv.baseUrl, '/api/scan', {
       method: 'POST',
+      cookies: patient.cookies,
       body: {
         imageBase64: BLANK_1X1_PNG_BASE64,
         mimeType: 'image/png',
         lang: 'en'
       }
     });
+    assert.equal(apiRes.status, 200);
+    assert.equal(apiRes.data.status, 'blurry_retake');
+    assert.equal(apiRes.data.isBlurry, true);
+    assert.equal(apiRes.data.medicines, undefined);
 
-    assert.equal(res.status, 200);
-    assert.equal(res.data.isPrescription, false);
-    assert.deepEqual(res.data.medicines, []);
-    assert.equal(res.data.overallConfidencePct, 0);
+    const internalScan = await scanner.scanPrescription({
+      imageBase64: BLANK_1X1_PNG_BASE64,
+      mimeType: 'image/png',
+      lang: 'en'
+    });
+    assert.equal(internalScan.isPrescription, false);
+    assert.deepEqual(internalScan.medicines, []);
+    assert.equal(internalScan.overallConfidencePct, 0);
   });
 
-  it('completes end-to-end Admin-routed Partner Medical Store confirmation & feedback accuracy boost', async () => {
+  it('completes end-to-end Admin-routed Pharmacist review -> Step 7 Admin Final Approval & feedback accuracy boost', async () => {
     const sample1Base64 = readSampleBase64('sample1.jpg');
     const sample1Buf = Buffer.from(sample1Base64, 'base64');
 
@@ -102,24 +172,28 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
     });
     assert.equal(unauthSubmit.status, 401);
 
-    // 1. Authenticate patient A and patient B
+    // 1. Authenticate patient A (with consent) and patient B
     const patientA = await authenticatePatientViaOtp(srv.baseUrl, {
       name: 'Siddharth Rao',
       phone: '9845012345',
       email: 'siddharth.rao@gmail.com'
     });
+    await grantConsents(srv.baseUrl, patientA.cookies);
+
     const patientB = await authenticatePatientViaOtp(srv.baseUrl, {
       name: 'Other User',
       phone: '9845099999',
       email: 'other.user@gmail.com'
     });
 
-    // 2. Scan first, then submit prescription
+    // 2. Scan preview (zero meds leaked), then submit prescription with consent + location
     const initialScanRes = await apiRequest(srv.baseUrl, '/api/scan', {
       method: 'POST',
-      body: { imageBase64: sample1Base64, mimeType: 'image/jpeg', lang: 'en' }
+      cookies: patientA.cookies,
+      body: { imageBase64: sample1Base64, mimeType: 'image/jpeg', blurScore: 220, lang: 'en' }
     });
     assert.equal(initialScanRes.status, 200);
+    assert.equal(initialScanRes.data.medicines, undefined);
 
     const submitRes = await apiRequest(srv.baseUrl, '/api/prescriptions?action=submit', {
       method: 'POST',
@@ -127,13 +201,16 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
       body: {
         imageBase64: sample1Base64,
         mimeType: 'image/jpeg',
-        detectedCondition: initialScanRes.data.detectedCondition || 'Fever & Gastric Care',
-        extractedMedicines: initialScanRes.data.medicines,
-        conditionPredictions: initialScanRes.data.conditionPredictions,
-        overallConfidencePct: initialScanRes.data.overallConfidencePct
+        pincode: '110024',
+        lat: 28.568,
+        lng: 77.243,
+        blurScore: 220
       }
     });
     assert.ok(submitRes.status === 200 || submitRes.status === 201);
+    assert.equal(submitRes.data.status, 'pending_admin_review');
+    assert.equal(submitRes.data.scan.redacted, true);
+    assert.deepEqual(submitRes.data.scan.extracted_medicines, []);
     const scanId = submitRes.data.scanId || submitRes.data.id || (submitRes.data.scan && submitRes.data.scan.id);
     assert.ok(scanId, 'submit must return scanId');
 
@@ -190,7 +267,7 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
       ? { Authorization: `Bearer ${storeLogin.data.token}` }
       : {};
 
-    // 6. Store reads queue, views Rx image, and confirms 100% exact medicine
+    // 6. Store reads queue, views Rx image, and submits pharmacist review (status: awaiting_admin_approval, NO patient notif yet!)
     const queueRes = await apiRequest(srv.baseUrl, '/api/store/queue', {
       cookies: storeLogin.cookies,
       headers: storeHeaders
@@ -228,8 +305,24 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
       }
     });
     assert.equal(confirmRes.status, 200);
+    assert.equal(confirmRes.data.status, 'awaiting_admin_approval');
 
-    // 7. Verify patient received notification and can mark it read
+    // Step 6 safety gate: patient MUST NOT be notified before Admin Final Approval
+    const preApprovalNotifs = await apiRequest(srv.baseUrl, '/api/notifications', {
+      cookies: patientA.cookies
+    });
+    assert.equal(preApprovalNotifs.status, 200);
+    assert.equal(preApprovalNotifs.data.notifications.length, 0);
+
+    // 7. Step 7: Admin Final Approval releases notification & verified meds to patient
+    const approveRes = await apiRequest(srv.baseUrl, '/api/admin?action=approve-prescription', {
+      method: 'POST',
+      headers: { 'x-admin-key': TEST_ENV.ADMIN_ACCESS_KEY },
+      body: { scanId }
+    });
+    assert.equal(approveRes.status, 200);
+    assert.equal(approveRes.data.status, 'approved');
+
     const notifRes = await apiRequest(srv.baseUrl, '/api/notifications', {
       cookies: patientA.cookies
     });
@@ -237,11 +330,10 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
     assert.ok(notifRes.data.unreadCount >= 1);
     const confirmNotif = notifRes.data.notifications.find(
       (n) =>
-        n.type === 'prescription_confirmed' ||
-        String(n.message || '').includes(medFromDataset.brand_name) ||
-        String(n.message || '').includes('100%')
+        n.type === 'prescription_approved' ||
+        String(n.message || '').includes(medFromDataset.brand_name)
     );
-    assert.ok(confirmNotif, 'Patient must receive confirmation notification with confirmed medicine');
+    assert.ok(confirmNotif, 'Patient must receive approval notification with verified medicine');
 
     const patchNotifRes = await apiRequest(srv.baseUrl, '/api/notifications', {
       method: 'PATCH',
@@ -252,24 +344,21 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
     assert.equal(patchNotifRes.data.ok, true);
     assert.equal(patchNotifRes.data.unreadCount, notifRes.data.unreadCount - 1);
 
-    // 8. Verify scanner_feedback is saved and re-scanning boosts accuracy
+    // 8. Verify scanner_feedback is saved and internal re-scan boosts accuracy
     const feedbackRows = await db.listScannerFeedback();
     assert.ok(feedbackRows.length >= 1, 'scanner_feedback row must be persisted');
 
-    const rescanRes = await apiRequest(srv.baseUrl, '/api/scan', {
-      method: 'POST',
-      body: {
-        imageBase64: sample1Base64,
-        mimeType: 'image/jpeg',
-        lang: 'en'
-      }
+    const rescanInternal = await scanner.scanPrescription({
+      imageBase64: sample1Base64,
+      mimeType: 'image/jpeg',
+      blurScore: 220,
+      lang: 'en'
     });
-    assert.equal(rescanRes.status, 200);
     const boosted =
-      Boolean(rescanRes.data.feedbackBoosted) ||
-      (Array.isArray(rescanRes.data.medicines) && rescanRes.data.medicines.some((m) => m.feedbackBoosted));
+      Boolean(rescanInternal.feedbackBoosted) ||
+      (Array.isArray(rescanInternal.medicines) && rescanInternal.medicines.some((m) => m.feedbackBoosted));
     assert.equal(boosted, true, 'Re-scanning confirmed prescription must report feedbackBoosted: true');
-    assert.ok(rescanRes.data.overallConfidencePct >= 90, 'Re-scanned confidence should be boosted >= 90%');
+    assert.ok(rescanInternal.overallConfidencePct >= 90, 'Re-scanned confidence should be boosted >= 90%');
   });
 
   it('preserves distinct medicines and salts across multi-medicine scanner_feedback re-scan', async () => {
@@ -279,13 +368,15 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
       phone: '9845112233',
       email: 'meera.iyer@gmail.com'
     });
+    await grantConsents(srv.baseUrl, patient.cookies);
 
-    const initialScan = await apiRequest(srv.baseUrl, '/api/scan', {
-      method: 'POST',
-      body: { imageBase64: sample1Base64, mimeType: 'image/jpeg', lang: 'en' }
+    const initialScan = await scanner.scanPrescription({
+      imageBase64: sample1Base64,
+      mimeType: 'image/jpeg',
+      blurScore: 220,
+      lang: 'en'
     });
-    assert.equal(initialScan.status, 200);
-    assert.ok(Array.isArray(initialScan.data.medicines) && initialScan.data.medicines.length >= 2);
+    assert.ok(Array.isArray(initialScan.medicines) && initialScan.medicines.length >= 2);
 
     const submitRes = await apiRequest(srv.baseUrl, '/api/prescriptions?action=submit', {
       method: 'POST',
@@ -293,10 +384,10 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
       body: {
         imageBase64: sample1Base64,
         mimeType: 'image/jpeg',
-        detectedCondition: initialScan.data.detectedCondition || 'Diabetes & Cardiac Care',
-        extractedMedicines: initialScan.data.medicines,
-        conditionPredictions: initialScan.data.conditionPredictions,
-        overallConfidencePct: initialScan.data.overallConfidencePct
+        pincode: '110024',
+        lat: 28.568,
+        lng: 77.243,
+        blurScore: 220
       }
     });
     assert.ok(submitRes.status === 200 || submitRes.status === 201);
@@ -318,7 +409,7 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
     assert.equal(storeLogin.status, 200);
     const storeHeaders = storeLogin.data.token ? { Authorization: `Bearer ${storeLogin.data.token}` } : {};
 
-    const confirmedMedicines = initialScan.data.medicines.slice(0, 2).map((m) => {
+    const confirmedMedicines = initialScan.medicines.slice(0, 2).map((m) => {
       const cat = m.catalogMatch || {};
       return {
         catalogId: cat.id || m.matchedCatalogId || m.id,
@@ -346,18 +437,20 @@ describe('Prescription Scanner, Govt Salt Dataset & Store Confirmation Feedback 
       }
     });
     assert.equal(confirmRes.status, 200);
+    assert.equal(confirmRes.data.status, 'awaiting_admin_approval');
 
-    const rescanRes = await apiRequest(srv.baseUrl, '/api/scan', {
-      method: 'POST',
-      body: { imageBase64: sample1Base64, mimeType: 'image/jpeg', lang: 'en' }
+    const rescanInternal = await scanner.scanPrescription({
+      imageBase64: sample1Base64,
+      mimeType: 'image/jpeg',
+      blurScore: 220,
+      lang: 'en'
     });
-    assert.equal(rescanRes.status, 200);
-    assert.ok(Array.isArray(rescanRes.data.medicines) && rescanRes.data.medicines.length >= 2);
-    const [m0, m1] = rescanRes.data.medicines;
+    assert.ok(Array.isArray(rescanInternal.medicines) && rescanInternal.medicines.length >= 2);
+    const [m0, m1] = rescanInternal.medicines;
 
     const boosted =
-      Boolean(rescanRes.data.feedbackBoosted) ||
-      rescanRes.data.medicines.some((m) => Boolean(m.feedbackBoosted));
+      Boolean(rescanInternal.feedbackBoosted) ||
+      rescanInternal.medicines.some((m) => Boolean(m.feedbackBoosted));
     assert.equal(boosted, true, 'Re-scan must apply feedbackBoosted === true');
 
     const name0 = String(m0.brandName || m0.brand_name || '').toLowerCase();

@@ -141,12 +141,25 @@ describe('Challenger Regression Tests — Security, Validation, Triage & Concurr
       phone: '9866666666',
       email: 'store.race@gmail.com'
     });
+    const consentRes = await apiRequest(srv.baseUrl, '/api/privacy?action=consent', {
+      method: 'POST',
+      cookies: patient.cookies,
+      body: {
+        purposes: ['prescription_processing', 'third_party_ai_processing', 'location_routing']
+      }
+    });
+    assert.equal(consentRes.status, 201);
+
     const submitRes = await apiRequest(srv.baseUrl, '/api/prescriptions?action=submit', {
       method: 'POST',
       cookies: patient.cookies,
       body: {
         imageBase64: readSampleBase64('sample1.jpg'),
-        mimeType: 'image/jpeg'
+        mimeType: 'image/jpeg',
+        pincode: '110024',
+        lat: 28.568,
+        lng: 77.243,
+        blurScore: 220
       }
     });
     assert.equal(submitRes.status, 201);
@@ -198,11 +211,29 @@ describe('Challenger Regression Tests — Security, Validation, Triage & Concurr
     );
     const okCount = parallelConfirm.filter((r) => r.status === 200).length;
     const confirmations = await db.listStoreConfirmations(scanId);
-    const notifications = await db.listNotificationsByUser('store.race@gmail.com');
+    const notificationsBeforeApprove = await db.listNotificationsByUser('store.race@gmail.com');
 
     assert.equal(okCount, 1, `Expected exactly 1 concurrent confirmation to succeed, got ${okCount}`);
     assert.equal(confirmations.length, 1, `Expected 1 store_confirmation row, got ${confirmations.length}`);
-    assert.equal(notifications.length, 1, `Expected 1 patient notification, got ${notifications.length}`);
+    assert.equal(
+      notificationsBeforeApprove.length,
+      0,
+      'Patient must NOT be notified until Step 7 Admin Final Approval'
+    );
+
+    const approveRes = await apiRequest(srv.baseUrl, '/api/admin?action=approve-prescription', {
+      method: 'POST',
+      headers: { 'x-admin-key': TEST_ENV.ADMIN_ACCESS_KEY },
+      body: { scanId }
+    });
+    assert.equal(approveRes.status, 200);
+    assert.equal(approveRes.data.status, 'approved');
+    const notificationsAfterApprove = await db.listNotificationsByUser('store.race@gmail.com');
+    assert.equal(
+      notificationsAfterApprove.length,
+      1,
+      `Expected 1 patient notification after Admin final approval, got ${notificationsAfterApprove.length}`
+    );
   });
 
   it('rejects out-of-range overallConfidencePct on prescription submit and negative doctor consultation_fee on admin create', async () => {
@@ -211,6 +242,14 @@ describe('Challenger Regression Tests — Security, Validation, Triage & Concurr
       phone: '9877777777',
       email: 'bounds.check@gmail.com'
     });
+    const consentRes = await apiRequest(srv.baseUrl, '/api/privacy?action=consent', {
+      method: 'POST',
+      cookies: patient.cookies,
+      body: {
+        purposes: ['prescription_processing', 'third_party_ai_processing', 'location_routing']
+      }
+    });
+    assert.equal(consentRes.status, 201);
 
     const rxRes = await apiRequest(srv.baseUrl, '/api/prescriptions?action=submit', {
       method: 'POST',
@@ -218,6 +257,10 @@ describe('Challenger Regression Tests — Security, Validation, Triage & Concurr
       body: {
         imageBase64: readSampleBase64('sample1.jpg'),
         mimeType: 'image/jpeg',
+        pincode: '110024',
+        lat: 28.568,
+        lng: 77.243,
+        blurScore: 220,
         overallConfidencePct: 9999
       }
     });

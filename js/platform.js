@@ -7,10 +7,34 @@
 
   const { state, t, escapeHtml, formatMoney, formatSafeChatText, showToast, navigateTo, openAuthModal, closeAuthModal } = App;
 
+  const BLUR_LAPLACIAN_THRESHOLD = 80;
+  let platformInitialized = false;
+
   const pState = {
-    pendingAuth: null, // { name, phone, email }
+    pendingAuth: null, // { name, phone, email, location }
     notifications: [],
     unreadCount: 0,
+    privacy: {
+      consentVersion: '2026-12-v1',
+      purposes: [],
+      aiDisclosure: null,
+      activePurposes: new Set(),
+      allRequiredGranted: false,
+      consents: []
+    },
+    scanner: {
+      step: 1,
+      lat: null,
+      lng: null,
+      pincode: '',
+      city: '',
+      locationText: '',
+      blurScore: null,
+      isBlurry: null,
+      myScans: [],
+      selectedScanId: '',
+      altAcks: {}
+    },
     triage: {
       messages: [],
       context: {},
@@ -26,31 +50,25 @@
       labs: [],
       selectedStoreId: '',
       selectedLabId: '',
+      selectedScanId: '',
       selectedPackages: new Set(),
-      cart: [], // [{ catalogId, name, salt, qty, unitPrice }]
+      cart: [], // [{ catalogId, name, salt, qty, unitPrice, rxRequired, scheduleClass, isSubstitute, pharmacistApproved, doctorConsultAcknowledged }]
       history: []
     },
     store: {
       authenticated: false,
+      authTab: 'account',
+      subTab: 'queue',
       storeId: '',
       queue: [],
+      awaitingApproval: [],
       confirmedHistory: [],
       stores: [],
+      inventory: [],
       selectedScanId: '',
       zoom: 1,
       rotate: 0,
       confirmRows: []
-    },
-    admin: {
-      authenticated: false,
-      activeTab: 'users',
-      users: [],
-      prescriptions: [],
-      stores: [],
-      labs: [],
-      doctors: [],
-      orders: [],
-      consultations: []
     }
   };
 
@@ -90,6 +108,34 @@
     }
   }
 
+  function isApprovedScanStatus(status) {
+    return status === 'approved' || status === 'store_confirmed';
+  }
+
+  function humanScanStatus(status) {
+    const map = {
+      pending_admin_review: 'Pending Admin Review',
+      pending_admin_routing: 'Pending Admin Review',
+      routed_to_store: 'Routed to Shop',
+      awaiting_admin_approval: 'Awaiting Admin Approval',
+      store_confirmed: 'Approved & Verified',
+      approved: 'Approved & Verified',
+      rejected: 'Rejected',
+      blurry_retake: 'Blurry — Retake Needed',
+      no_nearby_shop: 'No Nearby Shop',
+      clarification_requested: 'Clarification Requested'
+    };
+    return map[status] || String(status || 'Unknown').replace(/_/g, ' ');
+  }
+
+  function statusBadgeClass(status) {
+    if (isApprovedScanStatus(status)) return 'badge-success';
+    if (status === 'rejected' || status === 'blurry_retake' || status === 'no_nearby_shop') return 'badge-danger';
+    if (status === 'awaiting_admin_approval') return 'badge-terracotta';
+    if (status === 'routed_to_store') return 'badge-primary';
+    return 'badge-warn';
+  }
+
   /* ------------------------------------------------------------------------
    * 1. Gmail OTP Authentication & Session
    * ------------------------------------------------------------------------ */
@@ -101,19 +147,14 @@
   }
 
   function showAuthDetailsStep() {
-    const dStep = $('auth-details-step');
-    const oStep = $('auth-otp-step');
-    if (dStep) dStep.classList.remove('hidden');
-    if (oStep) oStep.classList.add('hidden');
+    if ($('auth-details-step')) $('auth-details-step').classList.remove('hidden');
+    if ($('auth-otp-step')) $('auth-otp-step').classList.add('hidden');
   }
 
   function showAuthOtpStep(message) {
-    const dStep = $('auth-details-step');
-    const oStep = $('auth-otp-step');
-    const info = $('auth-otp-sent-info');
-    if (dStep) dStep.classList.add('hidden');
-    if (oStep) oStep.classList.remove('hidden');
-    if (info) info.textContent = message || '';
+    if ($('auth-details-step')) $('auth-details-step').classList.add('hidden');
+    if ($('auth-otp-step')) $('auth-otp-step').classList.remove('hidden');
+    if ($('auth-otp-sent-info')) $('auth-otp-sent-info').textContent = message || '';
     const otpInput = $('auth-otp-code');
     if (otpInput) {
       otpInput.value = '';
@@ -137,14 +178,14 @@
     if (!user || !user.location) return;
     const loc = String(user.location).trim();
     if (!loc) return;
+    const pin = extractPincode(loc);
     const pinInput = $('orders-pincode-input');
-    if (pinInput && !pinInput.value.trim()) {
-      pinInput.value = extractPincode(loc) || loc;
-    }
-    const authLoc = $('auth-location');
-    if (authLoc && !authLoc.value.trim()) {
-      authLoc.value = loc;
-    }
+    if (pinInput && !pinInput.value.trim()) pinInput.value = pin || loc;
+    const rxPin = $('rx-pincode-input');
+    if (rxPin && !rxPin.value.trim() && pin) rxPin.value = pin;
+    const rxCity = $('rx-city-input');
+    if (rxCity && !rxCity.value.trim() && !pin) rxCity.value = loc;
+    if ($('auth-location') && !$('auth-location').value.trim()) $('auth-location').value = loc;
   }
 
   async function handleDetectLocation() {
@@ -175,19 +216,18 @@
       const lat = pos.coords.latitude;
       const lon = pos.coords.longitude;
       let formatted = lat.toFixed(4) + ', ' + lon.toFixed(4);
+      pState.scanner.lat = lat;
+      pState.scanner.lng = lon;
 
       try {
         const controller = typeof AbortController === 'function' ? new AbortController() : null;
-        const timer = controller ? window.setTimeout(() => controller.abort(), 6000) : null;
+        const timer = controller ? window.setTimeout(() => controller.abort(), 5000) : null;
         const resp = await fetch(
           'https://nominatim.openstreetmap.org/reverse?format=json&lat=' +
             encodeURIComponent(lat) +
             '&lon=' +
             encodeURIComponent(lon),
-          {
-            headers: { Accept: 'application/json' },
-            signal: controller ? controller.signal : undefined
-          }
+          { headers: { Accept: 'application/json' }, signal: controller ? controller.signal : undefined }
         );
         if (timer) window.clearTimeout(timer);
         if (resp.ok) {
@@ -199,13 +239,12 @@
               addr.city || addr.town || addr.village || addr.state_district || addr.county,
               addr.postcode
             ].filter(Boolean);
-            if (parts.length) {
-              formatted = parts.join(', ').slice(0, 160);
-            }
+            if (parts.length) formatted = parts.join(', ').slice(0, 160);
+            if (addr.postcode) pState.scanner.pincode = String(addr.postcode).replace(/\D/g, '').slice(0, 6);
           }
         }
       } catch (_) {
-        /* fallback to lat, lon string */
+        /* fallback to coords string */
       }
 
       input.value = formatted;
@@ -224,8 +263,7 @@
     clearAuthFieldErrors();
 
     const name = ($('auth-full-name') ? $('auth-full-name').value : '').trim();
-    const phoneRaw = ($('auth-phone') ? $('auth-phone').value : '').trim();
-    const phone = normalizePhone10(phoneRaw);
+    const phone = normalizePhone10(($('auth-phone') ? $('auth-phone').value : '').trim());
     const email = ($('auth-email') ? $('auth-email').value : '').trim().toLowerCase();
     const location = ($('auth-location') ? $('auth-location').value : '').trim().slice(0, 160);
 
@@ -293,7 +331,18 @@
       showAuthDetailsStep();
       closeAuthModal(false);
       showToast(t('toastLoggedIn'), 'success');
-      await Promise.all([loadNotifications(), loadConsultations(), loadOrderHistory(), loadNearestPartners()]);
+      await Promise.all([
+        loadNotifications(),
+        loadConsultations(),
+        loadOrderHistory(),
+        loadNearestPartners(),
+        loadUserConsents(),
+        loadPatientScans()
+      ]);
+      renderScannerStepUI();
+      if (state.route === 'scanner' && pState.scanner.step === 1) {
+        goToRxStep(pState.privacy.allRequiredGranted ? 3 : 2);
+      }
     } catch (err) {
       if ($('auth-otp-err')) $('auth-otp-err').textContent = err.message;
       showToast(err.message, 'error');
@@ -308,12 +357,24 @@
       state.user = res.authenticated ? res.user : null;
       if (state.user) prefillLocationFromUser(state.user);
       App.renderAuthUI();
+      await loadPrivacyStatus();
       if (state.user) {
-        await Promise.all([loadNotifications(), loadConsultations(), loadOrderHistory(), loadNearestPartners()]);
+        await Promise.all([
+          loadNotifications(),
+          loadConsultations(),
+          loadOrderHistory(),
+          loadNearestPartners(),
+          loadUserConsents(),
+          loadPatientScans()
+        ]);
       }
+      renderDpdpControls();
+      renderRxConsentGate();
+      renderScannerStepUI();
     } catch (_) {
       state.user = null;
       App.renderAuthUI();
+      renderScannerStepUI();
     }
   }
 
@@ -326,18 +387,1043 @@
     state.user = null;
     pState.notifications = [];
     pState.unreadCount = 0;
+    pState.privacy.activePurposes = new Set();
+    pState.privacy.allRequiredGranted = false;
+    pState.privacy.consents = [];
+    pState.scanner.myScans = [];
+    pState.scanner.selectedScanId = '';
     pState.triage.consultations = [];
     pState.orders.history = [];
+    pState.orders.selectedScanId = '';
     App.renderAuthUI();
     renderNotifications();
     renderMyConsultations();
     renderOrderHistory();
+    renderDpdpControls();
+    renderRxConsentGate();
+    renderScannerStepUI();
+    renderOrdersRxLinkBox();
     App.closeMobileDrawer(false);
     showToast(t('toastLoggedOut'), 'info');
   }
 
   /* ------------------------------------------------------------------------
-   * 2. Notifications Bell & Panel
+   * 2. DPDP Act 2023 Privacy, Consent Gate, Export & Erasure
+   * ------------------------------------------------------------------------ */
+  async function loadPrivacyStatus() {
+    try {
+      const res = await apiJson('/api/privacy?action=status', { method: 'GET' });
+      pState.privacy.consentVersion = res.consentVersion || '2026-12-v1';
+      pState.privacy.purposes = Array.isArray(res.purposes) ? res.purposes : [];
+      pState.privacy.aiDisclosure = res.aiProcessing || null;
+      renderDpdpControls();
+      renderRxConsentGate();
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  async function loadUserConsents() {
+    if (!state.user) {
+      pState.privacy.activePurposes = new Set();
+      pState.privacy.allRequiredGranted = false;
+      pState.privacy.consents = [];
+      renderDpdpControls();
+      renderRxConsentGate();
+      return;
+    }
+    try {
+      const res = await apiJson('/api/privacy?action=consents', { method: 'GET' });
+      pState.privacy.consentVersion = res.consentVersion || pState.privacy.consentVersion;
+      if (Array.isArray(res.purposes) && res.purposes.length) {
+        pState.privacy.purposes = res.purposes;
+      }
+      pState.privacy.activePurposes = new Set(Array.isArray(res.activePurposes) ? res.activePurposes : []);
+      pState.privacy.allRequiredGranted = Boolean(res.allRequiredGranted);
+      pState.privacy.consents = Array.isArray(res.consents) ? res.consents : [];
+      renderDpdpControls();
+      renderRxConsentGate();
+      renderScannerStepUI();
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  function renderAiDisclosureBox(boxId, textId) {
+    const box = $(boxId);
+    const txt = $(textId);
+    if (!box || !txt) return;
+    const ai = pState.privacy.aiDisclosure;
+    if (ai && ai.warning) {
+      txt.textContent = ai.warning;
+      box.classList.remove('hidden');
+    } else if (ai && ai.provider) {
+      txt.textContent = 'AI provider: ' + ai.provider + ' (' + (ai.tier || 'configured') + ')';
+      box.classList.remove('hidden');
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  function renderDpdpControls() {
+    if ($('dpdp-version-badge')) {
+      $('dpdp-version-badge').textContent = 'DPDP · ' + pState.privacy.consentVersion;
+    }
+    renderAiDisclosureBox('dpdp-ai-disclosure', 'dpdp-ai-disclosure-text');
+
+    const listEl = $('dpdp-consents-list');
+    const exportBtn = $('btn-dpdp-export');
+    const withdrawAllBtn = $('btn-dpdp-withdraw-all');
+    const eraseBtn = $('btn-dpdp-erase-open');
+    const authed = Boolean(state.user);
+
+    if (exportBtn) exportBtn.disabled = !authed;
+    if (withdrawAllBtn) withdrawAllBtn.disabled = !authed || pState.privacy.activePurposes.size === 0;
+    if (eraseBtn) eraseBtn.disabled = !authed;
+
+    if (!listEl) return;
+    if (!authed) {
+      listEl.innerHTML = '<p class="form-hint">' + escapeHtml(t('dpdpLoginHint')) + '</p>';
+      return;
+    }
+
+    const activeSet = pState.privacy.activePurposes;
+    if (!activeSet.size) {
+      listEl.innerHTML = '<p class="form-hint">' + escapeHtml(t('dpdpNoConsents')) + '</p>';
+      return;
+    }
+
+    const purposeMap = new Map(pState.privacy.purposes.map((p) => [p.id, p]));
+    listEl.innerHTML = [...activeSet]
+      .map((pid) => {
+        const meta = purposeMap.get(pid);
+        const label = meta
+          ? (state.lang === 'hi' ? meta.label_hi : meta.label_en)
+          : pid;
+        return (
+          '<div class="dpdp-consent-row">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<strong>' + escapeHtml(label) + '</strong>' +
+              '<span class="dpdp-consent-meta">' + escapeHtml(pid) + ' · Active (' + escapeHtml(pState.privacy.consentVersion) + ')</span>' +
+            '</div>' +
+            '<button type="button" class="btn btn-outline btn-pill btn-sm" data-dpdp-withdraw-purpose="' + escapeHtml(pid) + '">' + escapeHtml(t('dpdpWithdrawBtn')) + '</button>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    listEl.querySelectorAll('[data-dpdp-withdraw-purpose]').forEach((btn) => {
+      btn.addEventListener('click', () => handleWithdrawConsent(btn.getAttribute('data-dpdp-withdraw-purpose')));
+    });
+  }
+
+  function renderRxConsentGate() {
+    if ($('rx-consent-version-badge')) {
+      $('rx-consent-version-badge').textContent = 'DPDP · ' + pState.privacy.consentVersion;
+    }
+    renderAiDisclosureBox('rx-ai-tier-warning', 'rx-ai-tier-warning-text');
+
+    const container = $('rx-consent-list');
+    if (!container) return;
+
+    const purposes = pState.privacy.purposes || [];
+    if (!purposes.length) {
+      container.innerHTML = '<p class="form-hint">Loading DPDP consent disclosures...</p>';
+      return;
+    }
+
+    // Checkboxes ALWAYS start unchecked by default (explicit opt-in!).
+    container.innerHTML = purposes
+      .map((p) => {
+        const title = state.lang === 'hi' ? p.label_hi : p.label_en;
+        const desc = state.lang === 'hi' ? p.desc_hi : p.desc_en;
+        const already = pState.privacy.activePurposes.has(p.id);
+        return (
+          '<label class="consent-purpose-card">' +
+            '<input type="checkbox" data-rx-consent-purpose="' + escapeHtml(p.id) + '" data-rx-consent-required="' + String(Boolean(p.required)) + '">' +
+            '<span style="min-width:0;flex:1;">' +
+              '<span class="consent-purpose-title">' +
+                '<span>' + escapeHtml(title) + '</span>' +
+                (p.required ? '<span class="badge badge-terracotta">Required</span>' : '<span class="badge badge-neutral">Optional</span>') +
+                (already ? '<span class="badge badge-success">Active</span>' : '') +
+              '</span>' +
+              '<span class="consent-purpose-desc">' + escapeHtml(desc) + '</span>' +
+            '</span>' +
+          '</label>'
+        );
+      })
+      .join('');
+  }
+
+  async function handleSaveRxConsent() {
+    const errEl = $('rx-consent-error');
+    if (errEl) errEl.textContent = '';
+
+    if (!state.user) {
+      showToast(t('rxStepLoginTitle'), 'warn');
+      openAuthModal();
+      return;
+    }
+
+    const boxes = Array.from(document.querySelectorAll('[data-rx-consent-purpose]'));
+    const checked = boxes.filter((b) => b.checked).map((b) => b.getAttribute('data-rx-consent-purpose'));
+    const requiredIds = boxes
+      .filter((b) => b.getAttribute('data-rx-consent-required') === 'true')
+      .map((b) => b.getAttribute('data-rx-consent-purpose'));
+
+    const missing = requiredIds.filter((id) => !checked.includes(id) && !pState.privacy.activePurposes.has(id));
+    if (missing.length > 0) {
+      if (errEl) errEl.textContent = t('rxConsentRequiredErr');
+      showToast(t('rxConsentRequiredErr'), 'warn');
+      return;
+    }
+
+    // If user didn't check new boxes because all required consents are already active, proceed cleanly.
+    if (!checked.length && pState.privacy.allRequiredGranted) {
+      goToRxStep(3);
+      return;
+    }
+
+    const btn = $('btn-save-rx-consent');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await apiJson('/api/privacy?action=consent', {
+        method: 'POST',
+        body: { purposes: checked }
+      });
+      pState.privacy.activePurposes = new Set(Array.isArray(res.activePurposes) ? res.activePurposes : checked);
+      pState.privacy.allRequiredGranted = Boolean(res.allRequiredGranted);
+      showToast(t('rxConsentSavedToast'), 'success');
+      await loadUserConsents();
+      goToRxStep(3);
+    } catch (err) {
+      if (errEl) errEl.textContent = err.message;
+      showToast(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function handleWithdrawConsent(purpose) {
+    if (!state.user) return;
+    try {
+      await apiJson('/api/privacy?action=withdraw', {
+        method: 'POST',
+        body: purpose ? { purpose } : {}
+      });
+      showToast(t('dpdpWithdrawDone'), 'info');
+      await loadUserConsents();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function handleDpdpExport() {
+    if (!state.user) {
+      openAuthModal();
+      return;
+    }
+    try {
+      const data = await apiJson('/api/privacy?action=export', { method: 'GET' });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'arogyamitra-my-data.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(t('dpdpExportDone'), 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function openEraseModal() {
+    if (!state.user) {
+      openAuthModal();
+      return;
+    }
+    const modal = $('dpdp-erase-modal');
+    const inp = $('dpdp-erase-input');
+    const okBtn = $('btn-dpdp-erase-confirm');
+    if (inp) inp.value = '';
+    if (okBtn) okBtn.disabled = true;
+    if (modal) {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function closeEraseModal() {
+    const modal = $('dpdp-erase-modal');
+    if (modal) {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  async function handleConfirmErase() {
+    const inp = $('dpdp-erase-input');
+    const confirmText = (inp ? inp.value : '').trim().toUpperCase();
+    if (confirmText !== 'DELETE MY DATA') return;
+
+    const btn = $('btn-dpdp-erase-confirm');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await apiJson('/api/privacy?action=erase', {
+        method: 'DELETE',
+        body: { confirmText: 'DELETE MY DATA', reason: 'dpdp_user_request' }
+      });
+      closeEraseModal();
+      const retained = Number(res.retainedStatutoryScans || 0);
+      const msg = t('dpdpEraseDone') +
+        (retained > 0
+          ? ' (' + retained + ' Schedule H1/X statutory record(s) anonymized per Rule 65.)'
+          : '');
+      showToast(msg, 'success');
+      state.user = null;
+      pState.privacy.activePurposes = new Set();
+      pState.privacy.allRequiredGranted = false;
+      pState.scanner.myScans = [];
+      pState.orders.history = [];
+      pState.notifications = [];
+      pState.unreadCount = 0;
+      App.renderAuthUI();
+      renderDpdpControls();
+      renderRxConsentGate();
+      renderScannerStepUI();
+      renderNotifications();
+      renderOrderHistory();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 3. 5-Step Prescription Scanner Flow (Safety-Gated)
+   * ------------------------------------------------------------------------ */
+  function goToRxStep(stepNum) {
+    const step = Math.max(1, Math.min(5, Number(stepNum) || 1));
+    pState.scanner.step = step;
+    for (let i = 1; i <= 5; i += 1) {
+      const panel = $('rx-panel-step-' + i);
+      if (panel) panel.classList.toggle('hidden', i !== step);
+    }
+    renderScannerStepUI();
+    if (step === 5 && state.user) {
+      loadPatientScans();
+    }
+  }
+
+  function renderScannerStepUI() {
+    const authed = Boolean(state.user);
+    const consentDone = authed && pState.privacy.allRequiredGranted;
+    const locDone = Boolean(
+      (pState.scanner.lat !== null && pState.scanner.lng !== null) ||
+      (pState.scanner.pincode && /^\d{6}$/.test(pState.scanner.pincode))
+    );
+    const photoDone = Boolean(state.uploadedFile && state.uploadedFile.dataUrl);
+
+    const stepDone = {
+      1: authed,
+      2: consentDone,
+      3: locDone,
+      4: photoDone,
+      5: pState.scanner.myScans.length > 0
+    };
+
+    document.querySelectorAll('[data-rx-step-btn]').forEach((btn) => {
+      const s = Number(btn.getAttribute('data-rx-step-btn'));
+      if (!btn.classList.contains('rx-step-item')) return;
+      const isActive = s === pState.scanner.step;
+      btn.classList.toggle('is-active', isActive);
+      btn.classList.toggle('is-done', !isActive && Boolean(stepDone[s]));
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+
+    const loginBadge = $('rx-login-status-badge');
+    const loginDesc = $('rx-login-desc');
+    const openLoginBtn = $('btn-rx-open-login');
+    const nextConsentBtn = $('btn-rx-next-consent');
+    if (loginBadge) {
+      loginBadge.textContent = authed ? 'Signed In' : 'Sign In Required';
+      loginBadge.className = 'badge ' + (authed ? 'badge-success' : 'badge-warn');
+    }
+    if (loginDesc && authed) {
+      loginDesc.textContent = 'Signed in as ' + (state.user.full_name || state.user.email) + ' (' + state.user.email + ').';
+    }
+    if (openLoginBtn) openLoginBtn.classList.toggle('hidden', authed);
+    if (nextConsentBtn) nextConsentBtn.classList.toggle('hidden', !authed);
+
+    const locBadge = $('rx-location-badge');
+    if (locBadge) {
+      locBadge.textContent = locDone ? 'Ready' : 'Pending';
+      locBadge.className = 'badge ' + (locDone ? 'badge-success' : 'badge-neutral');
+    }
+  }
+
+  async function handleRxUseGps() {
+    const btn = $('btn-rx-use-gps');
+    const readout = $('rx-gps-coords-readout');
+    if (!navigator.geolocation) {
+      showToast('Browser GPS unavailable — please enter your pincode or city.', 'warn');
+      return;
+    }
+    if (btn) btn.disabled = true;
+    if (readout) readout.textContent = 'Detecting GPS location...';
+
+    try {
+      const pos = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 8000,
+          maximumAge: 60000
+        });
+      });
+      pState.scanner.lat = Number(pos.coords.latitude.toFixed(6));
+      pState.scanner.lng = Number(pos.coords.longitude.toFixed(6));
+      if (readout) {
+        readout.textContent = 'GPS: ' + pState.scanner.lat.toFixed(4) + ', ' + pState.scanner.lng.toFixed(4);
+      }
+      // Best-effort reverse geocode for pincode
+      try {
+        const resp = await fetch(
+          'https://nominatim.openstreetmap.org/reverse?format=json&lat=' +
+            encodeURIComponent(pState.scanner.lat) +
+            '&lon=' +
+            encodeURIComponent(pState.scanner.lng),
+          { headers: { Accept: 'application/json' } }
+        );
+        if (resp.ok) {
+          const geo = await resp.json().catch(() => null);
+          const addr = geo && geo.address ? geo.address : null;
+          if (addr) {
+            const pc = String(addr.postcode || '').replace(/\D/g, '').slice(0, 6);
+            const city = addr.city || addr.town || addr.village || addr.state_district || '';
+            if (pc && $('rx-pincode-input')) {
+              $('rx-pincode-input').value = pc;
+              pState.scanner.pincode = pc;
+            }
+            if (city && $('rx-city-input')) {
+              $('rx-city-input').value = city;
+              pState.scanner.city = city;
+            }
+            pState.scanner.locationText = [addr.suburb || addr.road, city, pc].filter(Boolean).join(', ');
+          }
+        }
+      } catch (_) {
+        /* GPS coords are still sufficient */
+      }
+      renderScannerStepUI();
+      showToast('GPS location captured.', 'success');
+    } catch (_) {
+      if (readout) readout.textContent = 'GPS permission denied — enter pincode/city manually.';
+      showToast('Please enter your pincode or city manually.', 'warn');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function handleRxContinuePhoto() {
+    const pin = ($('rx-pincode-input') ? $('rx-pincode-input').value : '').replace(/\D/g, '').slice(0, 6);
+    const city = ($('rx-city-input') ? $('rx-city-input').value : '').trim();
+    pState.scanner.pincode = pin;
+    pState.scanner.city = city;
+    pState.scanner.locationText = [city, pin].filter(Boolean).join(', ');
+
+    const hasGps = pState.scanner.lat !== null && pState.scanner.lng !== null;
+    if (!hasGps && !/^\d{6}$/.test(pin)) {
+      showToast('Please capture browser GPS or enter a valid 6-digit pincode.', 'warn');
+      return;
+    }
+    if ($('rx-location-status')) $('rx-location-status').classList.add('hidden');
+    goToRxStep(4);
+  }
+
+  async function runClientBlurCheck(dataUrl) {
+    const panel = $('rx-blur-panel');
+    const badge = $('rx-blur-status-badge');
+    const bar = $('rx-blur-bar');
+    const scoreText = $('rx-blur-score-text');
+    const retakeBtn = $('btn-rx-retake');
+    const advice = $('rx-blur-advice');
+    if (!dataUrl) return null;
+
+    if (badge) badge.textContent = 'Measuring sharpness...';
+
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxDim = 512;
+          const ratio = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(16, Math.round(img.width * ratio));
+          const h = Math.max(16, Math.round(img.height * ratio));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const pixels = ctx.getImageData(0, 0, w, h).data;
+          const gray = new Float32Array(w * h);
+          for (let i = 0, j = 0; i < pixels.length; i += 4, j += 1) {
+            gray[j] = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+          }
+          let sum = 0;
+          let sumSq = 0;
+          let count = 0;
+          for (let y = 1; y < h - 1; y += 1) {
+            const row = y * w;
+            for (let x = 1; x < w - 1; x += 1) {
+              const idx = row + x;
+              const lap = gray[idx - w] + gray[idx + w] + gray[idx - 1] + gray[idx + 1] - 4 * gray[idx];
+              sum += lap;
+              sumSq += lap * lap;
+              count += 1;
+            }
+          }
+          const mean = count ? sum / count : 0;
+          const variance = count ? Math.max(0, sumSq / count - mean * mean) : 0;
+          const score = Number(variance.toFixed(1));
+          const isBlurry = score < BLUR_LAPLACIAN_THRESHOLD;
+
+          pState.scanner.blurScore = score;
+          pState.scanner.isBlurry = isBlurry;
+
+          if (panel) {
+            panel.classList.toggle('is-blurry', isBlurry);
+            panel.classList.toggle('is-sharp', !isBlurry);
+          }
+          if (badge) {
+            badge.textContent = isBlurry ? t('rxBlurWarning') : t('rxBlurSharp');
+            badge.className = 'badge ' + (isBlurry ? 'badge-danger' : 'badge-success');
+          }
+          if (bar) {
+            const pct = Math.min(100, Math.max(4, Math.round((Math.log10(score + 1) / Math.log10(3500)) * 100)));
+            bar.style.width = pct + '%';
+          }
+          if (scoreText) {
+            scoreText.textContent = 'Sharpness (Laplacian variance): ' + score + ' (threshold: ' + BLUR_LAPLACIAN_THRESHOLD + ')';
+          }
+          if (retakeBtn) retakeBtn.classList.toggle('hidden', !isBlurry);
+          if (advice) {
+            advice.textContent = isBlurry
+              ? 'This photo looks blurry or out of focus. Retake in bright daylight with the page flat — or submit to test server retake gating.'
+              : 'Image sharpness looks crisp for pharmacist review.';
+            advice.classList.remove('hidden');
+          }
+          renderScannerStepUI();
+          if (state.user && state.uploadedFile && state.uploadedFile.dataUrl) {
+            apiJson('/api/scan?action=check-quality', {
+              method: 'POST',
+              body: {
+                imageBase64: state.uploadedFile.dataUrl,
+                mimeType: state.uploadedFile.mimeType || 'image/png',
+                blurScore: score
+              }
+            }).then((qRes) => {
+              if (qRes && qRes.quality) {
+                const srvBlurry = Boolean(qRes.isBlurry);
+                pState.scanner.isBlurry = srvBlurry;
+                if (panel) {
+                  panel.classList.toggle('is-blurry', srvBlurry);
+                  panel.classList.toggle('is-sharp', !srvBlurry);
+                }
+                if (badge) {
+                  badge.textContent = srvBlurry ? t('rxBlurWarning') : t('rxBlurSharp');
+                  badge.className = 'badge ' + (srvBlurry ? 'badge-danger' : 'badge-success');
+                }
+                if (advice && (qRes.retakeMessage || qRes.retakeMessageHi)) {
+                  advice.textContent = state.lang === 'hi' ? (qRes.retakeMessageHi || qRes.retakeMessage) : qRes.retakeMessage;
+                  advice.classList.remove('hidden');
+                }
+                if (retakeBtn) retakeBtn.classList.toggle('hidden', !srvBlurry);
+              }
+            }).catch(() => {});
+          }
+          resolve({ blurScore: score, isBlurry });
+        } catch (_) {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    });
+  }
+
+  async function loadSyntheticFixture(filename, label) {
+    try {
+      const resp = await fetch('/samples/' + filename);
+      if (!resp.ok) throw new Error('Fixture not found.');
+      const blob = await resp.blob();
+      const dataUrl = await new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(typeof rd.result === 'string' ? rd.result : '');
+        rd.onerror = () => reject(new Error('read_failed'));
+        rd.readAsDataURL(blob);
+      });
+      state.uploadedFile = { dataUrl, mimeType: blob.type || 'image/png', name: filename, size: blob.size };
+      state.selectedSampleId = filename.replace(/\.png$/i, '');
+      const img = $('scan-preview-img');
+      const empty = $('scan-preview-empty');
+      if (img) {
+        img.src = dataUrl;
+        img.alt = label;
+        img.classList.remove('hidden');
+      }
+      if (empty) empty.classList.add('hidden');
+      if ($('scan-preview-badge')) {
+        $('scan-preview-badge').textContent = label;
+        $('scan-preview-badge').className = 'badge badge-primary';
+      }
+      await runClientBlurCheck(dataUrl);
+      showToast(label + ' loaded.', 'info');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function resetBlurPanel() {
+    pState.scanner.blurScore = null;
+    pState.scanner.isBlurry = null;
+    const panel = $('rx-blur-panel');
+    if (panel) panel.classList.remove('is-blurry', 'is-sharp');
+    if ($('rx-blur-status-badge')) {
+      $('rx-blur-status-badge').textContent = t('rxBlurPending');
+      $('rx-blur-status-badge').className = 'badge badge-neutral';
+    }
+    if ($('rx-blur-bar')) $('rx-blur-bar').style.width = '0%';
+    if ($('rx-blur-score-text')) $('rx-blur-score-text').textContent = 'Sharpness (Laplacian variance): —';
+    if ($('btn-rx-retake')) $('btn-rx-retake').classList.add('hidden');
+    if ($('rx-blur-advice')) $('rx-blur-advice').classList.add('hidden');
+  }
+
+  async function handleSubmitScanForStore() {
+    if (!state.user) {
+      showToast(t('rxStepLoginTitle'), 'warn');
+      goToRxStep(1);
+      openAuthModal();
+      return;
+    }
+    if (!pState.privacy.allRequiredGranted) {
+      showToast(t('rxConsentRequiredErr'), 'warn');
+      goToRxStep(2);
+      return;
+    }
+
+    const pin = ($('rx-pincode-input') ? $('rx-pincode-input').value : pState.scanner.pincode || '').replace(/\D/g, '').slice(0, 6);
+    const city = ($('rx-city-input') ? $('rx-city-input').value : pState.scanner.city || '').trim();
+    pState.scanner.pincode = pin;
+    pState.scanner.city = city;
+
+    if (pState.scanner.lat === null && !/^\d{6}$/.test(pin)) {
+      showToast('Please capture browser GPS or enter a valid 6-digit pincode.', 'warn');
+      goToRxStep(3);
+      return;
+    }
+
+    const imageBase64 = state.uploadedFile && state.uploadedFile.dataUrl ? state.uploadedFile.dataUrl : '';
+    const mimeType = state.uploadedFile && state.uploadedFile.mimeType ? state.uploadedFile.mimeType : 'image/png';
+    if (!imageBase64) {
+      showToast(t('toastNeedImage'), 'warn');
+      goToRxStep(4);
+      return;
+    }
+
+    if (pState.scanner.blurScore === null) {
+      await runClientBlurCheck(imageBase64);
+    }
+
+    const btn = $('btn-submit-for-store');
+    const spinner = $('scan-spinner');
+    const statusTxt = $('scan-submit-status-text');
+    if (btn) btn.disabled = true;
+    if (spinner) spinner.classList.remove('hidden');
+
+    try {
+      const res = await apiJson('/api/prescriptions?action=submit', {
+        method: 'POST',
+        body: {
+          imageBase64,
+          mimeType,
+          pincode: pin || undefined,
+          city: city || undefined,
+          locationText: pState.scanner.locationText || [city, pin].filter(Boolean).join(', ') || undefined,
+          lat: pState.scanner.lat !== null ? pState.scanner.lat : undefined,
+          lng: pState.scanner.lng !== null ? pState.scanner.lng : undefined,
+          blurScore: pState.scanner.blurScore,
+          isBlurry: Boolean(pState.scanner.isBlurry),
+          sampleId: state.selectedSampleId || undefined,
+          lang: state.lang
+        }
+      });
+
+      const scan = res.scan || res;
+      if (scan && scan.id) {
+        pState.scanner.selectedScanId = scan.id;
+      }
+      const effStatus = res.status || scan.status;
+
+      if (effStatus === 'blurry_retake') {
+        const msg = state.lang === 'hi' ? (res.retakeMessageHi || res.retakeMessage || t('rxBlurryRetakeBanner')) : (res.retakeMessage || t('rxBlurryRetakeBanner'));
+        showToast(msg, 'warn');
+        if (statusTxt) statusTxt.textContent = msg;
+      } else if (effStatus === 'no_nearby_shop') {
+        const msg = res.message || t('rxNoNearbyShopAlert');
+        showToast(msg, 'warn');
+        if (statusTxt) statusTxt.textContent = msg;
+      } else {
+        showToast(res.message || 'Prescription submitted for Admin & Pharmacist verification.', 'success');
+        if (statusTxt) statusTxt.textContent = 'Submitted ID: #' + String(scan.id || '').slice(0, 8) + ' — ' + humanScanStatus(effStatus);
+      }
+
+      await loadPatientScans();
+      goToRxStep(5);
+    } catch (err) {
+      if (err.status === 401) {
+        goToRxStep(1);
+        openAuthModal();
+      } else if (err.status === 403) {
+        await loadUserConsents();
+        goToRxStep(2);
+      }
+      if (statusTxt) statusTxt.textContent = err.message;
+      showToast(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+      if (spinner) spinner.classList.add('hidden');
+    }
+  }
+
+  async function loadPatientScans() {
+    if (!state.user) {
+      pState.scanner.myScans = [];
+      renderPatientScans();
+      renderOrdersRxLinkBox();
+      return;
+    }
+    try {
+      const res = await apiJson('/api/prescriptions', { method: 'GET' });
+      pState.scanner.myScans = Array.isArray(res.scans) ? res.scans : [];
+      if (!pState.scanner.myScans.some((s) => s.id === pState.scanner.selectedScanId) && pState.scanner.myScans.length) {
+        pState.scanner.selectedScanId = pState.scanner.myScans[0].id;
+      }
+      renderPatientScans();
+      renderOrdersRxLinkBox();
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  function renderPatientScans() {
+    const strip = $('rx-my-scans-list');
+    const statusBox = $('rx-active-status-box');
+    const approvedSec = $('rx-approved-results-section');
+    if (!strip || !statusBox || !approvedSec) return;
+
+    const scans = pState.scanner.myScans;
+    if (!scans.length) {
+      strip.innerHTML = '';
+      statusBox.innerHTML = '<p class="text-muted">' + escapeHtml(t('rxNoScansYet')) + '</p>';
+      approvedSec.classList.add('hidden');
+      return;
+    }
+
+    strip.innerHTML = scans
+      .map((s) => {
+        const active = s.id === pState.scanner.selectedScanId;
+        return (
+          '<button type="button" class="pill-filter' + (active ? ' active' : '') + '" data-rx-select-scan="' + escapeHtml(s.id) + '">' +
+            '#' + escapeHtml(String(s.id || '').slice(0, 8)) + ' · ' + escapeHtml(humanScanStatus(s.status)) +
+          '</button>'
+        );
+      })
+      .join('');
+
+    strip.querySelectorAll('[data-rx-select-scan]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pState.scanner.selectedScanId = btn.getAttribute('data-rx-select-scan');
+        renderPatientScans();
+      });
+    });
+
+    const scan = scans.find((s) => s.id === pState.scanner.selectedScanId) || scans[0];
+    const st = String(scan.status || 'pending_admin_review');
+    const isApproved = isApprovedScanStatus(st);
+
+    const tlStages = [
+      { key: 'pending_admin_review', label: t('rxTlPending') },
+      { key: 'routed_to_store', label: t('rxTlRouted') },
+      { key: 'awaiting_admin_approval', label: t('rxTlAwaiting') },
+      { key: 'approved', label: t('rxTlApproved') }
+    ];
+    const stageOrder = {
+      pending_admin_review: 0,
+      pending_admin_routing: 0,
+      routed_to_store: 1,
+      awaiting_admin_approval: 2,
+      approved: 3,
+      store_confirmed: 3
+    };
+    const activeIdx = stageOrder[st] !== undefined ? stageOrder[st] : -1;
+
+    const tlHtml =
+      '<div class="rx-timeline">' +
+        tlStages
+          .map((stg, idx) => {
+            let cls = '';
+            if (activeIdx > idx || (isApproved && idx === 3)) cls = ' is-complete';
+            else if (activeIdx === idx) cls = ' is-current';
+            else if (activeIdx === -1 && idx === 0) cls = ' is-alert';
+            return (
+              '<div class="rx-tl-node' + cls + '">' +
+                '<strong>' + escapeHtml((idx + 1) + '. ' + stg.label) + '</strong>' +
+                '<span>' + (cls === ' is-complete' ? 'Done' : cls === ' is-current' ? 'In Progress' : cls === ' is-alert' ? 'Action Needed' : 'Pending') + '</span>' +
+              '</div>'
+            );
+          })
+          .join('') +
+      '</div>';
+
+    let noticeHtml = '';
+    if (st === 'blurry_retake') {
+      noticeHtml =
+        '<div class="alert alert-danger" role="alert">' +
+          '<svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>' +
+          '<div class="alert-content"><strong>' + escapeHtml(t('rxBlurryRetakeBanner')) + '</strong>' +
+            (scan.rejection_reason ? '<div>' + escapeHtml(scan.rejection_reason) + '</div>' : '') +
+            '<div style="margin-top:0.4rem;"><button type="button" class="btn btn-primary btn-pill btn-sm" id="btn-rx-retake-from-status">' + escapeHtml(t('rxRetakeBtn')) + '</button></div>' +
+          '</div>' +
+        '</div>';
+    } else if (st === 'no_nearby_shop') {
+      noticeHtml =
+        '<div class="alert alert-warn" role="alert">' +
+          '<svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>' +
+          '<div class="alert-content"><strong>' + escapeHtml(t('rxNoNearbyShopAlert')) + '</strong>' +
+            '<div style="margin-top:0.4rem;"><button type="button" class="btn btn-secondary btn-pill btn-sm" id="btn-rx-change-location">Update Location</button></div>' +
+          '</div>' +
+        '</div>';
+    } else if (st === 'rejected') {
+      noticeHtml =
+        '<div class="alert alert-danger" role="alert">' +
+          '<svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>' +
+          '<div class="alert-content"><strong>' + escapeHtml(t('rxRejectedBanner')) + '</strong>' +
+            (scan.rejection_reason ? '<div>Reason: ' + escapeHtml(scan.rejection_reason) + '</div>' : '') +
+          '</div>' +
+        '</div>';
+    } else if (!isApproved) {
+      // STRICT SAFETY GATE: zero medicine names/salts/AI drafts rendered before Admin Approval!
+      noticeHtml =
+        '<div class="rx-safety-gate-box" role="status">' +
+          '<svg class="icon icon-md text-primary" aria-hidden="true"><use href="#i-shield-check"/></svg>' +
+          '<div>' +
+            '<strong>' + escapeHtml(t('rxSafetyGateTitle')) + '</strong>' +
+            '<p style="font-size:var(--text-sm);margin-top:0.2rem;">' + escapeHtml(t('rxSafetyGateBody')) + '</p>' +
+          '</div>' +
+        '</div>';
+    }
+
+    statusBox.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">' +
+        '<strong>Scan #' + escapeHtml(String(scan.id || '').slice(0, 8)) + ' · ' + escapeHtml(formatDateShort(scan.created_at)) + '</strong>' +
+        '<span class="badge ' + escapeHtml(statusBadgeClass(st)) + '">' + escapeHtml(humanScanStatus(st)) + '</span>' +
+      '</div>' +
+      tlHtml +
+      noticeHtml;
+
+    if ($('btn-rx-retake-from-status')) {
+      $('btn-rx-retake-from-status').addEventListener('click', () => goToRxStep(4));
+    }
+    if ($('btn-rx-change-location')) {
+      $('btn-rx-change-location').addEventListener('click', () => goToRxStep(3));
+    }
+
+    // STRICTLY gate approved results section!
+    if (!isApproved) {
+      approvedSec.classList.add('hidden');
+      return;
+    }
+
+    renderApprovedScanResults(scan);
+  }
+
+  function renderApprovedScanResults(scan) {
+    const approvedSec = $('rx-approved-results-section');
+    const medsList = $('rx-approved-meds-list');
+    const readBadge = $('rx-approved-readability-badge');
+    const metaEl = $('rx-approved-meta');
+    const altWrap = $('rx-alternatives-wrap');
+    const altGrid = $('rx-alternatives-grid');
+    if (!approvedSec || !medsList) return;
+
+    approvedSec.classList.remove('hidden');
+
+    const readObj = scan.readability || {};
+    const readCount = Number(readObj.readCount ?? scan.read_count ?? 0);
+    const totalCount = Number(readObj.totalCount ?? scan.total_count ?? 0);
+    const readPct = readObj.readabilityPct !== undefined && readObj.readabilityPct !== null
+      ? Math.round(Number(readObj.readabilityPct))
+      : (scan.readability_pct !== undefined && scan.readability_pct !== null
+        ? Math.round(Number(scan.readability_pct))
+        : (totalCount > 0 ? Math.round((readCount / totalCount) * 100) : 0));
+    const readLabel = readObj.readabilityLabel || scan.readabilityLabel || (totalCount > 0 ? (readCount + ' of ' + totalCount + ' = ' + readPct + '%') : '');
+    if (readBadge) {
+      readBadge.textContent = readLabel
+        ? t('rxReadabilityLabel') + ': ' + readLabel
+        : 'Pharmacist Verified';
+    }
+    if (metaEl) {
+      metaEl.textContent =
+        'Approved ' + formatDateShort(scan.approved_at || scan.confirmed_at || scan.created_at) +
+        (scan.approved_by ? ' · By: ' + scan.approved_by : '');
+    }
+
+    const rawVerified =
+      Array.isArray(scan.verifiedMedicines) && scan.verifiedMedicines.length
+        ? scan.verifiedMedicines
+        : Array.isArray(scan.pharmacist_medicines) && scan.pharmacist_medicines.length
+          ? scan.pharmacist_medicines
+          : Array.isArray(scan.extracted_medicines)
+            ? scan.extracted_medicines
+            : [];
+
+    medsList.innerHTML = rawVerified.length
+      ? rawVerified
+          .map((m) => {
+            const mStatus = String(m.status || 'confirmed').toLowerCase();
+            const isUnread = mStatus === 'unreadable';
+            const isOos = mStatus === 'out_of_stock';
+            const name = m.name || m.brandName || m.brand_name || (isUnread ? 'Unreadable line' : 'Medicine');
+            const salt = m.salt || m.chemicalSalt || m.chemical_salt || m.genericSalt || '';
+            const strength = m.strength || '';
+            const form = m.form || '';
+            const dosage = m.dosage || m.dosageFrequency || '';
+            const duration = m.duration || '';
+            const sched = m.schedule_class || m.scheduleClass || '';
+            return (
+              '<div class="rx-approved-card' + (isUnread ? ' is-unreadable' : '') + '">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">' +
+                  '<strong>' + escapeHtml(name) + (strength ? ' ' + escapeHtml(strength) : '') + '</strong>' +
+                  '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' +
+                    (isUnread ? '<span class="rx-unreadable-badge">' + escapeHtml(t('rxUnreadableBadge')) + '</span>' : '') +
+                    (isOos ? '<span class="badge stock-badge-out">Out of Stock</span>' : (!isUnread ? '<span class="badge stock-badge-in">Verified</span>' : '')) +
+                    (sched && sched !== 'OTC' ? '<span class="schedule-badge">' + escapeHtml('Schedule ' + sched) + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+                (salt ? '<div class="text-muted" style="font-size:var(--text-xs);">Salt: ' + escapeHtml(salt) + (form ? ' · Form: ' + escapeHtml(form) : '') + '</div>' : '') +
+                ((dosage || duration)
+                  ? '<div class="form-hint">' + escapeHtml([dosage ? 'Dosage: ' + dosage : '', duration ? 'Duration: ' + duration : ''].filter(Boolean).join(' · ')) + '</div>'
+                  : '') +
+                (m.substituteNote ? '<div class="form-hint">Pharmacist note: ' + escapeHtml(m.substituteNote) + '</div>' : '') +
+              '</div>'
+            );
+          })
+          .join('')
+      : '<p class="text-muted">No verified medicine lines attached.</p>';
+
+    // Strict cheaper in-stock same-salt, same-strength, same-form alternatives
+    const alts = Array.isArray(scan.alternatives) ? scan.alternatives : [];
+    if (altWrap && altGrid) {
+      altWrap.classList.toggle('hidden', alts.length === 0);
+      altGrid.innerHTML = alts
+        .map((alt, idx) => {
+          const altId = scan.id + ':' + idx;
+          const acked = Boolean(pState.scanner.altAcks[altId]);
+          const altPrice = Number(alt.store_price ?? alt.price ?? alt.janAushadhiRate ?? 0);
+          const origPrice = Number(alt.original_price ?? alt.originalPrice ?? alt.brandedMrp ?? 0);
+          const savings = origPrice > altPrice ? origPrice - altPrice : Number(alt.savings || 0);
+          const altName = alt.medicine_name || alt.brand_name || alt.name || 'Generic Equivalent';
+          const note = alt.doctorConsultNote || t('rxAltsConsultNote');
+          return (
+            '<div class="rx-alt-card">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">' +
+                '<strong>' + escapeHtml(altName) + '</strong>' +
+                '<span class="badge badge-success">Pharmacist Approved</span>' +
+              '</div>' +
+              '<div class="text-muted" style="font-size:var(--text-xs);">' +
+                escapeHtml([alt.salt_normalized || alt.salt, alt.strength_normalized || alt.strength, alt.form_normalized || alt.form].filter(Boolean).join(' · ')) +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">' +
+                (origPrice > 0 ? '<span class="price-mrp">' + escapeHtml(formatMoney(origPrice)) + '</span>' : '') +
+                '<span class="price-pmbjp">' + escapeHtml(formatMoney(altPrice)) + '</span>' +
+                (savings > 0 ? '<span class="price-save">Save ' + escapeHtml(formatMoney(savings)) + '</span>' : '') +
+                '<span class="badge stock-badge-in">In Stock</span>' +
+              '</div>' +
+              '<label class="rx-alt-ack-label">' +
+                '<input type="checkbox" data-alt-ack="' + escapeHtml(altId) + '"' + (acked ? ' checked' : '') + '>' +
+                '<span>' + escapeHtml(note) + '</span>' +
+              '</label>' +
+              '<button type="button" class="btn btn-primary btn-pill btn-sm" data-alt-add-idx="' + idx + '"' + (acked ? '' : ' disabled') + '>Add Substitute to COD Cart</button>' +
+            '</div>'
+          );
+        })
+        .join('');
+
+      altGrid.querySelectorAll('[data-alt-ack]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const aid = cb.getAttribute('data-alt-ack');
+          pState.scanner.altAcks[aid] = cb.checked;
+          const idx = Number(aid.split(':').pop());
+          const addBtn = altGrid.querySelector('[data-alt-add-idx="' + idx + '"]');
+          if (addBtn) addBtn.disabled = !cb.checked;
+        });
+      });
+
+      altGrid.querySelectorAll('[data-alt-add-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-alt-add-idx'));
+          const alt = alts[idx];
+          if (!alt) return;
+          addMedicineToCart({
+            catalogId: alt.catalogId || null,
+            drugCode: alt.drug_code || alt.drugCode || undefined,
+            name: alt.medicine_name || alt.brand_name || alt.name || 'Generic Equivalent',
+            salt: alt.salt_normalized || alt.salt || '',
+            unitPrice: Number(alt.store_price ?? alt.price ?? 20),
+            rxRequired: alt.schedule_class && alt.schedule_class !== 'OTC',
+            scheduleClass: alt.schedule_class || 'H',
+            isSubstitute: true,
+            pharmacistApproved: alt.pharmacistApproved !== false,
+            doctorConsultAcknowledged: true
+          }, false);
+          pState.orders.selectedScanId = scan.id;
+          if (scan.assigned_store_id) pState.orders.selectedStoreId = scan.assigned_store_id;
+          renderOrdersRxLinkBox();
+        });
+      });
+    }
+
+    const orderBtn = $('btn-order-approved-rx');
+    if (orderBtn) {
+      orderBtn.onclick = () => {
+        rawVerified
+          .filter((m) => String(m.status || 'confirmed').toLowerCase() === 'confirmed')
+          .forEach((m) => {
+            addMedicineToCart({
+              catalogId: m.catalogId || m.drug_code || null,
+              name: m.name || m.brandName || m.brand_name || m.salt,
+              salt: m.salt || m.chemicalSalt || '',
+              unitPrice: Number(m.store_price ?? m.janAushadhiRate ?? 25),
+              rxRequired: m.schedule_class && m.schedule_class !== 'OTC',
+              scheduleClass: m.schedule_class || 'H'
+            }, true);
+          });
+        pState.orders.selectedScanId = scan.id;
+        if (scan.assigned_store_id) pState.orders.selectedStoreId = scan.assigned_store_id;
+        renderOrdersRxLinkBox();
+        navigateTo('orders');
+        switchOrdersTab('medicine');
+        showToast('Approved medicines added to your COD cart.', 'success');
+      };
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 4. Notifications Bell & Panel
    * ------------------------------------------------------------------------ */
   async function loadNotifications() {
     if (!state.user) {
@@ -396,11 +1482,10 @@
     listEl.innerHTML = pState.notifications
       .map((n, idx) => {
         const unreadCls = n.is_read ? '' : ' is-unread';
-        const hasConfirmedMeds =
-          n.type === 'prescription_confirmed' &&
+        const isApprovedNotif =
+          (n.type === 'prescription_approved' || n.type === 'prescription_confirmed') &&
           n.metadata &&
-          Array.isArray(n.metadata.confirmedMedicines) &&
-          n.metadata.confirmedMedicines.length > 0;
+          n.metadata.scanId;
         return (
           '<div class="notif-item' + unreadCls + '">' +
             '<div style="min-width:0;flex:1;">' +
@@ -410,8 +1495,8 @@
               '</div>' +
               '<p class="text-muted" style="font-size:var(--text-sm);margin-top:2px;">' + escapeHtml(n.message) + '</p>' +
               '<div class="form-hint">' + escapeHtml(formatDateShort(n.created_at)) + '</div>' +
-              (hasConfirmedMeds
-                ? '<div style="margin-top:0.45rem;"><button type="button" class="btn btn-terracotta btn-pill btn-sm" data-notif-order-idx="' + idx + '">' + escapeHtml(t('btnOrderConfirmedMeds')) + '</button></div>'
+              (isApprovedNotif
+                ? '<div style="margin-top:0.45rem;"><button type="button" class="btn btn-terracotta btn-pill btn-sm" data-notif-open-scan="' + escapeHtml(n.metadata.scanId) + '">View Approved Rx</button></div>'
                 : '') +
             '</div>' +
             (!n.is_read
@@ -426,30 +1511,17 @@
       btn.addEventListener('click', () => markNotificationRead(btn.getAttribute('data-notif-read-id')));
     });
 
-    listEl.querySelectorAll('[data-notif-order-idx]').forEach((btn) => {
+    listEl.querySelectorAll('[data-notif-open-scan]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const n = pState.notifications[Number(btn.getAttribute('data-notif-order-idx'))];
-        if (!n || !n.metadata || !Array.isArray(n.metadata.confirmedMedicines)) return;
-        n.metadata.confirmedMedicines.forEach((cm) => {
-          addMedicineToCart({
-            catalogId: cm.catalogId || null,
-            name: cm.brandName || cm.chemicalSalt,
-            salt: cm.chemicalSalt || '',
-            unitPrice: cm.janAushadhiRate || 25
-          }, true);
-        });
-        if (n.metadata.storeId) {
-          pState.orders.selectedStoreId = n.metadata.storeId;
-        }
-        navigateTo('orders');
-        switchOrdersTab('medicine');
-        showToast(t('ordersConfirmedAddedToast'), 'success');
+        pState.scanner.selectedScanId = btn.getAttribute('data-notif-open-scan');
+        navigateTo('scanner');
+        goToRxStep(5);
       });
     });
   }
 
   /* ------------------------------------------------------------------------
-   * 3. Interactive Symptom Triage & Partner Doctor Consultation (#page-triage)
+   * 5. Interactive Symptom Triage & Partner Doctor Consultation
    * ------------------------------------------------------------------------ */
   async function loadPartnerDoctors() {
     try {
@@ -504,7 +1576,6 @@
         redFlag: Boolean(res.redFlag),
         redFlagNotice: res.redFlagNotice || ''
       });
-
       renderTriageState();
     } catch (err) {
       showToast(err.message, 'error');
@@ -531,7 +1602,6 @@
       logEl.scrollTop = logEl.scrollHeight;
     }
 
-    // Follow-up card
     const fuCard = $('triage-followup-card');
     const fuContainer = $('triage-followup-questions');
     const questions = pState.triage.followUpQuestions || [];
@@ -555,15 +1625,12 @@
 
       fuContainer.querySelectorAll('[data-triage-q]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const qid = btn.getAttribute('data-triage-q');
-          const val = btn.getAttribute('data-triage-val');
-          pState.triage.context[qid] = val;
+          pState.triage.context[btn.getAttribute('data-triage-q')] = btn.getAttribute('data-triage-val');
           renderTriageState();
         });
       });
     }
 
-    // Guidance card
     const gCard = $('triage-guidance-card');
     const gBody = $('triage-guidance-body');
     const uBadge = $('triage-urgency-badge');
@@ -606,13 +1673,8 @@
     const docs = pState.triage.doctors || [];
     if (!docs.length) {
       grid.innerHTML =
-        '<div class="card-muted" style="grid-column:1 / -1;display:flex;flex-direction:column;gap:0.45rem;">' +
+        '<div class="card-muted" style="grid-column:1 / -1;font-size:var(--text-sm);">' +
           '<strong>' + escapeHtml(t('triageNoDoctors')) + '</strong>' +
-          '<span class="text-soft" style="font-size:var(--text-xs);">' +
-            (state.lang === 'hi'
-              ? 'पार्टनर डॉक्टर सूची लोड करने के लिए बैकएंड डेटाबेस (Supabase) कनेक्शन सेटअप करें या एडमिन पैनल से डॉक्टर जोड़ें।'
-              : 'Partner doctor listings will appear once the backend Supabase directory is connected or doctors are added in Admin.') +
-          '</span>' +
         '</div>';
       return;
     }
@@ -721,7 +1783,7 @@
           preferredSlot,
           symptomSummary,
           triageUrgency: (pState.triage.guidance && pState.triage.guidance.urgency) || 'routine',
-          scanId: state.currentScanResult ? state.currentScanResult.submittedScanId : undefined
+          scanId: pState.scanner.selectedScanId || undefined
         }
       });
       showToast(t('triageBookedToast') + ' ' + (res.meetingCode || ''), 'success');
@@ -734,95 +1796,7 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 4. Prescription Submit for Medical Store Confirmation (#page-scanner)
-   * ------------------------------------------------------------------------ */
-  async function handleSubmitScanForStore() {
-    if (!state.currentScanResult) {
-      showToast(t('toastNeedImage'), 'warn');
-      return;
-    }
-    if (!state.user) {
-      showToast(t('scanNeedAuthSubmit'), 'warn');
-      openAuthModal();
-      return;
-    }
-
-    let imageBase64 = state.currentScanResult.imageBase64 || (state.uploadedFile && state.uploadedFile.dataUrl) || '';
-    let mimeType = state.currentScanResult.mimeType || (state.uploadedFile && state.uploadedFile.mimeType) || 'image/jpeg';
-
-    if (!imageBase64 && state.currentScanResult.sampleId) {
-      const sample = (DATA.SAMPLES_DATA || {})[state.currentScanResult.sampleId];
-      if (sample && sample.image) {
-        try {
-          const r = await fetch(sample.image);
-          const blob = await r.blob();
-          imageBase64 = await new Promise((resolve) => {
-            const rd = new FileReader();
-            rd.onload = () => resolve(typeof rd.result === 'string' ? rd.result : '');
-            rd.readAsDataURL(blob);
-          });
-          mimeType = sample.mimeType || blob.type || 'image/jpeg';
-        } catch (_) {
-          /* handled below */
-        }
-      }
-    }
-
-    if (!imageBase64) {
-      showToast(t('scanNeedImageSubmit'), 'error');
-      return;
-    }
-
-    const btn = $('btn-submit-for-store');
-    if (btn) btn.disabled = true;
-    try {
-      const res = await apiJson('/api/prescriptions?action=submit', {
-        method: 'POST',
-        body: {
-          imageBase64,
-          mimeType,
-          detectedCondition: state.currentScanResult.detectedCondition || '',
-          extractedMedicines: state.currentScanResult.rawMedicines || [],
-          conditionPredictions: state.currentScanResult.conditionPredictions || [],
-          overallConfidencePct: state.currentScanResult.overallConfidencePct || 0,
-          ocrMode: state.currentScanResult.ocrSource || 'govt-dataset-matcher',
-          sampleId: state.currentScanResult.sampleId || undefined,
-          lang: state.lang
-        }
-      });
-      state.currentScanResult.submittedScanId = res.scan.id;
-      const statusEl = $('scan-submit-status-text');
-      if (statusEl) {
-        statusEl.textContent = t('scanSubmittedStatus', { id: res.scan.id.slice(0, 8) });
-      }
-      showToast(t('scanSubmittedToast'), 'success');
-    } catch (err) {
-      showToast(err.message, 'error');
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  function handleOrderScannedMedicines() {
-    if (!state.currentScanResult || !(state.currentScanResult.items || []).length) {
-      showToast(t('toastNeedImage'), 'warn');
-      return;
-    }
-    state.currentScanResult.items.forEach((it) => {
-      addMedicineToCart({
-        catalogId: it.catalogId || null,
-        name: it.brand || it.salt,
-        salt: it.salt || '',
-        unitPrice: Number.isFinite(Number(it.janRate)) ? Number(it.janRate) : 25
-      }, true);
-    });
-    navigateTo('orders');
-    switchOrdersTab('medicine');
-    showToast(t('scanAddedToCartToast'), 'success');
-  }
-
-  /* ------------------------------------------------------------------------
-   * 5. Home Medicine Ordering & Pathology Checkups (#page-orders)
+   * 6. Home Medicine Ordering (Rx-Gated) & Pathology Checkups
    * ------------------------------------------------------------------------ */
   function addMedicineToCart(item, silentToast) {
     if (!item || !item.name) return;
@@ -834,16 +1808,56 @@
     } else {
       pState.orders.cart.push({
         catalogId: item.catalogId || null,
+        drug_code: item.drugCode || item.drug_code || undefined,
         name: item.name,
         salt: item.salt || '',
         qty: 1,
-        unitPrice: Number(item.unitPrice || 20)
+        unitPrice: Number(item.unitPrice || 20),
+        rxRequired: Boolean(item.rxRequired),
+        scheduleClass: item.scheduleClass || '',
+        isSubstitute: Boolean(item.isSubstitute),
+        pharmacistApproved: Boolean(item.pharmacistApproved),
+        doctorConsultAcknowledged: Boolean(item.doctorConsultAcknowledged)
       });
     }
     renderOrderCart();
+    renderOrdersRxLinkBox();
     if (!silentToast) {
       showToast(item.name + ' ' + t('ordersAddedCartToast'), 'success');
     }
+  }
+
+  function renderOrdersRxLinkBox() {
+    const box = $('orders-rx-link-box');
+    const msg = $('orders-rx-gate-msg');
+    const sel = $('orders-approved-scan-select');
+    const subWrap = $('orders-sub-ack-wrap');
+    if (!box || !msg || !sel) return;
+
+    const approved = pState.scanner.myScans.filter((s) => isApprovedScanStatus(s.status));
+    if (approved.length && !approved.some((s) => s.id === pState.orders.selectedScanId)) {
+      pState.orders.selectedScanId = approved[0].id;
+    }
+
+    if (approved.length) {
+      box.classList.remove('is-warning');
+      msg.textContent = 'Linked Approved Rx: #' + String(pState.orders.selectedScanId || approved[0].id).slice(0, 8) + ' (eligible for Rx / Schedule H/H1/X checkout).';
+      sel.classList.remove('hidden');
+      sel.innerHTML = approved
+        .map((s) => '<option value="' + escapeHtml(s.id) + '"' + (s.id === pState.orders.selectedScanId ? ' selected' : '') + '>#' + escapeHtml(String(s.id).slice(0, 8)) + ' — Approved ' + escapeHtml(formatDateShort(s.approved_at || s.confirmed_at || s.created_at)) + '</option>')
+        .join('');
+      sel.onchange = () => {
+        pState.orders.selectedScanId = sel.value;
+        renderOrdersRxLinkBox();
+      };
+    } else {
+      box.classList.add('is-warning');
+      msg.textContent = t('ordersRxGateNeedApproved');
+      sel.classList.add('hidden');
+    }
+
+    const hasSub = pState.orders.cart.some((c) => c.isSubstitute);
+    if (subWrap) subWrap.classList.toggle('hidden', !hasSub);
   }
 
   function switchOrdersTab(tabName) {
@@ -884,17 +1898,6 @@
       pState.orders.stores = [];
       pState.orders.labs = [];
       renderPartnersForOrders();
-      const emptyMsg = state.lang === 'hi'
-        ? 'पार्टनर स्टोर और पैथोलॉजी लैब सूची अभी उपलब्ध नहीं है — Supabase डेटाबेस कनेक्ट होते ही यहां नजदीकी विकल्प दिखेंगे।'
-        : 'Partner medical stores and pathology labs are temporarily unavailable. Connect the Supabase directory in deployment settings to load live partner listings.';
-      const storesGrid = $('orders-stores-grid');
-      if (storesGrid) {
-        storesGrid.innerHTML = '<div class="card-muted" style="grid-column:1 / -1;font-size:var(--text-sm);color:var(--text-muted);">' + escapeHtml(emptyMsg) + '</div>';
-      }
-      const labsGrid = $('orders-labs-grid');
-      if (labsGrid) {
-        labsGrid.innerHTML = '<div class="card-muted" style="grid-column:1 / -1;font-size:var(--text-sm);color:var(--text-muted);">' + escapeHtml(emptyMsg) + '</div>';
-      }
     }
   }
 
@@ -997,6 +2000,8 @@
           '<div class="cart-item-row">' +
             '<div style="min-width:0;flex:1;">' +
               '<strong>' + escapeHtml(item.name) + '</strong>' +
+              (item.isSubstitute ? ' <span class="badge badge-warn">Substitute</span>' : '') +
+              (item.rxRequired ? ' <span class="schedule-badge">Rx</span>' : '') +
               '<div class="form-hint">' + escapeHtml(item.salt) + ' · ' + escapeHtml(formatMoney(item.unitPrice)) + '</div>' +
             '</div>' +
             '<div class="qty-stepper">' +
@@ -1018,12 +2023,12 @@
         if (pState.orders.cart[idx].qty > 1) pState.orders.cart[idx].qty -= 1;
         else pState.orders.cart.splice(idx, 1);
         renderOrderCart();
+        renderOrdersRxLinkBox();
       });
     });
     listEl.querySelectorAll('[data-cart-inc]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-cart-inc'));
-        pState.orders.cart[idx].qty += 1;
+        pState.orders.cart[Number(btn.getAttribute('data-cart-inc'))].qty += 1;
         renderOrderCart();
       });
     });
@@ -1048,6 +2053,13 @@
       return;
     }
 
+    const hasSub = pState.orders.cart.some((c) => c.isSubstitute);
+    const subAcked = $('orders-sub-ack-checkbox') ? $('orders-sub-ack-checkbox').checked : false;
+    if (hasSub && !subAcked) {
+      showToast(t('ordersSubAckWarn'), 'warn');
+      return;
+    }
+
     const btn = $('btn-place-med-order');
     if (btn) btn.disabled = true;
     try {
@@ -1056,7 +2068,8 @@
         body: {
           orderType: 'medicine',
           partnerId,
-          scanId: state.currentScanResult ? state.currentScanResult.submittedScanId : undefined,
+          scanId: pState.orders.selectedScanId || undefined,
+          doctorConsultAcknowledged: hasSub ? subAcked : undefined,
           items: pState.orders.cart,
           deliveryAddress,
           pincode,
@@ -1065,6 +2078,7 @@
       });
       pState.orders.cart = [];
       renderOrderCart();
+      renderOrdersRxLinkBox();
       showToast(t('ordersMedPlacedToast'), 'success');
       await Promise.all([loadOrderHistory(), loadNotifications()]);
       switchOrdersTab('history');
@@ -1177,8 +2191,37 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 6. Partner Medical Store Confirmation Desk (#page-store-confirm)
+   * 7. Pharmacist Store Desk (Account + Legacy Key, Inventory, Editor)
    * ------------------------------------------------------------------------ */
+  function switchStoreAuthTab(tab) {
+    pState.store.authTab = tab;
+    if ($('store-login-tab-account')) {
+      $('store-login-tab-account').classList.toggle('active', tab === 'account');
+      $('store-login-tab-account').setAttribute('aria-selected', String(tab === 'account'));
+    }
+    if ($('store-login-tab-key')) {
+      $('store-login-tab-key').classList.toggle('active', tab === 'key');
+      $('store-login-tab-key').setAttribute('aria-selected', String(tab === 'key'));
+    }
+    if ($('store-account-login-form')) $('store-account-login-form').classList.toggle('hidden', tab !== 'account');
+    if ($('store-login-form')) $('store-login-form').classList.toggle('hidden', tab !== 'key');
+  }
+
+  function switchStoreSubTab(subTab) {
+    pState.store.subTab = subTab;
+    if ($('store-subtab-queue')) {
+      $('store-subtab-queue').classList.toggle('active', subTab === 'queue');
+      $('store-subtab-queue').setAttribute('aria-selected', String(subTab === 'queue'));
+    }
+    if ($('store-subtab-inventory')) {
+      $('store-subtab-inventory').classList.toggle('active', subTab === 'inventory');
+      $('store-subtab-inventory').setAttribute('aria-selected', String(subTab === 'inventory'));
+    }
+    if ($('store-workspace-queue')) $('store-workspace-queue').classList.toggle('hidden', subTab !== 'queue');
+    if ($('store-workspace-inventory')) $('store-workspace-inventory').classList.toggle('hidden', subTab !== 'inventory');
+    if (subTab === 'inventory') loadStoreInventory();
+  }
+
   async function checkStoreSession() {
     try {
       const res = await apiJson('/api/store?action=session', { method: 'GET' });
@@ -1187,7 +2230,6 @@
     } catch (_) {
       pState.store.authenticated = false;
     }
-    // Load stores for login dropdown
     try {
       const pRes = await apiJson('/api/partners?type=medical_store', { method: 'GET' });
       pState.store.stores = Array.isArray(pRes.medical_stores) ? pRes.medical_stores : [];
@@ -1204,7 +2246,7 @@
     }
     renderStoreVisibility();
     if (pState.store.authenticated) {
-      await loadStoreQueue();
+      await Promise.all([loadStoreQueue(), loadStoreInventory()]);
     }
   }
 
@@ -1213,6 +2255,30 @@
     if ($('store-unlock-panel')) $('store-unlock-panel').classList.toggle('hidden', authed);
     if ($('store-desk-panel')) $('store-desk-panel').classList.toggle('hidden', !authed);
     if ($('btn-store-lock')) $('btn-store-lock').classList.toggle('hidden', !authed);
+  }
+
+  async function handleStoreAccountLogin(ev) {
+    ev.preventDefault();
+    const email = ($('store-email-input') ? $('store-email-input').value : '').trim().toLowerCase();
+    const password = ($('store-password-input') ? $('store-password-input').value : '');
+    if (!email || !password) {
+      showToast('Enter pharmacist email and password.', 'warn');
+      return;
+    }
+    try {
+      const res = await apiJson('/api/store?action=login', {
+        method: 'POST',
+        body: { email, password }
+      });
+      pState.store.authenticated = Boolean(res.authenticated);
+      pState.store.storeId = res.storeId || '';
+      if ($('store-password-input')) $('store-password-input').value = '';
+      renderStoreVisibility();
+      await Promise.all([loadStoreQueue(), loadStoreInventory()]);
+      showToast(t('storeUnlockedToast'), 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
   }
 
   async function handleStoreLogin(ev) {
@@ -1224,7 +2290,7 @@
       return;
     }
     try {
-      const res = await apiJson('/api/store/login', {
+      const res = await apiJson('/api/store?action=login', {
         method: 'POST',
         body: { accessKey, storeId: storeId || undefined }
       });
@@ -1232,7 +2298,7 @@
       pState.store.storeId = res.storeId || '';
       if ($('store-access-key-input')) $('store-access-key-input').value = '';
       renderStoreVisibility();
-      await loadStoreQueue();
+      await Promise.all([loadStoreQueue(), loadStoreInventory()]);
       showToast(t('storeUnlockedToast'), 'success');
     } catch (err) {
       showToast(err.message, 'error');
@@ -1252,12 +2318,13 @@
   async function loadStoreQueue() {
     if (!pState.store.authenticated) return;
     try {
-      const res = await apiJson('/api/store/queue', { method: 'GET' });
+      const res = await apiJson('/api/store?action=queue', { method: 'GET' });
       pState.store.queue = Array.isArray(res.queue) ? res.queue : [];
+      pState.store.awaitingApproval = Array.isArray(res.awaitingApproval) ? res.awaitingApproval : [];
       pState.store.confirmedHistory = Array.isArray(res.confirmedHistory) ? res.confirmedHistory : [];
       if (Array.isArray(res.stores)) pState.store.stores = res.stores;
 
-      const allScans = [...pState.store.queue, ...pState.store.confirmedHistory];
+      const allScans = [...pState.store.queue, ...pState.store.awaitingApproval, ...pState.store.confirmedHistory];
       if (!allScans.some((s) => s.id === pState.store.selectedScanId) && allScans.length) {
         selectStoreScan(allScans[0].id);
       } else {
@@ -1268,22 +2335,109 @@
     }
   }
 
+  async function loadStoreInventory() {
+    if (!pState.store.authenticated) return;
+    try {
+      const qs = pState.store.storeId ? '&storeId=' + encodeURIComponent(pState.store.storeId) : '';
+      const res = await apiJson('/api/store?action=inventory' + qs, { method: 'GET' });
+      pState.store.inventory = Array.isArray(res.inventory) ? res.inventory : [];
+      renderStoreInventory();
+    } catch (_) {
+      pState.store.inventory = [];
+      renderStoreInventory();
+    }
+  }
+
+  function renderStoreInventory() {
+    const box = $('store-inventory-list');
+    if (!box) return;
+    if (!pState.store.inventory.length) {
+      box.innerHTML = '<p class="text-muted">' + escapeHtml(t('storeInventoryEmpty')) + '</p>';
+      return;
+    }
+
+    box.innerHTML = pState.store.inventory
+      .map((item, idx) => (
+        '<div class="store-inventory-row" data-inv-idx="' + idx + '">' +
+          '<div>' +
+            '<strong>' + escapeHtml(item.medicine_name || item.brand_name || item.drug_code) + '</strong>' +
+            '<div class="form-hint">' + escapeHtml([item.salt_normalized, item.strength_normalized, item.form_normalized, item.schedule_class].filter(Boolean).join(' · ')) + '</div>' +
+          '</div>' +
+          '<label class="admin-check-row" style="min-height:36px;">' +
+            '<input type="checkbox" data-inv-instock="' + idx + '"' + (item.in_stock ? ' checked' : '') + '>' +
+            '<span>In Stock</span>' +
+          '</label>' +
+          '<input type="number" min="0" class="form-input" data-inv-qty="' + idx + '" value="' + escapeHtml(item.stock_qty ?? 0) + '" aria-label="Stock quantity">' +
+          '<input type="number" min="0" step="0.5" class="form-input" data-inv-price="' + idx + '" value="' + escapeHtml(item.store_price ?? item.mrp ?? 0) + '" aria-label="Store price">' +
+          '<button type="button" class="btn btn-primary btn-pill btn-sm" data-inv-save="' + idx + '">' + escapeHtml(t('storeSaveInventoryBtn')) + '</button>' +
+        '</div>'
+      ))
+      .join('');
+
+    box.querySelectorAll('[data-inv-save]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const idx = Number(btn.getAttribute('data-inv-save'));
+        const item = pState.store.inventory[idx];
+        if (!item) return;
+        const inStockEl = box.querySelector('[data-inv-instock="' + idx + '"]');
+        const qtyEl = box.querySelector('[data-inv-qty="' + idx + '"]');
+        const priceEl = box.querySelector('[data-inv-price="' + idx + '"]');
+        btn.disabled = true;
+        try {
+          await apiJson('/api/store?action=inventory', {
+            method: 'POST',
+            body: {
+              id: item.id,
+              store_id: item.store_id || pState.store.storeId || undefined,
+              storeId: item.store_id || pState.store.storeId || undefined,
+              drug_code: item.drug_code,
+              in_stock: inStockEl ? inStockEl.checked : Boolean(item.in_stock),
+              stock_qty: qtyEl ? Math.max(0, Number(qtyEl.value) || 0) : item.stock_qty,
+              store_price: priceEl ? Math.max(0, Number(priceEl.value) || 0) : item.store_price
+            }
+          });
+          showToast(t('storeInventorySavedToast'), 'success');
+          await loadStoreInventory();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
   function selectStoreScan(scanId) {
     pState.store.selectedScanId = scanId;
     pState.store.zoom = 1;
     pState.store.rotate = 0;
-    const allScans = [...pState.store.queue, ...pState.store.confirmedHistory];
+    const allScans = [...pState.store.queue, ...pState.store.awaitingApproval, ...pState.store.confirmedHistory];
     const scan = allScans.find((s) => s.id === scanId);
     if (scan) {
-      const extracted = Array.isArray(scan.extracted_medicines) ? scan.extracted_medicines : [];
-      pState.store.confirmRows = extracted.length
-        ? extracted.map((m) => ({
-            brandName: m.brandName || (m.catalogMatch && m.catalogMatch.brand_name) || '',
-            chemicalSalt: m.genericSalt || (m.catalogMatch && m.catalogMatch.chemical_salt) || '',
-            catalogId: (m.catalogMatch && m.catalogMatch.id) || null,
-            strength: m.strength || ''
+      const source =
+        Array.isArray(scan.pharmacist_medicines) && scan.pharmacist_medicines.length
+          ? scan.pharmacist_medicines
+          : Array.isArray(scan.ai_raw_medicines) && scan.ai_raw_medicines.length
+            ? scan.ai_raw_medicines
+            : Array.isArray(scan.extracted_medicines)
+              ? scan.extracted_medicines
+              : [];
+      pState.store.confirmRows = source.length
+        ? source.map((m) => ({
+            name: m.name || m.brandName || (m.catalogMatch && m.catalogMatch.brand_name) || '',
+            salt: m.salt || m.genericSalt || (m.catalogMatch && m.catalogMatch.chemical_salt) || '',
+            strength: m.strength || '',
+            form: m.form || 'tablet',
+            release_type: m.release_type || 'ir',
+            dosage: m.dosage || m.dosageFrequency || '',
+            duration: m.duration || '',
+            schedule_class: m.schedule_class || 'H',
+            status: String(m.status || 'confirmed').toLowerCase() === 'unreadable' ? 'unreadable' : (m.status || 'confirmed'),
+            substituteApproved: Boolean(m.substituteApproved),
+            substituteNote: m.substituteNote || m.doctorConsultNote || '',
+            catalogId: (m.catalogMatch && m.catalogMatch.id) || m.catalogId || null
           }))
-        : [{ brandName: '', chemicalSalt: '', catalogId: null, strength: '' }];
+        : [{ name: '', salt: '', strength: '', form: 'tablet', release_type: 'ir', dosage: '', duration: '', schedule_class: 'H', status: 'confirmed', substituteApproved: false, substituteNote: '', catalogId: null }];
     }
     renderStoreDesk();
   }
@@ -1299,8 +2453,8 @@
 
   function renderStoreDesk() {
     const pending = pState.store.queue.length;
-    const confirmed = pState.store.confirmedHistory.length;
-    const allScans = [...pState.store.queue, ...pState.store.confirmedHistory];
+    const confirmed = pState.store.awaitingApproval.length + pState.store.confirmedHistory.length;
+    const allScans = [...pState.store.queue, ...pState.store.awaitingApproval, ...pState.store.confirmedHistory];
 
     if ($('store-kpi-pending')) $('store-kpi-pending').textContent = String(pending);
     if ($('store-kpi-confirmed')) $('store-kpi-confirmed').textContent = String(confirmed);
@@ -1314,8 +2468,7 @@
       tabsEl.innerHTML = allScans
         .map((s) => {
           const active = s.id === pState.store.selectedScanId;
-          const label = (s.user_name || s.user_email || 'Rx') + ' · ' + s.id.slice(0, 8) + ' (' + s.status + ')';
-          return '<button type="button" role="tab" class="pill-filter' + (active ? ' active' : '') + '" data-store-scan-id="' + escapeHtml(s.id) + '">' + escapeHtml(label) + '</button>';
+          return '<button type="button" role="tab" class="pill-filter' + (active ? ' active' : '') + '" data-store-scan-id="' + escapeHtml(s.id) + '">' + escapeHtml((s.user_name || 'Rx') + ' · #' + s.id.slice(0, 8) + ' (' + humanScanStatus(s.status) + ')') + '</button>';
         })
         .join('');
       tabsEl.querySelectorAll('[data-store-scan-id]').forEach((btn) => {
@@ -1326,11 +2479,11 @@
     const active = allScans.find((s) => s.id === pState.store.selectedScanId);
     if (!active) return;
 
-    if ($('store-viewer-title')) $('store-viewer-title').textContent = 'Rx ' + active.id.slice(0, 8);
+    if ($('store-viewer-title')) $('store-viewer-title').textContent = 'Rx #' + active.id.slice(0, 8);
     const badge = $('store-case-status-badge');
     if (badge) {
-      badge.textContent = active.status === 'store_confirmed' ? t('pharmaStatusApproved') : t('pharmaStatusPending');
-      badge.className = 'badge ' + (active.status === 'store_confirmed' ? 'badge-success' : 'badge-warn');
+      badge.textContent = humanScanStatus(active.status);
+      badge.className = 'badge ' + statusBadgeClass(active.status);
     }
 
     const img = $('pharma-viewer-img');
@@ -1343,22 +2496,34 @@
       $('store-case-patient').textContent = (active.user_name || 'Patient') + ' (' + (active.user_phone || active.user_email || '') + ')';
     }
     if ($('store-case-meta')) {
-      $('store-case-meta').textContent =
-        t('storeCondLabel') + ': ' + (active.detected_condition || 'General') +
-        ' · ' + t('storeScannerConfLabel') + ': ' + Math.round(Number(active.overall_confidence_pct || 0)) + '%';
+      const readTxt = active.readability && active.readability.readabilityLabel
+        ? 'Readability: ' + active.readability.readabilityLabel
+        : active.total_count
+          ? 'Readability: ' + (active.read_count || 0) + ' of ' + active.total_count + ' = ' + Math.round(Number(active.readability_pct || 0)) + '%'
+          : 'AI Confidence: ' + Math.round(Number(active.overall_confidence_pct || 0)) + '%';
+      $('store-case-meta').textContent = (active.detected_condition || 'General') + ' · ' + readTxt;
     }
 
     const extEl = $('store-extracted-list');
     if (extEl) {
-      const meds = Array.isArray(active.extracted_medicines) ? active.extracted_medicines : [];
+      const meds = Array.isArray(active.ai_raw_medicines) && active.ai_raw_medicines.length
+        ? active.ai_raw_medicines
+        : (Array.isArray(active.extracted_medicines) ? active.extracted_medicines : []);
       extEl.innerHTML = meds.length
         ? meds
-            .map((m) => (
-              '<div class="rx-med-item">' +
-                '<div><strong>' + escapeHtml(m.brandName || m.rawText) + '</strong><div class="form-hint">' + escapeHtml(m.genericSalt || '') + ' · ' + escapeHtml(m.dosageFrequency || '') + '</div></div>' +
-                '<span class="conf-pct-pill ' + (Number(m.confidencePct) >= 85 ? 'high' : Number(m.confidencePct) >= 65 ? 'medium' : 'low') + '">' + escapeHtml(Math.round(Number(m.confidencePct || 0))) + '%</span>' +
-              '</div>'
-            ))
+            .map((m) => {
+              const unread = String(m.status || '').toUpperCase() === 'UNREADABLE';
+              const pct = Math.round(Number(m.confidencePct ?? m.confidence ?? 0));
+              return (
+                '<div class="rx-med-item">' +
+                  '<div><strong>' + escapeHtml(m.name || m.brandName || m.rawText || 'Line') + '</strong>' +
+                    (unread ? ' <span class="rx-unreadable-badge">UNREADABLE</span>' : '') +
+                    '<div class="form-hint">' + escapeHtml([m.salt || m.genericSalt, m.strength, m.form, m.dosage || m.dosageFrequency].filter(Boolean).join(' · ')) + '</div>' +
+                  '</div>' +
+                  '<span class="conf-pct-pill ' + (pct >= 85 ? 'high' : pct >= 65 ? 'medium' : 'low') + '">' + escapeHtml(pct) + '%</span>' +
+                '</div>'
+              );
+            })
             .join('')
         : '<p class="text-muted">' + escapeHtml(t('storeNoExtractedMeds')) + '</p>';
     }
@@ -1371,22 +2536,48 @@
     if (!box) return;
     box.innerHTML = pState.store.confirmRows
       .map((row, idx) => (
-        '<div class="confirm-med-row">' +
-          '<input type="text" class="form-input" data-cm-brand="' + idx + '" value="' + escapeHtml(row.brandName) + '" placeholder="' + escapeHtml(t('storeBrandPlaceholder')) + '">' +
-          '<input type="text" class="form-input" data-cm-salt="' + idx + '" value="' + escapeHtml(row.chemicalSalt) + '" placeholder="' + escapeHtml(t('storeSaltPlaceholder')) + '">' +
-          '<button type="button" class="btn btn-outline btn-sm" data-cm-del="' + idx + '">×</button>' +
+        '<div class="store-med-editor-card">' +
+          '<div class="store-med-editor-grid">' +
+            '<input type="text" class="form-input" data-cm-field="name" data-cm-idx="' + idx + '" value="' + escapeHtml(row.name) + '" placeholder="Medicine name">' +
+            '<input type="text" class="form-input" data-cm-field="salt" data-cm-idx="' + idx + '" value="' + escapeHtml(row.salt) + '" placeholder="Active salt">' +
+          '</div>' +
+          '<div class="store-med-editor-grid-3">' +
+            '<input type="text" class="form-input" data-cm-field="strength" data-cm-idx="' + idx + '" value="' + escapeHtml(row.strength) + '" placeholder="Strength (e.g. 500mg)">' +
+            '<input type="text" class="form-input" data-cm-field="form" data-cm-idx="' + idx + '" value="' + escapeHtml(row.form) + '" placeholder="Form (tablet)">' +
+            '<select class="form-select" data-cm-field="status" data-cm-idx="' + idx + '" aria-label="Verification status">' +
+              '<option value="confirmed"' + (row.status === 'confirmed' ? ' selected' : '') + '>confirmed</option>' +
+              '<option value="unreadable"' + (row.status === 'unreadable' ? ' selected' : '') + '>unreadable</option>' +
+              '<option value="out_of_stock"' + (row.status === 'out_of_stock' ? ' selected' : '') + '>out_of_stock</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="store-med-editor-grid">' +
+            '<input type="text" class="form-input" data-cm-field="dosage" data-cm-idx="' + idx + '" value="' + escapeHtml(row.dosage) + '" placeholder="Dosage (e.g. 1-0-1)">' +
+            '<input type="text" class="form-input" data-cm-field="duration" data-cm-idx="' + idx + '" value="' + escapeHtml(row.duration) + '" placeholder="Duration (e.g. 5 days)">' +
+          '</div>' +
+          '<div class="store-med-editor-footer">' +
+            '<label class="admin-check-row" style="min-height:32px;font-size:var(--text-xs);">' +
+              '<input type="checkbox" data-cm-sub-ok="' + idx + '"' + (row.substituteApproved ? ' checked' : '') + '>' +
+              '<span>Substitute approved</span>' +
+            '</label>' +
+            '<input type="text" class="form-input" style="max-width:260px;" data-cm-field="substituteNote" data-cm-idx="' + idx + '" value="' + escapeHtml(row.substituteNote) + '" placeholder="Substitute / doctor consult note">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-cm-del="' + idx + '">Remove</button>' +
+          '</div>' +
         '</div>'
       ))
       .join('');
 
-    box.querySelectorAll('[data-cm-brand]').forEach((inp) => {
-      inp.addEventListener('input', () => {
-        pState.store.confirmRows[Number(inp.getAttribute('data-cm-brand'))].brandName = inp.value;
+    box.querySelectorAll('[data-cm-field]').forEach((el) => {
+      const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(evt, () => {
+        const idx = Number(el.getAttribute('data-cm-idx'));
+        const field = el.getAttribute('data-cm-field');
+        if (pState.store.confirmRows[idx]) pState.store.confirmRows[idx][field] = el.value;
       });
     });
-    box.querySelectorAll('[data-cm-salt]').forEach((inp) => {
-      inp.addEventListener('input', () => {
-        pState.store.confirmRows[Number(inp.getAttribute('data-cm-salt'))].chemicalSalt = inp.value;
+    box.querySelectorAll('[data-cm-sub-ok]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const idx = Number(cb.getAttribute('data-cm-sub-ok'));
+        if (pState.store.confirmRows[idx]) pState.store.confirmRows[idx].substituteApproved = cb.checked;
       });
     });
     box.querySelectorAll('[data-cm-del]').forEach((btn) => {
@@ -1403,12 +2594,23 @@
     if (!scanId) return;
     const confirmedMedicines = pState.store.confirmRows
       .map((r) => ({
-        brandName: String(r.brandName || '').trim(),
-        chemicalSalt: String(r.chemicalSalt || '').trim(),
-        catalogId: r.catalogId || undefined,
-        strength: r.strength || undefined
+        name: String(r.name || '').trim(),
+        brandName: String(r.name || '').trim(),
+        salt: String(r.salt || '').trim(),
+        chemicalSalt: String(r.salt || '').trim(),
+        strength: String(r.strength || '').trim(),
+        form: String(r.form || '').trim(),
+        release_type: r.release_type || 'ir',
+        dosage: String(r.dosage || '').trim(),
+        duration: String(r.duration || '').trim(),
+        schedule_class: r.schedule_class || 'H',
+        status: r.status || 'confirmed',
+        substituteApproved: Boolean(r.substituteApproved),
+        doctorConsultNote: String(r.substituteNote || '').trim() || undefined,
+        notes: String(r.substituteNote || '').trim(),
+        catalogId: r.catalogId || undefined
       }))
-      .filter((r) => r.brandName || r.chemicalSalt);
+      .filter((r) => r.name || r.salt || r.status === 'unreadable');
 
     if (!confirmedMedicines.length) {
       showToast(t('storeNeedConfirmMed'), 'warn');
@@ -1421,18 +2623,19 @@
     if (btn) btn.disabled = true;
 
     try {
-      await apiJson('/api/store/confirm', {
+      await apiJson('/api/store?action=confirm', {
         method: 'POST',
         body: {
           scanId,
           storeId: pState.store.storeId || undefined,
           confirmedMedicines,
+          pharmacistMedicines: confirmedMedicines,
           confirmedBy: confirmedBy || undefined,
           notes
         }
       });
-      showToast(t('storeConfirmedToast'), 'success');
-      await Promise.all([loadStoreQueue(), loadNotifications()]);
+      showToast('Sent to Admin for final approval. Nothing sent to patient yet.', 'success');
+      await loadStoreQueue();
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -1440,313 +2643,17 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-   * 7. Company Admin Panel (#page-admin)
-   * ------------------------------------------------------------------------ */
-  async function checkAdminSession() {
-    if (!$('page-admin')) return;
+  async function handleStoreRequestRetake() {
+    const scanId = pState.store.selectedScanId;
+    if (!scanId) return;
+    const notes = ($('store-confirm-notes') ? $('store-confirm-notes').value : '').trim() || 'Image too blurry for safe dispensing verification.';
     try {
-      const res = await apiJson('/api/admin?action=session', { method: 'GET' });
-      pState.admin.authenticated = Boolean(res.authenticated);
-    } catch (_) {
-      pState.admin.authenticated = false;
-    }
-    renderAdminVisibility();
-    if (pState.admin.authenticated) {
-      await loadAdminData();
-    }
-  }
-
-  function renderAdminVisibility() {
-    const authed = pState.admin.authenticated;
-    if ($('admin-unlock-panel')) $('admin-unlock-panel').classList.toggle('hidden', authed);
-    if ($('admin-desk-panel')) $('admin-desk-panel').classList.toggle('hidden', !authed);
-    if ($('btn-admin-lock')) $('btn-admin-lock').classList.toggle('hidden', !authed);
-  }
-
-  async function handleAdminLogin(ev) {
-    ev.preventDefault();
-    const accessKey = ($('admin-access-key-input') ? $('admin-access-key-input').value : '').trim();
-    if (!accessKey) {
-      showToast(t('adminNeedKey'), 'warn');
-      return;
-    }
-    try {
-      const res = await apiJson('/api/admin?action=login', {
+      await apiJson('/api/store?action=confirm', {
         method: 'POST',
-        body: { accessKey }
+        body: { scanId, requestRetake: true, reason: notes }
       });
-      pState.admin.authenticated = Boolean(res.authenticated);
-      if ($('admin-access-key-input')) $('admin-access-key-input').value = '';
-      renderAdminVisibility();
-      await loadAdminData();
-      showToast(t('adminUnlockedToast'), 'success');
-    } catch (err) {
-      showToast(err.message, 'error');
-    }
-  }
-
-  async function handleAdminLock() {
-    try {
-      await apiJson('/api/admin?action=logout', { method: 'POST' });
-    } catch (_) {
-      /* ignore */
-    }
-    pState.admin.authenticated = false;
-    renderAdminVisibility();
-  }
-
-  function switchAdminTab(tab) {
-    pState.admin.activeTab = tab;
-    document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-      const act = btn.getAttribute('data-admin-tab') === tab;
-      btn.classList.toggle('active', act);
-      btn.setAttribute('aria-selected', String(act));
-    });
-    ['users', 'routing', 'partners', 'orders'].forEach((tName) => {
-      const panel = $('admin-panel-' + tName);
-      if (panel) panel.classList.toggle('hidden', tName !== tab);
-    });
-  }
-
-  async function loadAdminData() {
-    if (!pState.admin.authenticated) return;
-    try {
-      const [uRes, rxRes, pRes, oRes] = await Promise.all([
-        apiJson('/api/admin?action=users', { method: 'GET' }),
-        apiJson('/api/admin?action=prescriptions', { method: 'GET' }),
-        apiJson('/api/admin?action=partners&type=all', { method: 'GET' }),
-        apiJson('/api/admin?action=orders', { method: 'GET' })
-      ]);
-      pState.admin.users = uRes.users || [];
-      pState.admin.prescriptions = rxRes.prescriptions || [];
-      pState.admin.stores = pRes.medical_stores || rxRes.stores || [];
-      pState.admin.labs = pRes.pathology_labs || [];
-      pState.admin.doctors = pRes.doctors || [];
-      pState.admin.orders = oRes.orders || [];
-      pState.admin.consultations = oRes.consultations || [];
-      renderAdminPanels();
-    } catch (err) {
-      showToast(err.message, 'error');
-    }
-  }
-
-  function renderAdminPanels() {
-    const usersBody = $('admin-users-body');
-    if (usersBody) {
-      usersBody.innerHTML = pState.admin.users.length
-        ? pState.admin.users
-            .map((u) => (
-              '<tr>' +
-                '<td data-label="' + escapeHtml(t('thAdminName')) + '"><strong>' + escapeHtml(u.full_name) + '</strong></td>' +
-                '<td data-label="' + escapeHtml(t('thAdminPhone')) + '">' + escapeHtml(u.phone) + '</td>' +
-                '<td data-label="' + escapeHtml(t('thAdminEmail')) + '">' + escapeHtml(u.email) + '</td>' +
-                '<td data-label="' + escapeHtml(t('thAdminVerified')) + '"><span class="badge badge-success">' + escapeHtml(u.email_verified ? t('adminVerifiedYes') : t('adminVerifiedPending')) + '</span></td>' +
-                '<td data-label="' + escapeHtml(t('thAdminJoined')) + '">' + escapeHtml(formatDateShort(u.created_at)) + '</td>' +
-              '</tr>'
-            ))
-            .join('')
-        : '<tr><td colspan="5" class="text-muted">' + escapeHtml(t('adminNoUsers')) + '</td></tr>';
-    }
-
-    const rxList = $('admin-rx-list');
-    if (rxList) {
-      const storeOptions = pState.admin.stores
-        .filter((s) => s.active !== false)
-        .map((s) => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + ' (' + escapeHtml(s.pincode) + ')</option>')
-        .join('');
-
-      rxList.innerHTML = pState.admin.prescriptions.length
-        ? pState.admin.prescriptions
-            .map((rx) => {
-              const medsSummary = (rx.extracted_medicines || [])
-                .map((m) => (m.brandName || m.rawText) + ' (' + Math.round(Number(m.confidencePct || 0)) + '%)')
-                .join(', ');
-              return (
-                '<div class="card-muted card-body">' +
-                  '<div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;">' +
-                    '<div>' +
-                      '<strong>Scan ' + escapeHtml(rx.id.slice(0, 8)) + '</strong> · ' + escapeHtml(rx.user_name || rx.user_email) +
-                      '<div class="text-muted">' + escapeHtml(medsSummary || t('storeNoExtractedMeds')) + '</div>' +
-                      '<div class="form-hint">' + escapeHtml(t('storeScannerConfLabel')) + ': ' + escapeHtml(Math.round(Number(rx.overall_confidence_pct || 0))) + '% · ' + escapeHtml(t('storeCondLabel')) + ': ' + escapeHtml(rx.detected_condition || '—') + '</div>' +
-                    '</div>' +
-                    '<span class="badge badge-primary">' + escapeHtml(rx.status) + '</span>' +
-                  '</div>' +
-                  '<div class="cta-band-actions">' +
-                    '<select class="form-select" style="max-width:340px;" data-route-store-select="' + escapeHtml(rx.id) + '">' + storeOptions + '</select>' +
-                    '<button type="button" class="btn btn-primary btn-pill btn-sm" data-route-scan-id="' + escapeHtml(rx.id) + '">' + escapeHtml(t('btnRouteScan')) + '</button>' +
-                  '</div>' +
-                '</div>'
-              );
-            })
-            .join('')
-        : '<p class="text-muted">' + escapeHtml(t('adminNoRx')) + '</p>';
-
-      rxList.querySelectorAll('[data-route-scan-id]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const scanId = btn.getAttribute('data-route-scan-id');
-          const sel = rxList.querySelector('[data-route-store-select="' + scanId + '"]');
-          const storeId = sel ? sel.value : '';
-          if (!storeId) return;
-          try {
-            await apiJson('/api/admin?action=route-prescription', {
-              method: 'POST',
-              body: { scanId, storeId }
-            });
-            showToast(t('adminRoutedToast'), 'success');
-            await loadAdminData();
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
-        });
-      });
-    }
-
-    const partnersBox = $('admin-partners-container');
-    if (partnersBox) {
-      const renderGroup = (title, type, rows) => (
-        '<div class="card">' +
-          '<div class="card-header"><h3>' + escapeHtml(title) + ' (' + rows.length + ')</h3></div>' +
-          '<div class="card-body">' +
-            rows
-              .map((r) => (
-                '<div class="bento-scan-mock-row">' +
-                  '<div>' +
-                    '<strong>' + escapeHtml(r.name) + '</strong>' +
-                    '<div class="text-soft">' + escapeHtml(r.city || '') + ' · ' + escapeHtml(r.area || r.specialty || '') + ' · ' + escapeHtml(r.pincode || ('₹' + (r.consultation_fee || ''))) + '</div>' +
-                  '</div>' +
-                  '<div class="cta-band-actions">' +
-                    '<span class="badge ' + (r.active !== false ? 'badge-success' : 'badge-warn') + '">' + escapeHtml(r.active !== false ? t('adminStatusActive') : t('adminStatusInactive')) + '</span>' +
-                    '<button type="button" class="btn btn-outline btn-sm" data-admin-toggle-type="' + escapeHtml(type) + '" data-admin-toggle-id="' + escapeHtml(r.id) + '" data-admin-next-active="' + String(r.active === false) + '">' + escapeHtml(r.active !== false ? t('adminBtnDisable') : t('adminBtnEnable')) + '</button>' +
-                    '<button type="button" class="btn btn-danger btn-sm" data-admin-del-type="' + escapeHtml(type) + '" data-admin-del-id="' + escapeHtml(r.id) + '">' + escapeHtml(t('adminBtnDelete')) + '</button>' +
-                  '</div>' +
-                '</div>'
-              ))
-              .join('') +
-          '</div>' +
-        '</div>'
-      );
-
-      partnersBox.innerHTML =
-        renderGroup(t('adminGroupStores'), 'medical_store', pState.admin.stores) +
-        renderGroup(t('adminGroupLabs'), 'pathology_lab', pState.admin.labs) +
-        renderGroup(t('adminGroupDoctors'), 'doctor', pState.admin.doctors);
-
-      partnersBox.querySelectorAll('[data-admin-toggle-id]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const type = btn.getAttribute('data-admin-toggle-type');
-          const id = btn.getAttribute('data-admin-toggle-id');
-          const active = btn.getAttribute('data-admin-next-active') === 'true';
-          try {
-            await apiJson('/api/admin?action=partners', {
-              method: 'PATCH',
-              body: { type, id, active }
-            });
-            await loadAdminData();
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
-        });
-      });
-
-      partnersBox.querySelectorAll('[data-admin-del-id]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const type = btn.getAttribute('data-admin-del-type');
-          const id = btn.getAttribute('data-admin-del-id');
-          try {
-            await apiJson('/api/admin?action=partners&type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id), {
-              method: 'DELETE'
-            });
-            showToast(t('adminPartnerRemovedToast'), 'info');
-            await loadAdminData();
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
-        });
-      });
-    }
-
-    const ordersBox = $('admin-orders-list');
-    if (ordersBox) {
-      ordersBox.innerHTML = pState.admin.orders.length
-        ? pState.admin.orders
-            .map((o) => (
-              '<div class="bento-scan-mock-row">' +
-                '<div><strong>' + escapeHtml(o.order_type) + '</strong> · ' + escapeHtml(o.user_name || o.user_email) + ' -> ' + escapeHtml(o.partner_name) + '<div class="text-soft">₹' + escapeHtml(o.total_amount) + ' · ' + escapeHtml(o.pincode) + '</div></div>' +
-                '<div class="cta-band-actions">' +
-                  '<span class="badge badge-primary">' + escapeHtml(o.status) + '</span>' +
-                  '<button type="button" class="btn btn-secondary btn-sm" data-admin-order-confirm="' + escapeHtml(o.id) + '">' + escapeHtml(t('adminBtnConfirm')) + '</button>' +
-                '</div>' +
-              '</div>'
-            ))
-            .join('')
-        : '<p class="text-muted">' + escapeHtml(t('adminNoOrders')) + '</p>';
-
-      ordersBox.querySelectorAll('[data-admin-order-confirm]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          try {
-            await apiJson('/api/admin?action=orders', {
-              method: 'PATCH',
-              body: { id: btn.getAttribute('data-admin-order-confirm'), status: 'confirmed', targetType: 'order' }
-            });
-            await loadAdminData();
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
-        });
-      });
-    }
-
-    const consultsBox = $('admin-consults-list');
-    if (consultsBox) {
-      consultsBox.innerHTML = pState.admin.consultations.length
-        ? pState.admin.consultations
-            .map((c) => (
-              '<div class="bento-scan-mock-row">' +
-                '<div><strong>' + escapeHtml(c.doctor_name) + '</strong> · ' + escapeHtml(c.user_name || c.user_email) + '<div class="text-soft">' + escapeHtml(c.preferred_date) + ' ' + escapeHtml(c.preferred_slot) + ' · ' + escapeHtml(c.meeting_code) + '</div></div>' +
-                '<span class="badge badge-success">' + escapeHtml(c.status) + '</span>' +
-              '</div>'
-            ))
-            .join('')
-        : '<p class="text-muted">' + escapeHtml(t('adminNoConsults')) + '</p>';
-    }
-  }
-
-  async function handleAdminCreatePartner(ev) {
-    ev.preventDefault();
-    const type = $('admin-partner-type') ? $('admin-partner-type').value : 'medical_store';
-    const name = ($('admin-partner-name') ? $('admin-partner-name').value : '').trim();
-    const city = ($('admin-partner-city') ? $('admin-partner-city').value : '').trim();
-    const areaOrSpec = ($('admin-partner-area') ? $('admin-partner-area').value : '').trim();
-    const pinOrFee = ($('admin-partner-pincode') ? $('admin-partner-pincode').value : '').trim();
-    const phoneOrReg = ($('admin-partner-phone') ? $('admin-partner-phone').value : '').trim();
-
-    if (!name || !city) {
-      showToast(t('adminNeedPartnerNameCity'), 'warn');
-      return;
-    }
-
-    const payload = { type, name, city };
-    if (type === 'doctor') {
-      payload.specialty = areaOrSpec || 'General Physician';
-      payload.consultation_fee = Number(pinOrFee) || 299;
-      payload.registration_no = phoneOrReg;
-    } else {
-      payload.area = areaOrSpec;
-      payload.pincode = pinOrFee;
-      payload.phone = phoneOrReg;
-      if (type === 'pathology_lab') {
-        payload.packages = [
-          { id: 'pkg-cbc', name: 'Complete Blood Count (CBC)', price: 250, turnaround: '6 hrs', fasting: false }
-        ];
-      }
-    }
-
-    try {
-      await apiJson('/api/admin?action=partners', { method: 'POST', body: payload });
-      showToast(t('adminPartnerCreatedToast'), 'success');
-      if ($('admin-partner-form')) $('admin-partner-form').reset();
-      await loadAdminData();
+      showToast('Blurry retake request sent to Admin.', 'info');
+      await loadStoreQueue();
     } catch (err) {
       showToast(err.message, 'error');
     }
@@ -1766,6 +2673,69 @@
     if ($('btn-refresh-notifs')) $('btn-refresh-notifs').addEventListener('click', loadNotifications);
     if ($('btn-mark-all-notifs')) $('btn-mark-all-notifs').addEventListener('click', () => markNotificationRead(null));
 
+    // DPDP privacy controls
+    if ($('btn-dpdp-export')) $('btn-dpdp-export').addEventListener('click', handleDpdpExport);
+    if ($('btn-dpdp-withdraw-all')) $('btn-dpdp-withdraw-all').addEventListener('click', () => handleWithdrawConsent(null));
+    if ($('btn-dpdp-erase-open')) $('btn-dpdp-erase-open').addEventListener('click', openEraseModal);
+    if ($('btn-close-dpdp-erase')) $('btn-close-dpdp-erase').addEventListener('click', closeEraseModal);
+    if ($('btn-dpdp-erase-cancel')) $('btn-dpdp-erase-cancel').addEventListener('click', closeEraseModal);
+    if ($('dpdp-erase-input')) {
+      $('dpdp-erase-input').addEventListener('input', (ev) => {
+        const ok = String(ev.target.value || '').trim().toUpperCase() === 'DELETE MY DATA';
+        if ($('btn-dpdp-erase-confirm')) $('btn-dpdp-erase-confirm').disabled = !ok;
+      });
+    }
+    if ($('btn-dpdp-erase-confirm')) $('btn-dpdp-erase-confirm').addEventListener('click', handleConfirmErase);
+
+    // 5-Step Scanner events
+    document.querySelectorAll('[data-rx-step-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const step = Number(btn.getAttribute('data-rx-step-btn'));
+        if (step >= 2 && !state.user) {
+          showToast(t('rxStepLoginTitle'), 'warn');
+          openAuthModal();
+          goToRxStep(1);
+          return;
+        }
+        if ((step === 3 || step === 4) && !pState.privacy.allRequiredGranted) {
+          showToast(t('rxConsentRequiredErr'), 'warn');
+          goToRxStep(2);
+          return;
+        }
+        const pinVal = ($('rx-pincode-input') ? $('rx-pincode-input').value : pState.scanner.pincode || '').replace(/\D/g, '').slice(0, 6);
+        const hasLoc = (pState.scanner.lat !== null && pState.scanner.lng !== null) || /^\d{6}$/.test(pinVal);
+        if (step === 4 && !hasLoc) {
+          showToast('Please capture browser GPS or enter a valid 6-digit pincode.', 'warn');
+          goToRxStep(3);
+          return;
+        }
+        goToRxStep(step);
+      });
+    });
+    if ($('btn-rx-next-consent')) $('btn-rx-next-consent').addEventListener('click', () => goToRxStep(2));
+    if ($('btn-save-rx-consent')) $('btn-save-rx-consent').addEventListener('click', handleSaveRxConsent);
+    if ($('btn-rx-use-gps')) $('btn-rx-use-gps').addEventListener('click', handleRxUseGps);
+    if ($('btn-rx-continue-photo')) $('btn-rx-continue-photo').addEventListener('click', handleRxContinuePhoto);
+    if ($('btn-load-fixture-clear')) {
+      $('btn-load-fixture-clear').addEventListener('click', () => loadSyntheticFixture('synthetic-rx-clear.png', 'Synthetic Clear Fixture'));
+    }
+    if ($('btn-load-fixture-blurry')) {
+      $('btn-load-fixture-blurry').addEventListener('click', () => loadSyntheticFixture('synthetic-rx-blurry.png', 'Synthetic Blurry Fixture'));
+    }
+    if ($('btn-rx-retake')) {
+      $('btn-rx-retake').addEventListener('click', () => {
+        state.uploadedFile = null;
+        resetBlurPanel();
+        if ($('rx-file-input')) {
+          $('rx-file-input').value = '';
+          $('rx-file-input').click();
+        }
+      });
+    }
+    if ($('btn-reset-scan')) $('btn-reset-scan').addEventListener('click', resetBlurPanel);
+    if ($('btn-rx-refresh-scans')) $('btn-rx-refresh-scans').addEventListener('click', loadPatientScans);
+    if ($('btn-submit-for-store')) $('btn-submit-for-store').addEventListener('click', handleSubmitScanForStore);
+
     // Triage page
     if ($('triage-form')) {
       $('triage-form').addEventListener('submit', (ev) => {
@@ -1779,9 +2749,8 @@
     }
     document.querySelectorAll('[data-triage-quick]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const text = btn.getAttribute('data-triage-quick');
         if ($('triage-symptom-input')) $('triage-symptom-input').value = '';
-        submitTriageTurn(text);
+        submitTriageTurn(btn.getAttribute('data-triage-quick'));
       });
     });
     if ($('btn-triage-submit-followup')) {
@@ -1804,10 +2773,6 @@
     }
     if ($('triage-booking-form')) $('triage-booking-form').addEventListener('submit', handleBookConsultation);
 
-    // Scanner confirmation & ordering bridge
-    if ($('btn-submit-for-store')) $('btn-submit-for-store').addEventListener('click', handleSubmitScanForStore);
-    if ($('btn-order-scanned-meds')) $('btn-order-scanned-meds').addEventListener('click', handleOrderScannedMedicines);
-
     // Orders & pathology
     document.querySelectorAll('[data-orders-tab]').forEach((btn) => {
       btn.addEventListener('click', () => switchOrdersTab(btn.getAttribute('data-orders-tab')));
@@ -1818,16 +2783,25 @@
     if ($('btn-refresh-orders')) $('btn-refresh-orders').addEventListener('click', loadOrderHistory);
 
     // Store confirmation desk
+    if ($('store-login-tab-account')) $('store-login-tab-account').addEventListener('click', () => switchStoreAuthTab('account'));
+    if ($('store-login-tab-key')) $('store-login-tab-key').addEventListener('click', () => switchStoreAuthTab('key'));
+    if ($('store-subtab-queue')) $('store-subtab-queue').addEventListener('click', () => switchStoreSubTab('queue'));
+    if ($('store-subtab-inventory')) $('store-subtab-inventory').addEventListener('click', () => switchStoreSubTab('inventory'));
+    if ($('store-account-login-form')) $('store-account-login-form').addEventListener('submit', handleStoreAccountLogin);
     if ($('store-login-form')) $('store-login-form').addEventListener('submit', handleStoreLogin);
     if ($('btn-store-lock')) $('btn-store-lock').addEventListener('click', handleStoreLock);
-    if ($('btn-store-refresh-queue')) $('btn-store-refresh-queue').addEventListener('click', loadStoreQueue);
+    if ($('btn-store-refresh-queue')) {
+      $('btn-store-refresh-queue').addEventListener('click', () => Promise.all([loadStoreQueue(), loadStoreInventory()]));
+    }
+    if ($('btn-store-refresh-inventory')) $('btn-store-refresh-inventory').addEventListener('click', loadStoreInventory);
     if ($('btn-store-add-med')) {
       $('btn-store-add-med').addEventListener('click', () => {
-        pState.store.confirmRows.push({ brandName: '', chemicalSalt: '', catalogId: null, strength: '' });
+        pState.store.confirmRows.push({ name: '', salt: '', strength: '', form: 'tablet', dosage: '', duration: '', status: 'confirmed', substituteApproved: false, substituteNote: '', catalogId: null });
         renderStoreConfirmRows();
       });
     }
     if ($('store-confirm-form')) $('store-confirm-form').addEventListener('submit', handleStoreConfirmSubmit);
+    if ($('btn-store-request-retake')) $('btn-store-request-retake').addEventListener('click', handleStoreRequestRetake);
     if ($('btn-rx-zoom-in')) {
       $('btn-rx-zoom-in').addEventListener('click', () => {
         pState.store.zoom = Math.min(2.4, Number((pState.store.zoom + 0.2).toFixed(1)));
@@ -1853,17 +2827,6 @@
         applyStoreViewerTransform();
       });
     }
-
-    // Admin panel (only bound if #page-admin is present in document)
-    if ($('page-admin')) {
-      if ($('admin-login-form')) $('admin-login-form').addEventListener('submit', handleAdminLogin);
-      if ($('btn-admin-lock')) $('btn-admin-lock').addEventListener('click', handleAdminLock);
-      if ($('btn-admin-refresh')) $('btn-admin-refresh').addEventListener('click', loadAdminData);
-      document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => switchAdminTab(btn.getAttribute('data-admin-tab')));
-      });
-      if ($('admin-partner-form')) $('admin-partner-form').addEventListener('submit', handleAdminCreatePartner);
-    }
   }
 
   function initDates() {
@@ -1875,15 +2838,30 @@
 
   window.ArogyaMitraPlatform = {
     init() {
+      if (platformInitialized) return;
+      platformInitialized = true;
       bindPlatformEvents();
       initDates();
       hydrateSession();
       loadPartnerDoctors();
       loadNearestPartners();
       renderOrderCart();
+      renderOrdersRxLinkBox();
     },
     onRouteChange(route) {
       if (route === 'home') loadNotifications();
+      if (route === 'about') {
+        loadPrivacyStatus();
+        if (state.user) loadUserConsents();
+      }
+      if (route === 'scanner') {
+        loadPrivacyStatus();
+        if (state.user) {
+          loadUserConsents();
+          loadPatientScans();
+        }
+        renderScannerStepUI();
+      }
       if (route === 'triage') {
         loadPartnerDoctors();
         loadConsultations();
@@ -1891,20 +2869,40 @@
       if (route === 'orders') {
         loadNearestPartners();
         loadOrderHistory();
+        if (state.user) loadPatientScans();
+        renderOrdersRxLinkBox();
       }
       if (route === 'store-confirm') checkStoreSession();
-      if (route === 'admin') checkAdminSession();
     },
     onLanguageChange() {
       renderNotifications();
+      renderDpdpControls();
+      renderRxConsentGate();
+      renderScannerStepUI();
+      renderPatientScans();
       renderTriageState();
       renderMyConsultations();
       renderPartnersForOrders();
       renderOrderCart();
+      renderOrdersRxLinkBox();
       renderOrderHistory();
-      if (pState.store.authenticated) renderStoreDesk();
-      if (pState.admin.authenticated) renderAdminPanels();
+      if (pState.store.authenticated) {
+        renderStoreDesk();
+        renderStoreInventory();
+      }
     },
-    addMedicineToCart
+    addMedicineToCart,
+    runClientBlurCheck,
+    handleScannerSubmit: handleSubmitScanForStore
   };
+
+  // Fix deferred script boot race: if app.js already ran init() before platform.js
+  // executed (document.readyState !== 'loading'), initialize idempotently and run
+  // the route hook for direct deep-links (/#scanner, /#about, /#store-confirm, /#orders).
+  if (document.readyState !== 'loading') {
+    window.ArogyaMitraPlatform.init();
+    if (App.state && App.state.route) {
+      window.ArogyaMitraPlatform.onRouteChange(App.state.route);
+    }
+  }
 })();

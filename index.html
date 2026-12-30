@@ -6,6 +6,11 @@
   <title>ArogyaMitra (आरोग्यमित्र) — Integrated Healthcare, Rx Scanner &amp; Home Care Platform</title>
   <meta name="description" content="ArogyaMitra — Interactive symptom triage and doctor consultations, official Indian govt medicine &amp; salt prescription scanner, 100% partner medical-store verification, and home COD medicine &amp; pathology ordering.">
   <meta name="theme-color" content="#FAF7F1">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="canonical" href="https://arogyamitraai.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ArogyaMitra (आरोग्यमित्र)">
@@ -899,34 +904,140 @@
       </div>
     </section>
 
-    <!-- 4. PRESCRIPTION SCANNER (#page-scanner) -->
+    <!-- 4. PRESCRIPTION SCANNER (#page-scanner) — 5-Step Gated Workflow -->
     <section id="page-scanner" class="portal-page" aria-labelledby="scanner-heading">
       <div class="container">
         <div class="page-header no-print">
           <div class="page-header-copy">
-            <span class="eyebrow" data-i18n="scanTag">Govt Salt Dataset Prescription Scanner</span>
-            <h1 id="scanner-heading" data-i18n="scanTitle">Upload a Prescription Photo or Select a Sample</h1>
-            <p class="page-subtitle" data-i18n="scanSub">Extracts medicines and salts via PMBJP, NLEM-2022 &amp; CDSCO registries, predicts condition-matched options with numeric confidence %, and submits for 100% partner medical-store verification.</p>
+            <span class="eyebrow" data-i18n="scanTag">Pharmacist-Verified Prescription Scanner</span>
+            <h1 id="scanner-heading" data-i18n="scanTitle">Submit a Prescription for Verified Review</h1>
+            <p class="page-subtitle" data-i18n="scanSub">Complete login, DPDP consent, location, and blur check. Admin &amp; a licensed Pharmacist verify every line before any medicine or cheaper same-salt alternative is shown.</p>
           </div>
-          <span id="scanner-mode-badge" class="badge badge-primary" data-i18n="scanModeDemo">Govt Dataset Matcher</span>
+          <span id="scanner-mode-badge" class="badge badge-primary" data-i18n="rxSafetyGateTitle">Strict Safety Gate Active</span>
         </div>
 
-        <div class="scanner-layout no-print">
-          <!-- Left: Samples + Dropzone -->
+        <!-- Mobile-First 5-Step Progress Bar -->
+        <div id="rx-stepper" class="rx-stepper no-print" role="tablist" aria-label="Prescription verification steps">
+          <button type="button" role="tab" class="rx-step-item is-active" data-rx-step-btn="1" aria-selected="true">
+            <span class="rx-step-num">1</span>
+            <span class="rx-step-label" data-i18n="rxStep1">1. Login</span>
+          </button>
+          <button type="button" role="tab" class="rx-step-item" data-rx-step-btn="2" aria-selected="false">
+            <span class="rx-step-num">2</span>
+            <span class="rx-step-label" data-i18n="rxStep2">2. Consent</span>
+          </button>
+          <button type="button" role="tab" class="rx-step-item" data-rx-step-btn="3" aria-selected="false">
+            <span class="rx-step-num">3</span>
+            <span class="rx-step-label" data-i18n="rxStep3">3. Location</span>
+          </button>
+          <button type="button" role="tab" class="rx-step-item" data-rx-step-btn="4" aria-selected="false">
+            <span class="rx-step-num">4</span>
+            <span class="rx-step-label" data-i18n="rxStep4">4. Photo &amp; Blur</span>
+          </button>
+          <button type="button" role="tab" class="rx-step-item" data-rx-step-btn="5" aria-selected="false">
+            <span class="rx-step-num">5</span>
+            <span class="rx-step-label" data-i18n="rxStep5">5. Status</span>
+          </button>
+        </div>
+
+        <!-- STEP 1: LOGIN -->
+        <div id="rx-panel-step-1" class="card no-print">
+          <div class="card-header">
+            <h2 data-i18n="rxStepLoginTitle" style="font-size:1.2rem;">Sign in via Gmail OTP to submit a prescription</h2>
+            <span id="rx-login-status-badge" class="badge badge-warn">Sign In Required</span>
+          </div>
+          <div class="card-body">
+            <p class="text-muted" id="rx-login-desc" data-i18n="rxStepLoginDesc">Authentication protects private prescription images and unlocks verification status tracking.</p>
+            <div class="cta-band-actions">
+              <button type="button" id="btn-rx-open-login" class="btn btn-primary btn-pill" data-open-auth="login" data-i18n="btnLogin">Log In</button>
+              <button type="button" id="btn-rx-next-consent" class="btn btn-secondary btn-pill hidden" data-i18n="rxStep2">2. Consent</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: EXPLICIT ITEMIZED DPDP CONSENT GATE -->
+        <div id="rx-panel-step-2" class="card no-print hidden">
+          <div class="card-header">
+            <h2 data-i18n="rxConsentTitle" style="font-size:1.2rem;">DPDP Consent Gate (Unchecked by Default)</h2>
+            <span id="rx-consent-version-badge" class="badge badge-primary">DPDP 2023</span>
+          </div>
+          <div class="card-body rx-panel-stack">
+            <p class="text-muted" data-i18n="rxConsentDesc">Please explicitly review and check each required purpose before continuing.</p>
+            <div id="rx-ai-tier-warning" class="rx-disclosure-box hidden" role="note">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>
+              <div>
+                <strong data-i18n="dpdpAiPilotLabel">Active AI Processing Disclosure</strong>
+                <p id="rx-ai-tier-warning-text" style="margin-top:2px;"></p>
+              </div>
+            </div>
+            <div id="rx-consent-list" class="rx-consent-list"></div>
+            <div id="rx-consent-error" class="form-error" aria-live="polite"></div>
+            <div class="cta-band-actions">
+              <button type="button" id="btn-save-rx-consent" class="btn btn-primary btn-pill" data-i18n="rxSaveConsentBtn">Save Consent &amp; Continue</button>
+              <button type="button" class="btn btn-outline btn-pill btn-sm" data-rx-step-btn="1" data-i18n="rxStep1">1. Login</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: LOCATION (GPS + MANUAL PINCODE/CITY) -->
+        <div id="rx-panel-step-3" class="card no-print hidden">
+          <div class="card-header">
+            <h2 data-i18n="rxLocationTitle" style="font-size:1.2rem;">Share Location for Nearby Medical Shop Routing</h2>
+            <span id="rx-location-badge" class="badge badge-neutral">Pending</span>
+          </div>
+          <div class="card-body rx-panel-stack">
+            <p class="text-muted" data-i18n="rxLocationDesc">Use browser GPS or enter your 6-digit pincode / city manually.</p>
+            <div class="cta-band-actions">
+              <button type="button" id="btn-rx-use-gps" class="btn btn-secondary btn-pill">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-camera"/></svg>
+                <span data-i18n="rxUseGpsBtn">Use Browser GPS</span>
+              </button>
+              <span id="rx-gps-coords-readout" class="form-hint"></span>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="rx-pincode-input" class="form-label">Pincode</label>
+                <input type="text" id="rx-pincode-input" class="form-input" inputmode="numeric" maxlength="6" data-i18n-placeholder="rxPinPlaceholder" placeholder="Pincode (e.g. 110024)">
+              </div>
+              <div class="form-group">
+                <label for="rx-city-input" class="form-label">City / Area</label>
+                <input type="text" id="rx-city-input" class="form-input" maxlength="80" data-i18n-placeholder="rxCityPlaceholder" placeholder="City / Area (optional)">
+              </div>
+            </div>
+            <div id="rx-location-status" class="alert alert-info hidden" role="status">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
+              <span id="rx-location-status-text"></span>
+            </div>
+            <div class="cta-band-actions">
+              <button type="button" id="btn-rx-continue-photo" class="btn btn-primary btn-pill" data-i18n="rxContinuePhotoBtn">Continue to Photo &amp; Blur Check</button>
+              <button type="button" class="btn btn-outline btn-pill btn-sm" data-rx-step-btn="2" data-i18n="rxStep2">2. Consent</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: PHOTO CAPTURE & CLIENT-SIDE BLUR CHECK -->
+        <div id="rx-panel-step-4" class="scanner-layout no-print hidden">
+          <!-- Left: Camera Capture + Dropzone + Synthetic QA Fixtures -->
           <div class="card" data-reveal="left">
             <div class="card-header">
-              <h2 data-i18n="samplePrompter">Repository prescription samples (select to scan):</h2>
+              <h2 data-i18n="rxTakePhotoBtn" style="font-size:1.15rem;">Take Photo / Choose Image</h2>
             </div>
-            <div class="card-body">
-              <div id="scanner-sample-grid" class="sample-grid"></div>
-              <hr class="divider">
+            <div class="card-body rx-panel-stack">
               <div id="scan-dropzone" class="dropzone" role="button" tabindex="0" aria-controls="rx-file-input">
-                <span class="dropzone-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-upload"/></svg></span>
+                <span class="dropzone-icon" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-camera"/></svg></span>
                 <strong data-i18n="dropzoneTitle">Drop or choose a clear prescription image</strong>
                 <span data-i18n="dropzoneSub">JPEG, PNG, or WebP only (max 4 MB)</span>
-                <span class="btn btn-secondary btn-pill btn-sm" data-i18n="dropzoneBtn">Choose File</span>
-                <input type="file" id="rx-file-input" class="sr-only" accept="image/jpeg,image/png,image/webp">
+                <span class="btn btn-secondary btn-pill btn-sm" data-i18n="rxTakePhotoBtn">Take Photo / Choose Image</span>
+                <input type="file" id="rx-file-input" class="sr-only" accept="image/*" capture="environment">
               </div>
+
+              <div class="rx-fixture-strip">
+                <span class="rx-fixture-label" data-i18n="rxFixtureTitle">Synthetic QA Fixtures:</span>
+                <button type="button" id="btn-load-fixture-clear" class="btn btn-outline btn-pill btn-sm" data-i18n="rxFixtureClearBtn">Load Clear Fixture</button>
+                <button type="button" id="btn-load-fixture-blurry" class="btn btn-outline btn-pill btn-sm" data-i18n="rxFixtureBlurryBtn">Load Blurry Fixture</button>
+              </div>
+
+              <div id="scanner-sample-grid" class="sample-grid"></div>
               <p class="form-hint">
                 <svg class="icon icon-xs" aria-hidden="true"><use href="#i-camera"/></svg>
                 <span data-i18n="dropzoneCameraHint">Capture in good daylight, flat and focused, so drug names and strengths are legible.</span>
@@ -934,164 +1045,119 @@
             </div>
           </div>
 
-          <!-- Right: Preview + Actions -->
+          <!-- Right: Preview + Laplacian Blur Detector + Submit -->
           <div class="card scan-preview-card" data-reveal="right">
             <div class="card-header">
               <h2 data-i18n="previewTitle">Prescription Preview</h2>
               <span id="scan-preview-badge" class="badge badge-neutral" data-i18n="previewStatusReady">Ready</span>
             </div>
-            <div class="card-body">
+            <div class="card-body rx-panel-stack">
               <div class="scan-preview-frame">
                 <img id="scan-preview-img" class="scan-preview-img hidden" alt="Prescription preview">
                 <p id="scan-preview-empty" class="text-muted" data-i18n="previewPlaceholder">No image selected — upload a photo or pick a sample above.</p>
               </div>
+
+              <!-- Blur Variance Meter -->
+              <div id="rx-blur-panel" class="blur-meter-card">
+                <div class="blur-meter-head">
+                  <strong data-i18n="rxBlurTitle">Client-Side Blur &amp; Sharpness Check</strong>
+                  <span id="rx-blur-status-badge" class="badge badge-neutral" data-i18n="rxBlurPending">Select or capture a photo to measure sharpness</span>
+                </div>
+                <div class="blur-meter-track" aria-hidden="true">
+                  <div id="rx-blur-bar" class="blur-meter-fill"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;font-size:var(--text-xs);">
+                  <span id="rx-blur-score-text">Sharpness (Laplacian variance): —</span>
+                  <button type="button" id="btn-rx-retake" class="btn btn-outline btn-pill btn-sm hidden" data-i18n="rxRetakeBtn">Retake Photo</button>
+                </div>
+                <div id="rx-blur-advice" class="form-hint hidden"></div>
+              </div>
+
               <div id="scan-status-box" class="scan-status" aria-live="polite">
                 <span id="scan-spinner" class="spinner spinner-sm hidden" aria-hidden="true"></span>
                 <span id="scan-status-text" data-i18n="previewStatusReady">Ready</span>
               </div>
               <div class="cta-band-actions">
-                <button type="button" id="btn-start-scan" class="btn btn-primary btn-pill">
-                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-scan"/></svg>
-                  <span data-i18n="btnStartScan">Analyze Prescription</span>
-                </button>
-                <button type="button" id="btn-show-sample-result" class="btn btn-secondary btn-pill">
-                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-file-text"/></svg>
-                  <span data-i18n="btnShowSampleResult">Scan Selected Sample</span>
+                <button type="button" id="btn-submit-for-store" class="btn btn-primary btn-pill">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-send"/></svg>
+                  <span data-i18n="rxSubmitBtn">Submit Prescription for Verification</span>
                 </button>
                 <button type="button" id="btn-reset-scan" class="btn btn-outline btn-pill">
                   <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg>
                   <span data-i18n="btnResetScan">Reset</span>
                 </button>
               </div>
+              <div id="scan-submit-status-text" class="form-hint"></div>
+              <!-- Legacy compat buttons hidden cleanly -->
+              <button type="button" id="btn-start-scan" class="hidden" aria-hidden="true" tabindex="-1">Submit</button>
+              <button type="button" id="btn-show-sample-result" class="hidden" aria-hidden="true" tabindex="-1">Sample</button>
             </div>
           </div>
         </div>
 
-        <!-- Unreadable / Blank Notice -->
+        <!-- STEP 5: VERIFICATION STATUS TIMELINE & GATED APPROVED RESULTS -->
+        <div id="rx-panel-step-5" class="rx-panel-stack hidden">
+          <div class="card no-print">
+            <div class="card-header">
+              <h2 data-i18n="rxStatusTitle" style="font-size:1.2rem;">Verification Status Timeline</h2>
+              <button type="button" id="btn-rx-refresh-scans" class="btn btn-outline btn-pill btn-sm">
+                <svg class="icon icon-xs" aria-hidden="true"><use href="#i-refresh"/></svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+            <div class="card-body rx-panel-stack">
+              <div id="rx-my-scans-list" class="rx-scans-history-strip"></div>
+              <div id="rx-active-status-box"></div>
+            </div>
+          </div>
+
+          <!-- Approved Results ONLY (strictly hidden unless status === 'approved' or 'store_confirmed') -->
+          <div id="rx-approved-results-section" class="card hidden">
+            <div class="card-header">
+              <div>
+                <h2 data-i18n="rxApprovedHeading" style="font-size:1.2rem;">Admin-Approved Verified Medicines</h2>
+                <p id="rx-approved-meta" class="form-hint"></p>
+              </div>
+              <span id="rx-approved-readability-badge" class="badge badge-primary"></span>
+            </div>
+            <div class="card-body rx-panel-stack">
+              <div id="rx-approved-meds-list" class="rx-panel-stack"></div>
+
+              <div id="rx-alternatives-wrap" class="hidden">
+                <h3 data-i18n="rxAltsTitle" style="font-size:1.05rem;margin-bottom:0.5rem;">Cheaper In-Stock Same-Salt, Same-Strength, Same-Form Alternatives</h3>
+                <div class="rx-disclosure-box" style="margin-bottom:0.75rem;">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>
+                  <span data-i18n="rxAltsConsultNote">Consult your doctor before substituting any prescribed medicine.</span>
+                </div>
+                <div id="rx-alternatives-grid" class="rx-alt-grid"></div>
+              </div>
+
+              <div class="cta-band-actions no-print">
+                <button type="button" id="btn-order-approved-rx" class="btn btn-terracotta btn-pill">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shopping-bag"/></svg>
+                  <span data-i18n="rxOrderApprovedBtn">Order Approved Medicines (COD)</span>
+                </button>
+                <button type="button" id="btn-rx-new-submission" class="btn btn-outline btn-pill btn-sm" data-rx-step-btn="4">Upload Another Rx</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unreadable / Alert Notice (kept for compatibility) -->
         <div id="scan-unconfigured-alert" class="alert alert-warn roadmap-table-wrap hidden no-print" role="alert">
           <svg class="icon icon-md" aria-hidden="true"><use href="#i-alert"/></svg>
           <div class="alert-content">
-            <strong class="alert-title" data-i18n="scanUnconfiguredTitle">No Readable Prescription Detected</strong>
-            <span id="scan-unconfigured-msg" data-i18n="scanUnconfiguredBody">No readable prescription lines were detected in this image. Please upload a clearer prescription photo or scan one of the repository samples.</span>
+            <strong class="alert-title" data-i18n="scanUnconfiguredTitle">Verification Notice</strong>
+            <span id="scan-unconfigured-msg"></span>
           </div>
         </div>
 
-        <!-- Scan Results Section -->
-        <div id="scan-results-section" class="hidden">
-          <div class="print-only">
-            <h2 data-i18n="printSlipTitle">ArogyaMitra — Govt Salt &amp; Prescription Summary Slip</h2>
-            <p id="print-slip-meta"></p>
-            <p data-i18n="printSlipDisclaimer">Confirm 100% medicine &amp; salt accuracy with a partner medical store before dispensing.</p>
-          </div>
-
-          <div class="page-header">
-            <div class="page-header-copy">
-              <h2 data-i18n="scanResultsTitle">Prescription Extraction &amp; Govt Salt Mapping</h2>
-              <p id="scan-results-meta" class="page-subtitle"></p>
-            </div>
-            <div class="cta-band-actions">
-              <span id="scan-overall-conf-badge" class="conf-pct-pill high">0%</span>
-              <span id="scan-results-mode-badge" class="badge badge-primary" data-i18n="scanModeDemo">Govt Dataset Matcher</span>
-            </div>
-          </div>
-
-          <div id="scan-results-warning" class="alert alert-info roadmap-table-wrap">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg>
-            <span id="scan-results-warning-text"></span>
-          </div>
-
-          <!-- Store Confirmation + Order CTA Bar -->
-          <div class="scanner-cta-bar no-print">
-            <div>
-              <strong id="scan-detected-condition" class="text-primary"></strong>
-              <div id="scan-submit-status-text" class="form-hint"></div>
-            </div>
-            <div class="cta-band-actions">
-              <button type="button" id="btn-submit-for-store" class="btn btn-terracotta btn-pill">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-clipboard-check"/></svg>
-                <span data-i18n="btnSubmitForConfirm">Submit for Medical Store Confirmation</span>
-              </button>
-              <button type="button" id="btn-order-scanned-meds" class="btn btn-primary btn-pill">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shopping-bag"/></svg>
-                <span data-i18n="btnOrderConfirmedMeds">Order Confirmed Medicines (COD)</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="scan-savings-bar" class="savings-summary-bar">
-            <div>
-              <div class="savings-stat-label" data-i18n="receiptMarket">Branded Total:</div>
-              <div id="scan-total-mrp" class="savings-stat-value num">₹0.00</div>
-            </div>
-            <div>
-              <div class="savings-stat-label" data-i18n="receiptGeneric">Generic Total:</div>
-              <div id="scan-total-generic" class="savings-stat-value num">₹0.00</div>
-            </div>
-            <div>
-              <div class="savings-stat-label" data-i18n="receiptNet">Estimated Savings:</div>
-              <div id="scan-total-savings" class="savings-stat-value num">₹0.00</div>
-            </div>
-            <div>
-              <div class="savings-stat-label" data-i18n="receiptPctLabel">Total Savings</div>
-              <div id="scan-total-pct" class="savings-stat-value num">0%</div>
-            </div>
-          </div>
-
-          <div id="scan-partial-price-note" class="alert alert-info roadmap-table-wrap hidden">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
-            <span data-i18n="receiptEmptyNote">Some items do not have an exact catalog rate — your partner medical store will confirm exact pricing.</span>
-          </div>
-
-          <div class="scanner-results-actions no-print">
-            <button type="button" id="btn-voice-play" class="btn btn-secondary btn-pill">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-volume"/></svg>
-              <span data-i18n="btnVoiceGuide">Listen Audio</span>
-            </button>
-            <button type="button" id="btn-voice-stop" class="btn btn-outline btn-pill hidden">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-square"/></svg>
-              <span data-i18n="btnStopVoice">Stop</span>
-            </button>
-            <button type="button" id="btn-whatsapp-share" class="btn btn-whatsapp btn-pill">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-share"/></svg>
-              <span data-i18n="btnWhatsApp">Share WhatsApp</span>
-            </button>
-            <button type="button" id="btn-print-slip" class="btn btn-outline btn-pill">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-printer"/></svg>
-              <span data-i18n="btnPrintSlip">Print Slip</span>
-            </button>
-          </div>
-
-          <div class="table-wrap roadmap-table-wrap">
-            <table class="data-table table-cards">
-              <thead>
-                <tr>
-                  <th data-i18n="thResBrand">Prescribed Brand</th>
-                  <th data-i18n="thResSalt">Active Salt</th>
-                  <th data-i18n="thResGeneric">Govt Equivalent Generic</th>
-                  <th data-i18n="thResPack">Pack Size</th>
-                  <th class="col-num" data-i18n="thResMrp">Branded MRP (₹)</th>
-                  <th class="col-num" data-i18n="thResJan">Jan Aushadhi (₹)</th>
-                  <th class="col-num" data-i18n="thResSavings">Savings (%)</th>
-                  <th data-i18n="thResConfidence">Confidence (%)</th>
-                  <th data-i18n="thResDosage">Dosage / Note</th>
-                </tr>
-              </thead>
-              <tbody id="scan-results-body"></tbody>
-            </table>
-          </div>
-
-          <!-- Condition-Matched Govt Predictions -->
-          <div id="scan-predictions-section" class="card hidden no-print">
-            <div class="card-header">
-              <h3 data-i18n="scanPredictionsTitle">Condition-Matched Govt Dataset Predictions</h3>
-            </div>
-            <div id="scan-predictions-grid" class="prediction-grid"></div>
-          </div>
-        </div>
+        <!-- Legacy unapproved scan results section stays strictly gated & unused for raw AI output -->
+        <div id="scan-results-section" class="hidden" aria-hidden="true"></div>
 
         <div class="disclaimer-bar sticky-disclaimer" role="note">
           <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg>
-          <span data-i18n="scannerDisclaimer">Safety reminder: Submit prescription scans for Partner Medical Store 100% confirmation before dispensing.</span>
+          <span data-i18n="scannerDisclaimer">Safety reminder: Medicines are shown ONLY after licensed Pharmacist verification and final Admin approval.</span>
         </div>
       </div>
     </section>
@@ -1103,7 +1169,7 @@
           <div class="page-header-copy">
             <span class="eyebrow" data-i18n="pharmaTag">Partner Medical Store Confirmation Desk</span>
             <h1 id="pharma-heading" data-i18n="pharmaTitle">Medical Store 100% Medicine &amp; Salt Verification Portal</h1>
-            <p class="page-subtitle" data-i18n="pharmaSub">View routed prescription images alongside extracted scanner medicines/salts and confirm 100% exact medicines to notify the patient and train scanner accuracy.</p>
+            <p class="page-subtitle" data-i18n="pharmaSub">Inspect routed prescription images alongside AI drafts, edit medicines/salts and stock status, and send verified reviews back to Admin for final approval before anything reaches the patient.</p>
           </div>
           <div class="cta-band-actions">
             <span class="badge badge-primary" data-i18n="pharmaDemoBadge">Store Queue</span>
@@ -1111,11 +1177,26 @@
           </div>
         </div>
 
-        <!-- Store Access Unlock Panel -->
+        <!-- Store Access Unlock Panel (Pharmacist Account + Legacy Store Key) -->
         <div id="store-unlock-panel" class="unlock-gate-card">
           <h2 data-i18n="storeUnlockTitle" style="font-size: 1.35rem;">Partner Medical Store Access Unlock</h2>
-          <p class="text-muted" data-i18n="storeUnlockDesc">Enter your Partner Store Access Key (or Admin Key) to view routed prescriptions and confirm 100% exact medicines.</p>
-          <form id="store-login-form" class="card-body" novalidate>
+          <p class="text-muted" data-i18n="storeUnlockDesc">Sign in with your per-shop Pharmacist Account or legacy Partner Store Access Key.</p>
+          <div class="store-auth-tabs" role="tablist" aria-label="Store login mode">
+            <button type="button" role="tab" id="store-login-tab-account" class="tab-btn active" aria-selected="true" data-store-auth-tab="account" data-i18n="storeTabAccount">Pharmacist Account</button>
+            <button type="button" role="tab" id="store-login-tab-key" class="tab-btn" aria-selected="false" data-store-auth-tab="key" data-i18n="storeTabKey">Legacy Store Key</button>
+          </div>
+          <form id="store-account-login-form" class="card-body" novalidate>
+            <div class="form-group">
+              <label for="store-email-input" class="form-label" data-i18n="storeEmailLabel">Pharmacist Email</label>
+              <input type="email" id="store-email-input" class="form-input" autocomplete="username" placeholder="pharmacist@shop.in">
+            </div>
+            <div class="form-group">
+              <label for="store-password-input" class="form-label" data-i18n="storePasswordLabel">Password</label>
+              <input type="password" id="store-password-input" class="form-input" autocomplete="current-password" placeholder="Enter password...">
+            </div>
+            <button type="submit" id="btn-store-account-unlock" class="btn btn-primary btn-pill btn-block" data-i18n="storeUnlockAccountBtn">Sign In as Pharmacist</button>
+          </form>
+          <form id="store-login-form" class="card-body hidden" novalidate>
             <div class="form-group">
               <label for="store-access-key-input" class="form-label" data-i18n="storeKeyLabel">Partner Store Access Key</label>
               <input type="password" id="store-access-key-input" class="form-input" autocomplete="off" data-i18n-placeholder="storeKeyPlaceholder" placeholder="Enter Partner Store Access Key...">
@@ -1134,15 +1215,15 @@
         <div id="store-desk-panel" class="hidden">
           <div class="kpi-grid pharmacist-kpis">
             <div class="kpi-card">
-              <span class="kpi-label" data-i18n="pharmaStatPending">Pending Confirmation</span>
+              <span class="kpi-label" data-i18n="pharmaStatPending">Pending Verification</span>
               <span id="store-kpi-pending" class="kpi-value num">0</span>
             </div>
             <div class="kpi-card">
-              <span class="kpi-label" data-i18n="pharmaStatApproved">Confirmed 100%</span>
+              <span class="kpi-label" data-i18n="pharmaStatApproved">Sent / Approved</span>
               <span id="store-kpi-confirmed" class="kpi-value num">0</span>
             </div>
             <div class="kpi-card">
-              <span class="kpi-label" data-i18n="pharmaCaseListTitle">Routed Prescriptions</span>
+              <span class="kpi-label" data-i18n="pharmaCaseListTitle">Assigned Prescriptions</span>
               <span id="store-kpi-total" class="kpi-value num">0</span>
             </div>
             <div class="kpi-card">
@@ -1151,92 +1232,118 @@
             </div>
           </div>
 
-          <div class="cta-band-actions" style="margin-bottom: var(--sp-4);">
+          <div class="alert alert-info" style="margin-bottom: var(--sp-4);" role="note">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg>
+            <strong data-i18n="storeSafetyNotice">Nothing is sent to the patient until Admin gives final approval.</strong>
+          </div>
+
+          <div class="cta-band-actions" style="justify-content: space-between; margin-bottom: var(--sp-4); flex-wrap: wrap;">
+            <div class="tab-bar" role="tablist" aria-label="Store workspace tabs" style="margin-bottom:0;">
+              <button type="button" role="tab" id="store-subtab-queue" class="tab-btn active" aria-selected="true" data-store-subtab="queue" data-i18n="storeSubtabQueue">Assigned Rx Queue</button>
+              <button type="button" role="tab" id="store-subtab-inventory" class="tab-btn" aria-selected="false" data-store-subtab="inventory" data-i18n="storeSubtabInventory">My Shop Inventory</button>
+            </div>
             <button type="button" id="btn-store-refresh-queue" class="btn btn-outline btn-pill btn-sm">
               <svg class="icon icon-xs" aria-hidden="true"><use href="#i-refresh"/></svg>
               <span data-i18n="btnRefreshQueue">Refresh Queue</span>
             </button>
           </div>
 
-          <div id="store-queue-tabs" class="rx-case-tabs" role="tablist" aria-label="Routed prescriptions"></div>
+          <!-- Store Assigned Queue View -->
+          <div id="store-workspace-queue">
+            <div id="store-queue-tabs" class="rx-case-tabs" role="tablist" aria-label="Routed prescriptions"></div>
 
-          <div id="store-queue-empty" class="empty-state hidden">
-            <p class="empty-state-title" data-i18n="storeQueueEmpty">No prescriptions routed to the store queue yet. Submit a prescription from Scanner and route it via Admin Panel.</p>
-          </div>
-
-          <div id="store-active-split" class="desk-split roadmap-summary hidden">
-            <!-- Left: Original Rx Image Viewer -->
-            <div class="card rx-viewer">
-              <div class="rx-viewer-toolbar">
-                <div>
-                  <strong id="store-viewer-title">Rx Scan</strong>
-                  <span id="store-case-status-badge" class="badge badge-warn">Pending</span>
-                </div>
-                <div class="rx-viewer-controls">
-                  <button type="button" id="btn-rx-zoom-out" class="btn btn-outline btn-sm" aria-label="Zoom -">
-                    <svg class="icon icon-xs" aria-hidden="true"><use href="#i-zoom-out"/></svg>
-                  </button>
-                  <span id="pharma-zoom-readout" class="badge badge-neutral num">100%</span>
-                  <button type="button" id="btn-rx-zoom-in" class="btn btn-outline btn-sm" aria-label="Zoom +">
-                    <svg class="icon icon-xs" aria-hidden="true"><use href="#i-zoom-in"/></svg>
-                  </button>
-                  <button type="button" id="btn-rx-rotate" class="btn btn-outline btn-sm" aria-label="Rotate">
-                    <svg class="icon icon-xs" aria-hidden="true"><use href="#i-rotate-cw"/></svg>
-                  </button>
-                  <button type="button" id="btn-rx-reset-view" class="btn btn-outline btn-sm" aria-label="Reset">
-                    <svg class="icon icon-xs" aria-hidden="true"><use href="#i-refresh"/></svg>
-                  </button>
-                </div>
-              </div>
-              <div class="rx-viewer-stage">
-                <img id="pharma-viewer-img" class="rx-viewer-img" alt="Routed patient prescription">
-              </div>
+            <div id="store-queue-empty" class="empty-state hidden">
+              <p class="empty-state-title" data-i18n="storeQueueEmpty">No prescriptions routed to the store queue yet. Submit a prescription from Scanner and route it via Admin Panel.</p>
             </div>
 
-            <!-- Right: Scanner Output & 100% Confirmation Form -->
-            <div class="card">
-              <div class="card-header">
-                <h2 id="store-case-patient">Patient Rx</h2>
-              </div>
-              <div class="card-body">
-                <div class="alert alert-info">
-                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
-                  <div class="alert-content">
-                    <strong class="alert-title" data-i18n="pharmaAllergyTitle">Patient &amp; Scan Metadata</strong>
-                    <span id="store-case-meta"></span>
+            <div id="store-active-split" class="desk-split roadmap-summary hidden">
+              <!-- Left: Original Rx Image Viewer -->
+              <div class="card rx-viewer">
+                <div class="rx-viewer-toolbar">
+                  <div>
+                    <strong id="store-viewer-title">Rx Scan</strong>
+                    <span id="store-case-status-badge" class="badge badge-warn">Pending</span>
+                  </div>
+                  <div class="rx-viewer-controls">
+                    <button type="button" id="btn-rx-zoom-out" class="btn btn-outline btn-sm" aria-label="Zoom -">
+                      <svg class="icon icon-xs" aria-hidden="true"><use href="#i-zoom-out"/></svg>
+                    </button>
+                    <span id="pharma-zoom-readout" class="badge badge-neutral num">100%</span>
+                    <button type="button" id="btn-rx-zoom-in" class="btn btn-outline btn-sm" aria-label="Zoom +">
+                      <svg class="icon icon-xs" aria-hidden="true"><use href="#i-zoom-in"/></svg>
+                    </button>
+                    <button type="button" id="btn-rx-rotate" class="btn btn-outline btn-sm" aria-label="Rotate">
+                      <svg class="icon icon-xs" aria-hidden="true"><use href="#i-rotate-cw"/></svg>
+                    </button>
+                    <button type="button" id="btn-rx-reset-view" class="btn btn-outline btn-sm" aria-label="Reset">
+                      <svg class="icon icon-xs" aria-hidden="true"><use href="#i-refresh"/></svg>
+                    </button>
                   </div>
                 </div>
-
-                <h3 data-i18n="pharmaItemsTitle">Scanner Extracted Medicines (%)</h3>
-                <div id="store-extracted-list" class="rx-med-list"></div>
-
-                <hr class="divider">
-
-                <form id="store-confirm-form" class="card-body" novalidate>
-                  <div class="card-header" style="margin-bottom: 0;">
-                    <h3 data-i18n="storeConfirmMedTitle">100% Confirmed Medicines &amp; Active Salts</h3>
-                    <button type="button" id="btn-store-add-med" class="btn btn-secondary btn-pill btn-sm" data-i18n="storeAddMedBtn">+ Add Line Item</button>
-                  </div>
-                  <div id="store-confirm-meds-list" class="card-body"></div>
-
-                  <div class="form-group">
-                    <label for="store-confirmed-by" class="form-label" data-i18n="storeConfirmedByLabel">Confirming Pharmacist / Store Name</label>
-                    <input type="text" id="store-confirmed-by" class="form-input" data-i18n-placeholder="storeConfirmedByPlaceholder" placeholder="e.g. Jan Aushadhi Kendra Pharmacist">
-                  </div>
-                  <div class="form-group">
-                    <label for="store-confirm-notes" class="form-label" data-i18n="storeNotesLabel">Verification Notes (Optional)</label>
-                    <textarea id="store-confirm-notes" class="form-textarea" rows="2" data-i18n-placeholder="pharmaNotesPlaceholder" placeholder="Add strength, brand, or substitution notes..."></textarea>
-                  </div>
-                  <button type="submit" id="btn-store-confirm-submit" class="btn btn-terracotta btn-pill btn-block" data-i18n="btnStoreConfirm100">Confirm 100% &amp; Notify Patient</button>
-                </form>
+                <div class="rx-viewer-stage">
+                  <img id="pharma-viewer-img" class="rx-viewer-img" alt="Routed patient prescription">
+                </div>
               </div>
+
+              <!-- Right: AI Draft Reference & Per-Medicine Structured Editor -->
+              <div class="card">
+                <div class="card-header">
+                  <h2 id="store-case-patient">Patient Rx</h2>
+                </div>
+                <div class="card-body">
+                  <div class="alert alert-info">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
+                    <div class="alert-content">
+                      <strong class="alert-title" data-i18n="pharmaAllergyTitle">Patient &amp; Scan Metadata</strong>
+                      <span id="store-case-meta"></span>
+                    </div>
+                  </div>
+
+                  <h3 data-i18n="pharmaItemsTitle">AI Draft Lines (Reference Only)</h3>
+                  <div id="store-extracted-list" class="rx-med-list"></div>
+
+                  <hr class="divider">
+
+                  <form id="store-confirm-form" class="card-body" novalidate>
+                    <div class="card-header" style="margin-bottom: 0;">
+                      <h3 data-i18n="storeConfirmMedTitle">Per-Medicine Verification Editor</h3>
+                      <button type="button" id="btn-store-add-med" class="btn btn-secondary btn-pill btn-sm" data-i18n="storeAddMedBtn">+ Add Line Item</button>
+                    </div>
+                    <div id="store-confirm-meds-list" class="rx-panel-stack"></div>
+
+                    <div class="form-group">
+                      <label for="store-confirmed-by" class="form-label" data-i18n="storeConfirmedByLabel">Confirming Pharmacist / Store Name</label>
+                      <input type="text" id="store-confirmed-by" class="form-input" data-i18n-placeholder="storeConfirmedByPlaceholder" placeholder="e.g. Jan Aushadhi Kendra Pharmacist">
+                    </div>
+                    <div class="form-group">
+                      <label for="store-confirm-notes" class="form-label" data-i18n="storeNotesLabel">Verification Notes (Optional)</label>
+                      <textarea id="store-confirm-notes" class="form-textarea" rows="2" data-i18n-placeholder="pharmaNotesPlaceholder" placeholder="Add strength, stock, or substitution notes..."></textarea>
+                    </div>
+                    <div class="cta-band-actions">
+                      <button type="submit" id="btn-store-confirm-submit" class="btn btn-terracotta btn-pill" data-i18n="storeSendAdminBtn">Send Back to Admin for Final Approval</button>
+                      <button type="button" id="btn-store-request-retake" class="btn btn-outline btn-pill" data-i18n="storeRequestRetakeBtn">Request Blurry Retake</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Store Inventory View -->
+          <div id="store-workspace-inventory" class="card hidden">
+            <div class="card-header">
+              <h2 data-i18n="storeSubtabInventory" style="font-size:1.2rem;">My Shop Inventory</h2>
+              <button type="button" id="btn-store-refresh-inventory" class="btn btn-outline btn-pill btn-sm">Refresh Inventory</button>
+            </div>
+            <div class="card-body rx-panel-stack">
+              <div id="store-inventory-list" class="rx-panel-stack"></div>
             </div>
           </div>
         </div>
 
         <div class="disclaimer-bar" role="note">
           <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg>
-          <span data-i18n="pharmaDisclaimer">Confirming sends an instant notification to the patient and records verified salt feedback to improve scanner accuracy.</span>
+          <span data-i18n="pharmaDisclaimer">Submitting sends your verified review back to Admin for final approval. Nothing is sent to the patient until Admin approves.</span>
         </div>
       </div>
     </section>
@@ -1341,6 +1448,15 @@
             <div id="orders-cart-list" class="card-body">
               <p class="text-muted" data-i18n="ordersCartEmpty">Your medicine cart is empty. Add items from the Catalog or your scanned prescription.</p>
             </div>
+            <div id="orders-rx-link-box" class="orders-rx-link-box">
+              <strong data-i18n="ordersRxGateTitle">Linked Approved Prescription (Rx Safety Gate)</strong>
+              <span id="orders-rx-gate-msg" data-i18n="ordersRxGateNeedApproved">Schedule H/H1/X prescription medicines require an Admin-approved prescription scan. Complete verification in Scanner first.</span>
+              <select id="orders-approved-scan-select" class="form-select hidden" aria-label="Select approved prescription"></select>
+            </div>
+            <label id="orders-sub-ack-wrap" class="rx-alt-ack-label hidden">
+              <input type="checkbox" id="orders-sub-ack-checkbox">
+              <span data-i18n="ordersSubAckWarn">Your cart includes a substitute option — confirm doctor-consult acknowledgement before placing the order.</span>
+            </label>
             <div class="rx-compare-foot">
               <span data-i18n="ordersCartTotalLabel">Total (COD)</span>
               <strong id="orders-cart-total" class="price-pmbjp num">₹0.00</strong>
@@ -1561,8 +1677,26 @@
               <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="aboutDpdpL1">Verified Gmail OTP authentication and signed HttpOnly session cookies protect every user account.</span></li>
               <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg><span data-i18n="aboutDpdpL2">Prescription images and store confirmations are stored securely in private cloud storage with strict role-based access control.</span></li>
               <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-i18n="aboutDpdpL3">No health-targeted advertising or selling of user health data.</span></li>
-              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="aboutDpdpL4">You can sign out anytime to terminate your active session.</span></li>
+              <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg><span data-i18n="aboutDpdpL4">You can withdraw consent, download your JSON export, or erase your data anytime.</span></li>
             </ul>
+            <div id="dpdp-controls-panel" class="dpdp-controls-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                <strong data-i18n="dpdpPanelTitle">Your DPDP Data &amp; Consent Controls</strong>
+                <span id="dpdp-version-badge" class="badge badge-primary">DPDP 2023</span>
+              </div>
+              <div id="dpdp-ai-disclosure" class="rx-disclosure-box hidden">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
+                <span id="dpdp-ai-disclosure-text"></span>
+              </div>
+              <div id="dpdp-consents-list" class="rx-panel-stack">
+                <p class="form-hint" data-i18n="dpdpLoginHint">Sign in with Gmail OTP to view active consents, download your JSON archive, or erase your data.</p>
+              </div>
+              <div class="dpdp-actions-row">
+                <button type="button" id="btn-dpdp-export" class="btn btn-secondary btn-pill btn-sm" data-i18n="dpdpBtnExport">Download My Data (JSON)</button>
+                <button type="button" id="btn-dpdp-withdraw-all" class="btn btn-outline btn-pill btn-sm" data-i18n="dpdpBtnWithdrawAll">Withdraw All Consents</button>
+                <button type="button" id="btn-dpdp-erase-open" class="btn btn-danger btn-pill btn-sm" data-i18n="dpdpBtnDelete">Delete My Data</button>
+              </div>
+            </div>
           </article>
 
           <article id="terms" class="card about-card legal-section" data-reveal="right">
@@ -1821,6 +1955,47 @@
       </button>
     </form>
   </aside>
+
+  <!-- PWA Install Banner (hidden until beforeinstallprompt fires) -->
+  <div id="pwa-install-banner" class="pwa-install-banner hidden" role="region" aria-label="Install ArogyaMitra App">
+    <div class="pwa-install-banner-copy">
+      <img src="/assets/pwa-icon-192.png" alt="ArogyaMitra icon" width="36" height="36">
+      <div>
+        <strong class="pwa-install-banner-title" data-i18n="pwaInstallTitle">Install ArogyaMitra App</strong>
+        <span class="pwa-install-banner-sub" data-i18n="pwaInstallSub">Quick camera Rx capture and faster app shell loading.</span>
+      </div>
+    </div>
+    <div class="pwa-install-banner-actions">
+      <button type="button" id="btn-pwa-install" class="btn pwa-install-btn btn-pill btn-sm" data-i18n="pwaInstallBtn">Install</button>
+      <button type="button" id="btn-pwa-dismiss" class="btn pwa-dismiss-btn btn-pill btn-sm" data-i18n="pwaDismissBtn">Later</button>
+    </div>
+  </div>
+
+  <!-- DPDP Delete My Data Confirmation Modal -->
+  <div id="dpdp-erase-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="dpdp-erase-title" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="dpdp-erase-title" class="modal-title" data-i18n="dpdpEraseTitle">Permanently Delete My Data (DPDP Act 2023)</h2>
+        <button type="button" id="btn-close-dpdp-erase" class="modal-close" data-i18n-aria="closeModalAria" aria-label="Close modal">
+          <svg class="icon icon-md" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="modal-body rx-panel-stack">
+        <div class="rx-disclosure-box">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-alert"/></svg>
+          <span data-i18n="dpdpEraseWarn">Standard prescription photos, notifications, and consents are erased immediately. Under Drugs &amp; Cosmetics Rule 65, Schedule H1/X statutory supply records may be retained with account PII anonymized.</span>
+        </div>
+        <div class="form-group">
+          <label for="dpdp-erase-input" class="form-label" data-i18n="dpdpEraseConfirmLabel">Type DELETE MY DATA exactly to confirm</label>
+          <input type="text" id="dpdp-erase-input" class="form-input erase-confirm-input" autocomplete="off" placeholder="DELETE MY DATA">
+        </div>
+        <div class="cta-band-actions" style="justify-content:flex-end;">
+          <button type="button" id="btn-dpdp-erase-cancel" class="btn btn-outline btn-pill btn-sm">Cancel</button>
+          <button type="button" id="btn-dpdp-erase-confirm" class="btn btn-danger btn-pill btn-sm" disabled data-i18n="dpdpEraseConfirmBtn">Confirm Permanent Erasure</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
