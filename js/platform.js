@@ -128,6 +128,97 @@
     return digits;
   }
 
+  function extractPincode(text) {
+    const m = String(text || '').match(/\b([1-9]\d{5})\b/);
+    return m ? m[1] : '';
+  }
+
+  function prefillLocationFromUser(user) {
+    if (!user || !user.location) return;
+    const loc = String(user.location).trim();
+    if (!loc) return;
+    const pinInput = $('orders-pincode-input');
+    if (pinInput && !pinInput.value.trim()) {
+      pinInput.value = extractPincode(loc) || loc;
+    }
+    const authLoc = $('auth-location');
+    if (authLoc && !authLoc.value.trim()) {
+      authLoc.value = loc;
+    }
+  }
+
+  async function handleDetectLocation() {
+    const btn = $('btn-auth-detect-location');
+    const input = $('auth-location');
+    const hint = $('auth-location-hint');
+    if (!input) return;
+
+    if (!navigator.geolocation) {
+      if (hint) hint.textContent = t('authLocationFallback');
+      showToast(t('authLocationFallback'), 'warn');
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    if (hint) hint.textContent = t('authLocationDetecting');
+
+    const getPosition = () => new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: false,
+        timeout: 6000,
+        maximumAge: 120000
+      });
+    });
+
+    try {
+      const pos = await getPosition();
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      let formatted = lat.toFixed(4) + ', ' + lon.toFixed(4);
+
+      try {
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = controller ? window.setTimeout(() => controller.abort(), 6000) : null;
+        const resp = await fetch(
+          'https://nominatim.openstreetmap.org/reverse?format=json&lat=' +
+            encodeURIComponent(lat) +
+            '&lon=' +
+            encodeURIComponent(lon),
+          {
+            headers: { Accept: 'application/json' },
+            signal: controller ? controller.signal : undefined
+          }
+        );
+        if (timer) window.clearTimeout(timer);
+        if (resp.ok) {
+          const geo = await resp.json().catch(() => null);
+          const addr = geo && geo.address ? geo.address : null;
+          if (addr) {
+            const parts = [
+              addr.suburb || addr.neighbourhood || addr.road,
+              addr.city || addr.town || addr.village || addr.state_district || addr.county,
+              addr.postcode
+            ].filter(Boolean);
+            if (parts.length) {
+              formatted = parts.join(', ').slice(0, 160);
+            }
+          }
+        }
+      } catch (_) {
+        /* fallback to lat, lon string */
+      }
+
+      input.value = formatted;
+      if (hint) hint.textContent = t('authLocationDetected');
+      showToast(t('authLocationDetected'), 'success');
+    } catch (_) {
+      if (hint) hint.textContent = t('authLocationFallback');
+      showToast(t('authLocationFallback'), 'warn');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function handleSendOtp(ev) {
     ev.preventDefault();
     clearAuthFieldErrors();
@@ -136,6 +227,7 @@
     const phoneRaw = ($('auth-phone') ? $('auth-phone').value : '').trim();
     const phone = normalizePhone10(phoneRaw);
     const email = ($('auth-email') ? $('auth-email').value : '').trim().toLowerCase();
+    const location = ($('auth-location') ? $('auth-location').value : '').trim().slice(0, 160);
 
     let ok = true;
     if (name.length < 2) {
@@ -153,20 +245,27 @@
     if (!ok) return;
 
     const btn = $('btn-auth-send-otp');
-    if (btn) btn.disabled = true;
+    const prevLabel = btn ? btn.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = t('authSendingOtp');
+    }
     try {
       const res = await apiJson('/api/auth/send-otp', {
         method: 'POST',
-        body: { name, phone, email, lang: state.lang }
+        body: { name, phone, email, location, lang: state.lang }
       });
-      pState.pendingAuth = { name, phone, email: res.email || email };
+      pState.pendingAuth = { name, phone, email: res.email || email, location };
       showAuthOtpStep(res.message);
       showToast(res.message || 'OTP sent to Gmail', 'success');
     } catch (err) {
       if ($('auth-email-err')) $('auth-email-err').textContent = err.message;
       showToast(err.message, 'error');
     } finally {
-      if (btn) btn.disabled = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = prevLabel || t('btnSendOtp');
+      }
     }
   }
 
@@ -189,11 +288,12 @@
         body: { email, otp: otpCode }
       });
       state.user = res.user;
+      prefillLocationFromUser(state.user);
       App.renderAuthUI();
       showAuthDetailsStep();
       closeAuthModal(false);
       showToast(t('toastLoggedIn'), 'success');
-      await Promise.all([loadNotifications(), loadConsultations(), loadOrderHistory()]);
+      await Promise.all([loadNotifications(), loadConsultations(), loadOrderHistory(), loadNearestPartners()]);
     } catch (err) {
       if ($('auth-otp-err')) $('auth-otp-err').textContent = err.message;
       showToast(err.message, 'error');
@@ -206,9 +306,10 @@
     try {
       const res = await apiJson('/api/auth/session', { method: 'GET' });
       state.user = res.authenticated ? res.user : null;
+      if (state.user) prefillLocationFromUser(state.user);
       App.renderAuthUI();
       if (state.user) {
-        await Promise.all([loadNotifications(), loadConsultations(), loadOrderHistory()]);
+        await Promise.all([loadNotifications(), loadConsultations(), loadOrderHistory(), loadNearestPartners()]);
       }
     } catch (_) {
       state.user = null;
@@ -1343,6 +1444,7 @@
    * 7. Company Admin Panel (#page-admin)
    * ------------------------------------------------------------------------ */
   async function checkAdminSession() {
+    if (!$('page-admin')) return;
     try {
       const res = await apiJson('/api/admin?action=session', { method: 'GET' });
       pState.admin.authenticated = Boolean(res.authenticated);
@@ -1655,6 +1757,7 @@
    * ------------------------------------------------------------------------ */
   function bindPlatformEvents() {
     if ($('auth-form')) $('auth-form').addEventListener('submit', handleSendOtp);
+    if ($('btn-auth-detect-location')) $('btn-auth-detect-location').addEventListener('click', handleDetectLocation);
     if ($('btn-auth-verify-otp')) $('btn-auth-verify-otp').addEventListener('click', handleVerifyOtp);
     if ($('btn-auth-back-details')) $('btn-auth-back-details').addEventListener('click', showAuthDetailsStep);
     if ($('btn-header-logout')) $('btn-header-logout').addEventListener('click', handleLogout);
@@ -1751,14 +1854,16 @@
       });
     }
 
-    // Admin panel
-    if ($('admin-login-form')) $('admin-login-form').addEventListener('submit', handleAdminLogin);
-    if ($('btn-admin-lock')) $('btn-admin-lock').addEventListener('click', handleAdminLock);
-    if ($('btn-admin-refresh')) $('btn-admin-refresh').addEventListener('click', loadAdminData);
-    document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => switchAdminTab(btn.getAttribute('data-admin-tab')));
-    });
-    if ($('admin-partner-form')) $('admin-partner-form').addEventListener('submit', handleAdminCreatePartner);
+    // Admin panel (only bound if #page-admin is present in document)
+    if ($('page-admin')) {
+      if ($('admin-login-form')) $('admin-login-form').addEventListener('submit', handleAdminLogin);
+      if ($('btn-admin-lock')) $('btn-admin-lock').addEventListener('click', handleAdminLock);
+      if ($('btn-admin-refresh')) $('btn-admin-refresh').addEventListener('click', loadAdminData);
+      document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchAdminTab(btn.getAttribute('data-admin-tab')));
+      });
+      if ($('admin-partner-form')) $('admin-partner-form').addEventListener('submit', handleAdminCreatePartner);
+    }
   }
 
   function initDates() {

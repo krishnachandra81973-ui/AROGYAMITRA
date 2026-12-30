@@ -116,17 +116,9 @@
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-clipboard-check"/></svg>
                 <span data-i18n="navStoreConfirm">Store Desk</span>
               </a>
-              <a href="#admin" class="nav-more-item" role="menuitem" data-route="admin">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-settings"/></svg>
-                <span data-i18n="navAdmin">Admin</span>
-              </a>
               <a href="#work" class="nav-more-item" role="menuitem" data-route="work">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-workflow"/></svg>
                 <span data-i18n="navHowItWorks">How It Works</span>
-              </a>
-              <a href="#roadmap" class="nav-more-item" role="menuitem" data-route="roadmap">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-trending-up"/></svg>
-                <span data-i18n="navRoadmap">5-Year Vision</span>
               </a>
               <a href="#about" class="nav-more-item" role="menuitem" data-route="about">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg>
@@ -1424,124 +1416,6 @@
       </div>
     </section>
 
-    <!-- 8. COMPANY ADMIN PANEL (#page-admin) -->
-    <section id="page-admin" class="portal-page" aria-labelledby="admin-heading">
-      <div class="container">
-        <div class="page-header">
-          <div class="page-header-copy">
-            <span class="eyebrow" data-i18n="adminTag">Company Admin Panel</span>
-            <h1 id="admin-heading" data-i18n="adminTitle">Users, Prescription Routing, Partner Tie-ups &amp; Orders</h1>
-            <p class="page-subtitle" data-i18n="adminSub">Manage registered users, route submitted prescriptions to partner medical stores, and create/update/remove medical stores, pathology labs, and doctors.</p>
-          </div>
-          <button type="button" id="btn-admin-lock" class="btn btn-outline btn-pill btn-sm hidden" data-i18n="btnAdminLock">Lock Admin Panel</button>
-        </div>
-
-        <!-- Admin Access Unlock -->
-        <div id="admin-unlock-panel" class="unlock-gate-card">
-          <h2 data-i18n="adminUnlockTitle" style="font-size: 1.35rem;">Company Admin Authentication</h2>
-          <p class="text-muted" data-i18n="adminUnlockDesc">Enter your ADMIN_ACCESS_KEY to manage users, prescription routing, and partner tie-ups.</p>
-          <form id="admin-login-form" class="card-body" novalidate>
-            <div class="form-group">
-              <label for="admin-access-key-input" class="form-label" data-i18n="adminKeyLabel">Admin Access Key</label>
-              <input type="password" id="admin-access-key-input" class="form-input" autocomplete="off" data-i18n-placeholder="adminKeyPlaceholder" placeholder="Enter Admin Access Key...">
-            </div>
-            <button type="submit" id="btn-admin-unlock" class="btn btn-primary btn-pill btn-block" data-i18n="btnAdminUnlock">Unlock Admin Panel</button>
-          </form>
-        </div>
-
-        <!-- Unlocked Admin Console -->
-        <div id="admin-desk-panel" class="hidden">
-          <div class="tab-bar" role="tablist" aria-label="Admin sections">
-            <button type="button" role="tab" class="tab-btn active" data-admin-tab="users" data-i18n="adminTabUsers">Registered Users</button>
-            <button type="button" role="tab" class="tab-btn" data-admin-tab="routing" data-i18n="adminTabRouting">Rx Routing Queue</button>
-            <button type="button" role="tab" class="tab-btn" data-admin-tab="partners" data-i18n="adminTabPartners">Partner Tie-ups (CRUD)</button>
-            <button type="button" role="tab" class="tab-btn" data-admin-tab="orders" data-i18n="adminTabOrders">Orders &amp; Consultations</button>
-          </div>
-
-          <div id="admin-panel-users" class="card">
-            <div class="card-header">
-              <h2 data-i18n="adminTabUsers" style="font-size: 1.2rem;">Registered Users</h2>
-              <button type="button" id="btn-admin-refresh" class="btn btn-outline btn-pill btn-sm"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-refresh"/></svg></button>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table table-cards">
-                <thead>
-                  <tr>
-                    <th data-i18n="thAdminName">Name</th>
-                    <th data-i18n="thAdminPhone">Phone</th>
-                    <th data-i18n="thAdminEmail">Gmail ID</th>
-                    <th data-i18n="thAdminVerified">Verified</th>
-                    <th data-i18n="thAdminJoined">Joined</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-users-body"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div id="admin-panel-routing" class="card hidden">
-            <div class="card-header">
-              <h2 data-i18n="adminTabRouting" style="font-size: 1.2rem;">Rx Routing Queue</h2>
-            </div>
-            <div id="admin-rx-list" class="card-body"></div>
-          </div>
-
-          <div id="admin-panel-partners" class="card-body hidden">
-            <div class="card">
-              <div class="card-header">
-                <h2 data-i18n="adminTabPartners" style="font-size: 1.2rem;">Partner Tie-ups (CRUD)</h2>
-              </div>
-              <form id="admin-partner-form" class="card-body" novalidate>
-                <div class="form-grid-2">
-                  <div class="form-group">
-                    <label for="admin-partner-type" class="form-label" data-i18n="adminPartnerTypeLabel">Partner Type</label>
-                    <select id="admin-partner-type" class="form-select">
-                      <option value="medical_store" data-i18n="adminPartnerOptStore">Medical Store / Jan Aushadhi</option>
-                      <option value="pathology_lab" data-i18n="adminPartnerOptLab">Pathology Lab</option>
-                      <option value="doctor" data-i18n="adminPartnerOptDoc">Partner Doctor</option>
-                    </select>
-                  </div>
-                  <div class="form-group">
-                    <label for="admin-partner-name" class="form-label" data-i18n="adminPartnerNameLabel">Partner Name</label>
-                    <input type="text" id="admin-partner-name" class="form-input" data-i18n-placeholder="adminPartnerNamePh" placeholder="Store / Lab / Doctor Name">
-                  </div>
-                  <div class="form-group">
-                    <label for="admin-partner-city" class="form-label" data-i18n="adminPartnerCityLabel">City</label>
-                    <input type="text" id="admin-partner-city" class="form-input" data-i18n-placeholder="adminPartnerCityPh" placeholder="City">
-                  </div>
-                  <div class="form-group">
-                    <label for="admin-partner-area" class="form-label" data-i18n="adminPartnerAreaLabel">Area / Specialty</label>
-                    <input type="text" id="admin-partner-area" class="form-input" data-i18n-placeholder="adminPartnerAreaPh" placeholder="Area (or Specialty for doctor)">
-                  </div>
-                  <div class="form-group">
-                    <label for="admin-partner-pincode" class="form-label" data-i18n="adminPartnerPinLabel">Pincode / Fee (₹)</label>
-                    <input type="text" id="admin-partner-pincode" class="form-input" data-i18n-placeholder="adminPartnerPinPh" placeholder="6-digit Pincode (or Fee for doctor)">
-                  </div>
-                  <div class="form-group">
-                    <label for="admin-partner-phone" class="form-label" data-i18n="adminPartnerPhoneLabel">Phone / Reg No.</label>
-                    <input type="text" id="admin-partner-phone" class="form-input" data-i18n-placeholder="adminPartnerPhonePh" placeholder="Contact or License/Reg No.">
-                  </div>
-                </div>
-                <button type="submit" class="btn btn-terracotta btn-pill" data-i18n="btnAdminAddPartner">+ Add Partner Tie-up</button>
-              </form>
-            </div>
-            <div id="admin-partners-container" class="card-body"></div>
-          </div>
-
-          <div id="admin-panel-orders" class="card-body hidden">
-            <div class="card">
-              <div class="card-header"><h3 style="font-size: 1.15rem;" data-i18n="adminOrdersHeading">Medicine &amp; Pathology Orders</h3></div>
-              <div id="admin-orders-list" class="card-body"></div>
-            </div>
-            <div class="card">
-              <div class="card-header"><h3 style="font-size: 1.15rem;" data-i18n="adminConsultsHeading">Doctor Consultations</h3></div>
-              <div id="admin-consults-list" class="card-body"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- 9. HOW IT WORKS (#page-work) -->
     <section id="page-work" class="portal-page" aria-labelledby="work-heading">
       <div class="container">
@@ -1732,7 +1606,6 @@
             <li><a href="#catalog" data-route="catalog" data-i18n="navCatalog">Medicines</a></li>
             <li><a href="#orders" data-route="orders" data-i18n="navOrders">Orders &amp; Labs</a></li>
             <li><a href="#store-confirm" data-route="store-confirm" data-i18n="navStoreConfirm">Store Desk</a></li>
-            <li><a href="#admin" data-route="admin" data-i18n="navAdmin">Admin</a></li>
             <li><a href="#about" data-route="about" data-i18n="navAbout">Safety &amp; Privacy</a></li>
           </ul>
         </div>
@@ -1804,9 +1677,7 @@
           <li><a href="#catalog" class="mobile-drawer-link" data-route="catalog"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pill"/></svg><span data-i18n="navCatalog">Medicines</span></a></li>
           <li><a href="#orders" class="mobile-drawer-link" data-route="orders"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shopping-bag"/></svg><span data-i18n="navOrders">Orders &amp; Labs</span></a></li>
           <li><a href="#store-confirm" class="mobile-drawer-link" data-route="store-confirm"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-clipboard-check"/></svg><span data-i18n="navStoreConfirm">Store Desk</span></a></li>
-          <li><a href="#admin" class="mobile-drawer-link" data-route="admin"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-settings"/></svg><span data-i18n="navAdmin">Admin</span></a></li>
           <li><a href="#work" class="mobile-drawer-link" data-route="work"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-workflow"/></svg><span data-i18n="navHowItWorks">How It Works</span></a></li>
-          <li><a href="#roadmap" class="mobile-drawer-link" data-route="roadmap"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-trending-up"/></svg><span data-i18n="navRoadmap">5-Year Vision</span></a></li>
           <li><a href="#about" class="mobile-drawer-link" data-route="about"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg><span data-i18n="navAbout">Safety &amp; Privacy</span></a></li>
           <li><button type="button" class="mobile-drawer-link" data-open-chat><svg class="icon icon-sm" aria-hidden="true"><use href="#i-message-circle"/></svg><span data-i18n="navAiHelp">Symptom Assistant</span></button></li>
         </ul>
@@ -1846,11 +1717,6 @@
         </button>
       </div>
       <div class="modal-body">
-        <div class="alert alert-info">
-          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>
-          <span data-i18n="authOtpNotice">Enter your Name, 10-digit Phone Number, and @gmail.com ID. We will send a real 6-digit verification OTP to your Gmail before establishing your session.</span>
-        </div>
-
         <form id="auth-form" class="card-body" novalidate>
           <div id="auth-details-step" class="card-body">
             <div class="form-group">
@@ -1868,11 +1734,23 @@
               <input type="email" id="auth-email" class="form-input" autocomplete="email" data-i18n-placeholder="placeholderEmail" placeholder="yourname@gmail.com">
               <span id="auth-email-err" class="form-error" aria-live="polite"></span>
             </div>
+            <div class="form-group">
+              <label for="auth-location" class="form-label" data-i18n="labelLocation">Location (City / Area / Pincode)</label>
+              <div class="location-input-row">
+                <input type="text" id="auth-location" class="form-input" maxlength="160" autocomplete="postal-code" data-i18n-placeholder="placeholderLocation" placeholder="e.g., Gorakhpur 273001 or South Delhi">
+                <button type="button" id="btn-auth-detect-location" class="btn btn-outline btn-sm btn-pill location-detect-btn" data-i18n-aria="btnDetectLocationAria" aria-label="Use current GPS location">
+                  <svg class="icon icon-xs" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+                  <span data-i18n="btnUseLocation">Use Location</span>
+                </button>
+              </div>
+              <span id="auth-location-hint" class="form-hint" aria-live="polite" data-i18n="authLocationHint">Optional — used to pre-fill nearest partner stores &amp; labs.</span>
+            </div>
             <button type="submit" id="btn-auth-send-otp" class="btn btn-primary btn-pill btn-block" data-i18n="btnSendOtp">Send OTP to Gmail</button>
           </div>
 
           <div id="auth-otp-step" class="otp-step-box hidden">
             <div id="auth-otp-sent-info" class="text-primary" style="font-size: var(--text-sm); font-weight: 600;"></div>
+            <p class="form-hint" data-i18n="authOtpCheckSpam">Check your Gmail inbox (and Spam/Promotions folder) for your 6-digit verification code.</p>
             <div class="form-group">
               <label for="auth-otp-code" class="form-label" data-i18n="labelOtpCode">Enter 6-Digit OTP Sent to Gmail</label>
               <input type="text" id="auth-otp-code" class="form-input otp-code-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-i18n-placeholder="placeholderOtpCode" placeholder="123456">
@@ -1912,17 +1790,18 @@
   <aside id="chat-drawer" class="chat-drawer" role="dialog" aria-modal="true" aria-labelledby="chat-drawer-title" aria-hidden="true">
     <div class="chat-header">
       <div class="chat-header-info">
-        <svg class="icon icon-md" aria-hidden="true"><use href="#i-sparkles"/></svg>
-        <div>
+        <img src="/assets/logo-badge.png" alt="" width="38" height="38" class="chat-avatar">
+        <div class="chat-title-wrap">
           <div id="chat-drawer-title" class="chat-title" data-i18n="chatTitle">ArogyaMitra Health Assistant</div>
-          <div class="chat-subtitle">
-            <span id="chat-mode-badge" class="badge badge-primary" data-i18n="chatBadgeChecking">Ready</span>
+          <div class="chat-status-line">
+            <span class="chat-status-dot" aria-hidden="true"></span>
+            <span id="chat-mode-badge" data-i18n="chatBadgeChecking">Ready</span>
           </div>
         </div>
       </div>
-      <div class="cta-band-actions">
-        <button type="button" id="btn-chat-clear" class="btn btn-sm btn-outline btn-pill" data-i18n="chatClearBtn">New Chat</button>
-        <button type="button" id="btn-close-chat" class="modal-close" data-i18n-aria="closeChatAria" aria-label="Close assistant">
+      <div class="chat-header-actions">
+        <button type="button" id="btn-chat-new" class="chat-new-btn" data-i18n="chatClearBtn">New Chat</button>
+        <button type="button" id="btn-close-chat" class="chat-close-btn" data-i18n-aria="closeChatAria" aria-label="Close assistant">
           <svg class="icon icon-md" aria-hidden="true"><use href="#i-x"/></svg>
         </button>
       </div>
@@ -1935,8 +1814,8 @@
       <button type="button" class="chat-preset-btn" data-preset="3" data-i18n="chatPreset3">Nearest partner medical stores?</button>
     </div>
     <form id="chat-form" class="chat-composer" novalidate>
-      <label for="chat-input" class="sr-only" data-i18n="chatInputPlaceholder">Describe symptoms or ask about a medicine / salt...</label>
-      <textarea id="chat-input" class="chat-input" rows="1" maxlength="1500" data-i18n-placeholder="chatInputPlaceholder" placeholder="Describe symptoms or ask about a medicine / salt..."></textarea>
+      <label for="chat-input" class="sr-only" data-i18n="chatInputPlaceholder">Ask about symptoms, medicines, or salts...</label>
+      <textarea id="chat-input" class="chat-input" rows="2" maxlength="1500" data-i18n-placeholder="chatInputPlaceholder" placeholder="Ask about symptoms, medicines, or salts..."></textarea>
       <button type="submit" id="btn-chat-send" class="btn btn-primary btn-pill" data-i18n-aria="btnSendChat" aria-label="Send">
         <svg class="icon icon-sm" aria-hidden="true"><use href="#i-send"/></svg>
       </button>

@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   phone text NOT NULL,
   email text NOT NULL UNIQUE,
   city text DEFAULT '',
+  location text DEFAULT '',
   role text NOT NULL DEFAULT 'patient',
   email_verified boolean NOT NULL DEFAULT false,
   last_login_at timestamptz,
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS public.otp_codes (
   email text NOT NULL,
   phone text NOT NULL,
   full_name text NOT NULL,
+  location text DEFAULT '',
   otp_hash text NOT NULL,
   expires_at timestamptz NOT NULL,
   attempts integer NOT NULL DEFAULT 0,
@@ -38,6 +40,10 @@ CREATE TABLE IF NOT EXISTS public.otp_codes (
 
 CREATE INDEX IF NOT EXISTS idx_otp_codes_email_created ON public.otp_codes (email, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_otp_codes_active ON public.otp_codes (email, consumed, expires_at);
+
+-- Idempotent column upgrades for existing deployments
+ALTER TABLE public.users ADD COLUMN IF NOT EXISTS location text DEFAULT '';
+ALTER TABLE public.otp_codes ADD COLUMN IF NOT EXISTS location text DEFAULT '';
 
 -- 3. Partner Medical Stores (Tie-ups)
 CREATE TABLE IF NOT EXISTS public.partners_medical_stores (

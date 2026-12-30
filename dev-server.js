@@ -164,13 +164,19 @@ function applyBaselineSecurityHeaders(res, isApi) {
 }
 
 function resolveStaticFile(pathname) {
-  const rel = pathname === '/' ? '/index.html' : String(pathname || '/');
+  let rel = pathname === '/' ? '/index.html' : String(pathname || '/');
+  if (rel === '/admin' || rel === '/admin/') {
+    rel = '/admin.html';
+  }
   const normalized = path.posix.normalize(rel);
   if (normalized.includes('..')) return null;
 
   const candidates = [path.join(ROOT_DIR, normalized)];
   if (!path.extname(normalized)) {
-    candidates.push(path.join(ROOT_DIR, `${normalized}.html`));
+    const trimmed = normalized.replace(/\/+$/, '');
+    if (trimmed) {
+      candidates.push(path.join(ROOT_DIR, `${trimmed}.html`));
+    }
   }
 
   for (const candidate of candidates) {
@@ -280,7 +286,11 @@ function createAppServer() {
     }
 
     // 4. Serve static assets cleanly
-    applyBaselineSecurityHeaders(res, false);
+    const isAdminPage = pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html';
+    applyBaselineSecurityHeaders(res, isAdminPage);
+    if (isAdminPage) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.status(405).json({ error: 'Method not allowed' });
       return;

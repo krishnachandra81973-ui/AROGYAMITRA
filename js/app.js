@@ -28,12 +28,11 @@
     'store-confirm',
     'catalog',
     'orders',
-    'admin',
     'work',
     'roadmap',
     'about'
   ];
-  const MORE_ROUTES = new Set(['store-confirm', 'admin', 'work', 'roadmap', 'about']);
+  const MORE_ROUTES = new Set(['store-confirm', 'work', 'about']);
   const ALLOWED_UPLOAD_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
   const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
   const MAX_CHAT_LENGTH = 1500;
@@ -294,6 +293,10 @@
     if (raw === 'pharmacist') {
       return { route: 'store-confirm', scrollTarget: null };
     }
+    if (raw === 'admin') {
+      window.location.replace('/admin');
+      return { route: 'landing', scrollTarget: null };
+    }
     if (VALID_ROUTES.includes(raw)) {
       return { route: raw, scrollTarget: null };
     }
@@ -301,6 +304,10 @@
   }
 
   function navigateTo(route, updateHash) {
+    if (route === 'admin') {
+      window.location.assign('/admin');
+      return;
+    }
     const normalized = route === 'pharmacist' ? 'store-confirm' : route;
     const target = VALID_ROUTES.includes(normalized) ? normalized : 'landing';
     state.route = target;
@@ -1833,9 +1840,7 @@
         { target: 'catalog', title: t('navCatalog'), meta: t('catTitle') },
         { target: 'orders', title: t('navOrders'), meta: t('ordersTitle') },
         { target: 'store-confirm', title: t('navStoreConfirm'), meta: t('pharmaTitle') },
-        { target: 'admin', title: t('navAdmin'), meta: t('adminTitle') },
         { target: 'work', title: t('navHowItWorks'), meta: t('workTitle') },
-        { target: 'roadmap', title: t('navRoadmap'), meta: t('roadTitle') },
         { target: 'about', title: t('navAbout'), meta: t('aboutTitle') }
       ];
       pageHits.forEach((p) => {
@@ -1915,11 +1920,19 @@
     if (!badge) return;
     if (mode === 'live' || mode === 'triage-engine') {
       badge.textContent = t('chatBadgeLive');
-      badge.className = 'badge badge-success';
+      badge.className = 'chat-status-text is-live';
     } else {
       badge.textContent = t('chatBadgeChecking');
-      badge.className = 'badge badge-primary';
+      badge.className = 'chat-status-text';
     }
+  }
+
+  function autoResizeChatInput(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    const next = Math.min(Math.max(el.scrollHeight, 54), 132);
+    el.style.height = next + 'px';
+    el.style.overflowY = el.scrollHeight > 132 ? 'auto' : 'hidden';
   }
 
   function resetChat() {
@@ -2073,7 +2086,10 @@
     state.chatMessages.push({ role: 'user', text });
     state.chatLoading = true;
     const input = $('chat-input');
-    if (input) input.value = '';
+    if (input) {
+      input.value = '';
+      autoResizeChatInput(input);
+    }
     const sendBtn = $('btn-chat-send');
     if (sendBtn) sendBtn.disabled = true;
     renderChatMessages();
@@ -2210,7 +2226,12 @@
 
     if ($('btn-close-chat')) $('btn-close-chat').addEventListener('click', () => closeChatDrawer(true));
     if ($('chat-drawer-overlay')) $('chat-drawer-overlay').addEventListener('click', () => closeChatDrawer(true));
-    if ($('btn-chat-clear')) {
+    if ($('btn-chat-new')) {
+      $('btn-chat-new').addEventListener('click', () => {
+        resetChat();
+        showToast(t('toastChatCleared'), 'info');
+      });
+    } else if ($('btn-chat-clear')) {
       $('btn-chat-clear').addEventListener('click', () => {
         resetChat();
         showToast(t('toastChatCleared'), 'info');
@@ -2229,6 +2250,7 @@
       });
     }
     if ($('chat-input')) {
+      $('chat-input').addEventListener('input', (ev) => autoResizeChatInput(ev.target));
       $('chat-input').addEventListener('keydown', (ev) => {
         if (ev.key === 'Enter' && !ev.shiftKey) {
           ev.preventDefault();

@@ -3131,13 +3131,20 @@ html[lang="hi"] .hero-editorial-title em {
 .triage-log {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: 0.85rem;
   max-height: 440px;
   overflow-y: auto;
-  padding: var(--sp-4);
+  padding: 1.1rem 1.15rem;
   border-radius: var(--r-lg);
-  background-color: var(--bg-elevated);
+  background: linear-gradient(180deg, #FAF7F1 0%, #FFFFFF 55%, #FAF7F1 100%);
   border: 1px solid var(--border-gold);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180, 138, 75, 0.34) transparent;
+}
+
+[data-theme="dark"] .triage-log {
+  background: linear-gradient(180deg, #09171B 0%, #0C1E24 55%, #081519 100%);
+  scrollbar-color: rgba(215, 179, 116, 0.28) transparent;
 }
 
 .triage-followup-card,

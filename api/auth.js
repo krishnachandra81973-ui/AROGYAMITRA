@@ -1,6 +1,7 @@
 'use strict';
 
 const auth = require('../lib/auth');
+const db = require('../lib/db');
 const otp = require('../lib/otp');
 const { getClientIp, checkRateLimit } = require('../lib/rate-limit');
 const {
@@ -46,9 +47,34 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 405, { error: 'Method not allowed. Use GET.' });
       }
       const session = auth.getPatientSession(req);
+      if (!session) {
+        return sendJson(res, 200, {
+          authenticated: false,
+          user: null
+        });
+      }
+      let location = session.user.location || '';
+      let city = session.user.city || '';
+      if (db.isDatabaseConfigured()) {
+        try {
+          const stored =
+            (session.user.id && (await db.findUserById(session.user.id))) ||
+            (await db.findUserByEmail(session.user.email));
+          if (stored) {
+            location = stored.location || stored.city || '';
+            city = stored.city || stored.location || '';
+          }
+        } catch (_) {
+          // Preserve valid cookie session if profile enrichment lookup fails
+        }
+      }
       return sendJson(res, 200, {
-        authenticated: Boolean(session),
-        user: session ? session.user : null
+        authenticated: true,
+        user: {
+          ...session.user,
+          city,
+          location
+        }
       });
     }
 
@@ -103,11 +129,16 @@ module.exports = async function handler(req, res) {
         name: body.name || body.fullName || body.full_name,
         phone: body.phone,
         email: body.email,
+        location: body.location,
+        city: body.city,
+        pincode: body.pincode,
         lang
       });
       return sendJson(res, 200, {
         ok: true,
         email: result.email,
+        location: result.location || '',
+        pincode: result.pincode || '',
         expiresAt: result.expiresAt,
         transport: result.transport,
         message:
@@ -149,6 +180,8 @@ module.exports = async function handler(req, res) {
           full_name: user.full_name,
           phone: user.phone,
           email: user.email,
+          city: user.city || '',
+          location: user.location || user.city || '',
           role: user.role || 'patient',
           email_verified: Boolean(user.email_verified)
         }

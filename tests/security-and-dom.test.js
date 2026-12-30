@@ -54,12 +54,19 @@ describe('Security, Light-First Theme DOM, Dataset Sync & Static Contracts (R1, 
       'page-scanner',
       'page-catalog',
       'page-orders',
-      'page-store-confirm',
-      'page-admin'
+      'page-store-confirm'
     ];
     for (const id of requiredIds) {
       assert.ok(html.includes(`id="${id}"`) || html.includes(`id='${id}'`), `Missing view #${id} in index.html`);
     }
+
+    assert.equal(html.includes('id="page-admin"'), false, 'Company admin panel must not be embedded in public index.html');
+    assert.equal(/href=["']#admin["']/i.test(html), false, 'Public index.html must not link to #admin');
+    assert.equal(/href=["']#roadmap["']/i.test(html), false, 'Public index.html must not link to #roadmap (5-Year Vision)');
+    assert.equal(html.includes('authOtpNotice'), false, 'Top auth-modal info banner must be removed');
+
+    const adminHtml = readText('admin.html');
+    assert.ok(adminHtml.includes('id="page-admin"'), 'Missing standalone #page-admin in admin.html');
 
     assert.ok(html.includes('ArogyaMitra'), 'Missing ArogyaMitra branding');
     assert.ok(html.includes('आरोग्यमित्र'), 'Missing आरोग्यमित्र Hindi branding');
